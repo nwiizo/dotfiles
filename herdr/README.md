@@ -32,7 +32,16 @@ until Copilot has been started once. The native installer owns the hook version.
 The native installer merges its hooks into client settings, preserving unrelated
 hooks and Ghostty notification settings. Restart clients to load the changes.
 
-Herdr updates through Homebrew. Keep session data, logs, generated hooks, plugin
+On this Mac, run `update_all` in Fish to upgrade the Herdr CLI to Homebrew's
+current stable release. It runs `brew update` followed by the formula upgrades.
+`--no-brew` skips the binary upgrade. Check the installed binary with
+`herdr --version`.
+
+To update all GitHub-installed Herdr plugins from the CLI, run
+`herdr plugin update --yes`. Fish's `update_all` runs this command after the
+other updaters finish. Use `--no-herdr-plugins` to skip it.
+
+Keep session data, logs, generated hooks, plugin
 checkouts, and plugin configuration under their normal home-directory locations.
 The dotfiles source contains settings and installation choices.
 
@@ -60,6 +69,11 @@ it launches or attaches to Herdr's default session inside the current terminal.
 Inside Herdr, use its panes and tabs for additional tasks. Ghostty's `Cmd`
 shortcuts still operate on the outer window, tab, or split.
 
+To see which checkout a pane is using, run `git status --short --branch`
+in that pane. It shows the current branch, its upstream when configured, and
+pending changes. Use `git worktree list` to find the directory for each
+checked-out branch, or `git ls-remote --heads origin` to list branches on the remote.
+
 `Ctrl+Q`, then `q` detaches the Herdr client and returns to the original Fish
 shell; agents and commands in Herdr keep running. Run `rtk proxy herdr` there
 to reattach. Closing the outer Ghostty window also leaves Herdr's session alive.
@@ -74,7 +88,7 @@ Use Herdr's explicit stop command only when stopping those processes is intended
 | `Ctrl+Q`, then `c` | New Herdr tab |
 | `Ctrl+Q`, then `f` | Open or toggle the file viewer in a split |
 | `Ctrl+Q`, then `Shift+F` | Open or toggle the file viewer in a tab |
-| `Ctrl+Q`, then `Ctrl+R` | Open reviewr over the workspace for diff comments |
+| `Ctrl+Q`, then `Ctrl+R` | [Open reviewr](#reviewr) to review worktree or branch changes |
 | `Ctrl+Q`, then `d` | Review documents in the current folder with Annotate |
 | `Ctrl+Q`, then `Shift+O` | Review the agent's recent replies with Annotate |
 | `Ctrl+Q`, then `t` | Review recent terminal output, such as build/test logs |
@@ -158,7 +172,7 @@ TUI and starting agents remain manual actions. See the
 
 ### Herdr Plugins
 
-| Plugin | Installation ref | Purpose |
+| Plugin | Originally reviewed ref | Purpose |
 |---|---|---|
 | [herdr-file-viewer](https://github.com/smarzban/herdr-file-viewer) | `v1.18.0` | Read files and Git diffs; uses existing `bat` and `delta`, with a plain-text fallback for Markdown |
 | [GitHub Link Preview](https://github.com/ogulcancelik/herdr-plugin-examples/tree/18709cdc851dd63ed0543eb8388343a5446fd8d8/github-link-preview) | `18709cdc851dd63ed0543eb8388343a5446fd8d8` | Read issue/PR details through the existing `gh` login when a link is clicked |
@@ -168,14 +182,6 @@ TUI and starting agents remain manual actions. See the
 
 These refs were reviewed on 2026-11-09 against Herdr 0.9.5. Viewer/review panes
 open on explicit user actions; the plugins do not start coding agents.
-For reviewr, `plugins/reviewr.toml` disables automatic opening on worktree
-creation and uses an overlay so existing worker panes keep their sizes.
-Press `Ctrl+Q`, then `Ctrl+R` in the intended workspace, choose a file, select
-lines with `v`, add a comment with `c`, and send the collected feedback with `s`.
-Use `q` to close: it asks when comments are unsent. The shortcut uses `open`,
-so pressing it again preserves the current review and its comments.
-Unsent comments live only in that pane; `y` copies them if they need preserving.
-reviewr does not post comments to GitHub PRs; its PR tab is read-only.
 
 Annotate's Full install includes the pinned native annotation runtime and
 plannotator-tui; its build steps verify downloaded binaries with SHA-256.
@@ -192,14 +198,39 @@ resize lasts until that tab's next split/close/exit; `Ctrl+Q`, then `Ctrl+E`
 also balances it immediately. The plugin uses the system Perl and Herdr's local
 socket API; it does not need a background service or another coding agent.
 
-The installer uses the reviewed refs for missing plugins and keeps existing
-installations, including local links and user-selected versions. Update a
-plugin deliberately with Herdr's native plugin commands after checking its
-current manifest, dependencies, and compatibility.
+New installs follow each repository's default branch. The bulk updater uses
+the ref recorded at installation, skips local links and preserves disabled
+plugins' state. To move an older tag or commit pin onto the default branch,
+install the same GitHub source once without `--ref`, for example
+`herdr plugin install persiyanov/herdr-reviewr`. Use `herdr plugin list`
+to check the installed versions.
 
 Herdr's native [integrations](https://herdr.dev/docs/integrations/) and
 [plugin commands](https://herdr.dev/docs/plugins/) own the installed files;
 do not copy generated hook or plugin state into this repository.
+
+### reviewr
+
+In the workspace you want to review, press `Ctrl+Q`, then `Ctrl+R`.
+reviewr opens on that worktree's uncommitted changes, including new files.
+[The plugin config](plugins/reviewr.toml) makes opening manual and uses an
+overlay to preserve pane sizes. Opening it again keeps your draft comments.
+
+| Key inside reviewr | What it shows |
+|---|---|
+| `b` | Changes since the branch diverged from its base, including commits and local edits |
+| `B` | Choose the comparison base for this worktree. It defaults to the repository's default branch. |
+| `u` | Return to uncommitted changes in this worktree |
+| `W` | Select another worktree of the same repository to review |
+
+Choose a file, press `Tab` to focus the diff, select lines with `v`, and add a
+comment with `c`. Press `s` to put the collected comments in the agent's input.
+The candidates are the agents in the workspace where reviewr is open, even after
+`W` switches the displayed worktree. With one agent the comments go straight to
+its input. If several agents are present, choose the recipient. Read the draft there and press
+`Enter` to submit it. The PR tab is read-only.
+Unsent comments live in the review pane. Press `y` to copy them or `q` to
+close the review. reviewr asks for confirmation when comments are unsent.
 
 ## Local Skill and Agent
 

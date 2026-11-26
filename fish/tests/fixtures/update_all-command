@@ -89,6 +89,11 @@ JSON
         echo 'Homebrew output'
         exit "${UPDATE_ALL_TEST_BREW_EXIT:-0}"
         ;;
+    herdr)
+        printf '%s\n' "$*" >> "$UPDATE_ALL_TEST_DIR/herdr.calls"
+        [ "$*" = 'plugin update --yes' ] || exit 2
+        exit "${UPDATE_ALL_TEST_HERDR_EXIT:-0}"
+        ;;
     mise)
         echo 'mise output'
         exit "${UPDATE_ALL_TEST_MISE_EXIT:-0}"

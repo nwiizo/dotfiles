@@ -20,7 +20,7 @@ end
 mkdir -p "$UPDATE_ALL_TEST_DIR/bin" "$UPDATE_ALL_TEST_DIR/tmp"
 cp "$fish_dir/tests/fixtures/update_all-command" "$UPDATE_ALL_TEST_DIR/command"
 chmod +x "$UPDATE_ALL_TEST_DIR/command"
-for name in fish mktemp date brew mise codex nvim pipx sudo
+for name in fish mktemp date brew mise codex nvim pipx sudo herdr
     ln -s "$UPDATE_ALL_TEST_DIR/command" "$UPDATE_ALL_TEST_DIR/bin/$name"
 end
 ln -s (command -s jq) "$UPDATE_ALL_TEST_DIR/bin/jq"
@@ -40,9 +40,11 @@ for mode in default --non-interactive --parallel
     for sudo_exit in 1 0
         set -gx UPDATE_ALL_TEST_SUDO_EXIT $sudo_exit
         rm -f "$UPDATE_ALL_TEST_DIR/sudo-authorized" "$UPDATE_ALL_TEST_DIR/cask-updated" "$UPDATE_ALL_TEST_DIR/formulae-updated"
+        rm -f "$UPDATE_ALL_TEST_DIR/herdr.calls"
         update_all $mode_args --verbose --no-codex --no-mise $skips >"$UPDATE_ALL_TEST_DIR/output" 2>&1
         check "$mode upgrades formulae when sudo exits $sudo_exit" test $status -eq 0
         check "$mode applies formula updates" test -f "$UPDATE_ALL_TEST_DIR/formulae-updated"
+        check "$mode updates all Herdr plugins with the official CLI" grep -Fxq 'plugin update --yes' "$UPDATE_ALL_TEST_DIR/herdr.calls"
         if test $sudo_exit -eq 0
             check "$mode upgrades casks after sudo validation" test -f "$UPDATE_ALL_TEST_DIR/cask-updated"
         else
@@ -54,6 +56,17 @@ for mode in default --non-interactive --parallel
     rm -f "$UPDATE_ALL_TEST_DIR/sudo-authorized"
     echo "PASS: $mode checks sudo before cask upgrades"
 end
+
+set -gx UPDATE_ALL_TEST_HERDR_EXIT 3
+update_all --no-brew --no-mise --no-codex $skips >"$UPDATE_ALL_TEST_DIR/output" 2>&1
+check 'Herdr plugin failures propagate with Homebrew skipped' test $status -eq 1
+check 'Herdr plugin status is kept' grep -qx 3 "$TMPDIR"/*/herdr-plugins.status
+rm -rf "$TMPDIR"/*
+rm -f "$UPDATE_ALL_TEST_DIR/herdr.calls"
+update_all --no-brew --no-mise --no-codex --no-herdr-plugins $skips >"$UPDATE_ALL_TEST_DIR/output" 2>&1
+check 'Herdr plugins can be skipped' test $status -eq 0
+check 'skipping Herdr plugins avoids calling the CLI' test ! -f "$UPDATE_ALL_TEST_DIR/herdr.calls"
+set -e UPDATE_ALL_TEST_HERDR_EXIT
 
 for mode in default --non-interactive --parallel
     set -l mode_args $mode

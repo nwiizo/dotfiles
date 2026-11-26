@@ -24,8 +24,12 @@ if ! command -v herdr >/dev/null 2>&1; then
   exit 1
 fi
 
-for client in claude codex; do
+for client in claude codex copilot; do
   if command -v "$client" >/dev/null 2>&1; then
+    if [[ "$client" == copilot && ! -d "${COPILOT_HOME:-$HOME/.copilot}" ]]; then
+      echo "Skipping Herdr integration: initialize Copilot's config directory first."
+      continue
+    fi
     herdr integration install "$client"
   else
     echo "Skipping Herdr integration: $client is not installed."
@@ -40,17 +44,18 @@ plugins="$(herdr plugin list --json)"
 jq -e '.result.plugins | type == "array"' <<<"$plugins" >/dev/null
 
 install_plugin() {
-  local id="$1" source="$2" ref="$3"
+  local id="$1" source="$2"
   if jq -e --arg id "$id" '.result.plugins | any(.plugin_id == $id)' \
       <<<"$plugins" >/dev/null; then
     echo "Keeping installed Herdr plugin: $id"
   else
-    herdr plugin install "$source" --ref "$ref" --yes
+    herdr plugin install "$source" --yes
   fi
 }
 
-# Reviewed installation refs. Existing installations retain their selected version.
-install_plugin herdr-file-viewer smarzban/herdr-file-viewer v1.18.0
-install_plugin examples.github-link-preview \
-  ogulcancelik/herdr-plugin-examples/github-link-preview \
-  18709cdc851dd63ed0543eb8388343a5446fd8d8
+# Omitting --ref lets Herdr's bulk updater follow each default branch.
+install_plugin herdr-file-viewer smarzban/herdr-file-viewer
+install_plugin examples.github-link-preview ogulcancelik/herdr-plugin-examples/github-link-preview
+install_plugin persiyanov.reviewr persiyanov/herdr-reviewr
+install_plugin annotate plannotator/herdr-annotate
+install_plugin shibayu36.equalize-panes shibayu36/herdr-equalize-panes

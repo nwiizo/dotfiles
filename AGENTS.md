@@ -22,14 +22,11 @@ Client-wide preferences live in [`.agents/CLAUDE.md`](.agents/CLAUDE.md) and
 [`.agents/codex/AGENTS.md`](.agents/codex/AGENTS.md). When changing shared behavior,
 update both and check the relevant skills and paired personas for conflicting rules.
 
-| Area | Source |
-|---|---|
-| Packages | `Brewfile` |
-| Fish | `fish/config.fish`, `fish/fish_plugins`, autoloaded `fish/functions/<name>.fish`; vendor overrides in `fish/conf.d/` use the upstream basename |
-| Neovim | `nvim/lua/config/` and feature-grouped `nvim/lua/plugins/` |
-| Terminals and CLI apps | `ghostty/`, `herdr/`, `gpane/`, `git/`, `gh/`, `bat/`, `tealdeer/` |
-| Agent preferences and workflows | `.agents/`; project `.claude/` entrypoints and `.codex/agents` link there |
-| Skills and personas | `.agents/skills/<name>/SKILL.md`; same-named Claude Markdown and Codex TOML personas in `.agents/agents/` and `.agents/codex/agents/` |
+Use the [directory index](README.md#documentation-map) to find each tool's
+sources and maintenance guide. Fish vendor overrides in `fish/conf.d/` use
+the upstream basename. Keep skills in `.agents/skills/<name>/SKILL.md` and
+pair same-named Claude Markdown and Codex TOML personas in `.agents/agents/`
+and `.agents/codex/agents/`. Copilot CLI settings and approvals stay machine-local.
 
 Keep `nvim/lazy-lock.json` tracked: `:Lazy update` advances revisions and
 `:Lazy restore` reproduces them. Review lock changes with their related config.

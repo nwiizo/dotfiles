@@ -21,24 +21,27 @@ For an existing machine, edit the source and reload the owning app. Run `rtk pro
 
 ## Documentation Map
 
-Read this file for the overall model. Use the subdirectory docs when changing a specific tool:
+Use this index to find the source for each tool. [Linked Paths](#linked-paths) lists the corresponding locations under your home directory.
 
-| Area | Start here | Edit mostly |
+| Area | Source or guide | What lives here |
 | --- | --- | --- |
-| Packages | `Brewfile` | `Brewfile` |
-| Linking/bootstrap | `scripts/link.sh`, `scripts/bootstrap.sh` | `scripts/` |
-| Fish | [`fish/README.md`](fish/README.md), [`fish/AGENTS.md`](fish/AGENTS.md) | `fish/config.fish`, `fish/functions/`, `fish/fish_plugins` |
-| Neovim | [Design and daily review](nvim/README.md), [keymaps](nvim/keymaps.md), [maintenance](nvim/maintenance.md) | `nvim/lua/config/`, `nvim/lua/plugins/` |
-| Ghostty | `ghostty/README.md` | `ghostty/config` |
-| Herdr | [`herdr/README.md`](herdr/README.md) | `herdr/config.toml`, `scripts/install-herdr.sh` |
-| Television | `television/README.md` | `television/config.toml`, `television/cable/` |
-| Git / GitHub CLI | `git/README.md` | `git/config`, `git/power_pull.sh`, `gh/config.yml` |
-| Small CLI configs | this README | `bat/`, `tealdeer/` |
-| Agent config | [`.agents/README.md`](.agents/README.md) | sources under `.agents/` for reusable agents, docs, and skills |
-| Retired config and investigation history | [`archive/README.md`](archive/README.md) | archived sources and adoption records; not installed as instructions |
-| Claude Code entrypoints | [`.claude/README.md`](.claude/README.md) | linked sources under `.agents/`; local plugins under `.claude/plugins/` |
-| Codex entrypoints | [`.codex/README.md`](.codex/README.md) | linked sources under `.agents/codex/` |
-| Releases | `releases/` | versioned release notes |
+| Packages | [Brewfile](Brewfile) | Homebrew formulae and casks |
+| Setup and validation | [scripts/](scripts/) | [Bootstrap](scripts/bootstrap.sh), [config links](scripts/link.sh), tool installers, and checks |
+| macOS preferences | [macos/README.md](macos/README.md) | Opt-in settings and recovery. Edit [the defaults script](scripts/macos-defaults.sh) and apply it separately from bootstrap. |
+| Fish | [fish/README.md](fish/README.md) | Shell settings in `config.fish`, early setup in `conf.d/`, commands in `functions/`, and Fisher plugins in `fish_plugins` |
+| Neovim | [nvim/README.md](nvim/README.md) | LazyVim settings in `lua/config/` and plugin specs in `lua/plugins/`. See [keymaps](nvim/keymaps.md) and [maintenance](nvim/maintenance.md). |
+| Ghostty | [ghostty/README.md](ghostty/README.md) | Terminal settings in `ghostty/config` and the Claude notification helper |
+| Herdr | [herdr/README.md](herdr/README.md) | Persistent workspace settings in `herdr/config.toml`, plugin config in `herdr/plugins/`, and [plugin installation](scripts/install-herdr.sh) |
+| gpane | [gpane/config.yaml](gpane/config.yaml) | Ghostty workspace layouts and startup commands. Fish launches gpane through [its wrapper](fish/functions/gpane.fish). |
+| Television | [television/README.md](television/README.md) | Picker settings in `config.toml` and channels in `cable/` |
+| Git and GitHub CLI | [git/README.md](git/README.md), [gh/config.yml](gh/config.yml) | Git configuration and the `power_pull` helper in `git/`, GitHub CLI settings in `gh/` |
+| bat and tealdeer | [bat/config](bat/config), [tealdeer/config.toml](tealdeer/config.toml) | Settings for each CLI |
+| Shared agent configuration | [.agents/README.md](.agents/README.md) | Client-wide instructions, skills, and agent definitions |
+| Claude Code | [.claude/README.md](.claude/README.md) | Project links to shared agents and skills, plus local plugins in `.claude/plugins/` |
+| Codex | [.codex/README.md](.codex/README.md) | Project link to agent definitions in `.agents/codex/agents/` |
+| GitHub Copilot CLI | [copilot/README.md](copilot/README.md) | Usage notes. Settings, approvals, and sessions live on each machine. |
+| Releases | [releases/](releases/) | Versioned release notes |
+| Archive | [archive/README.md](archive/README.md) | Retired configurations and historical investigation records |
 
 Read [`AGENTS.md`](AGENTS.md) for repository editing rules, apply commands, and
 required checks. Edit that file directly: `CLAUDE.md` is a tracked relative
@@ -51,48 +54,6 @@ tool documentation in each area's README and task procedures in skills. See
 [agent installation](.agents/README.md#installation) for editing locations and
 [validation](.agents/README.md#validation) for structural checks and client
 discovery verification.
-
-## Managed Stack
-
-| Layer | Owner | Files |
-| --- | --- | --- |
-| Packages | Homebrew | `Brewfile` |
-| Aside CLI | Official installer | `scripts/install-aside.sh` |
-| Shell | Fish + Fisher | `fish/config.fish`, `fish/functions/`, `fish/fish_plugins` |
-| Editor | Neovim + LazyVim | `nvim/` |
-| Terminal | Ghostty | `ghostty/config` |
-| Persistent agent workspaces | Herdr | `herdr/config.toml`, `.agents/skills/herdr/` |
-| GitHub / Git | gh, git-delta, lazygit | `gh/config.yml`, `git/config`, `git/power_pull.sh` |
-| CLI config | bat, tealdeer | `bat/config`, `tealdeer/config.toml` |
-| Linking / bootstrap | Shell scripts | `scripts/bootstrap.sh`, `scripts/link.sh` |
-| Agent config | Claude Code, Codex, Agents | `.agents/`, `.claude/`, `.codex/` |
-
-## Repository Layout
-
-```text
-dotfiles/
-├── Brewfile                 # Homebrew formulae and casks
-├── AGENTS.md                # Shared project instructions; edit this file
-├── CLAUDE.md -> AGENTS.md    # Claude Code reads the same instructions
-├── scripts/
-│   ├── bootstrap.sh         # Homebrew + symlinks + Aside CLI + Fish plugins
-│   ├── link.sh              # symlink repo config into target locations
-│   ├── install-aside.sh     # official Aside CLI installer
-│   └── install-fish-plugins.fish
-├── fish/                    # Fish init, functions, plugins, conf.d patch
-├── nvim/                    # LazyVim based Neovim config
-├── ghostty/                 # Ghostty terminal config
-├── herdr/                   # Persistent workspaces, plugins, agent integrations
-├── git/                     # Git config and helper scripts
-├── gh/                      # GitHub CLI config
-├── .agents/                 # Source for reusable agents, docs, and skills
-├── .claude/                 # Claude Code project entrypoint symlinks
-├── .codex/                  # Codex project custom-agent symlinks
-├── bat/                     # bat config
-├── tealdeer/                # tealdeer config
-├── releases/                # versioned release notes
-└── archive/                 # retired configs, reference only
-```
 
 ## Setup
 
@@ -125,11 +86,35 @@ fish scripts/install-fish-plugins.fish
 
 ### Herdr and Ghostty
 
-Herdr is the default persistent workspace manager inside Ghostty. Homebrew owns
-the binary; `scripts/link.sh` installs its config and shared skill. The native
-installer refreshes Claude Code/Codex hooks and installs the selected file-viewer
-and GitHub-preview plugins. See [Herdr setup and controls](herdr/README.md) for
-startup, detaching back to Fish, plugin choices, and validation.
+Ghostty opens Fish. Run `rtk proxy herdr` when you want persistent workspaces;
+`Ctrl+Q`, then `q` detaches back to Fish while panes and agents keep running.
+Run the same command to reattach. Homebrew owns the Herdr binary.
+
+Edit [`herdr/config.toml`](herdr/config.toml) for keys, display, and shell settings.
+It is linked to `~/.config/herdr/config.toml`; existing source edits need no
+relinking. The current settings use Homebrew Fish login shells, a `Ctrl+Q` prefix,
+agent rows sorted by priority with task titles, and desktop notifications through
+Ghostty. Japanese IME support keeps prefix keys in ASCII and positions the
+candidate window at Claude Code/Codex prompt cursors.
+
+The selected plugins cover file viewing, review, and pane layout:
+
+| Plugin | Purpose | Open or use |
+| --- | --- | --- |
+| herdr-file-viewer | Files and Git diffs | `Ctrl+Q`, then `f`; `Shift+F` opens a tab |
+| GitHub Link Preview | Read GitHub issue/PR details using `gh` | `Ctrl+click` a GitHub issue/PR URL |
+| reviewr | Review diffs and collect line comments | `Ctrl+Q`, then `Ctrl+R` |
+| Annotate | Review documents, agent replies, and terminal output | `Ctrl+Q`, then `d`, `Shift+O`, or `t` |
+| Equalize Panes | Balance split sizes after split/close/exit | Automatic; `Ctrl+Q`, then `Ctrl+E` also balances |
+
+[`scripts/install-herdr.sh`](scripts/install-herdr.sh) installs missing plugins
+from their default branches. It also refreshes native hooks for installed
+Claude Code, Codex, and initialized Copilot CLI clients.
+Use `--integrations-only` to refresh hooks alone; start fresh agent sessions to
+load hook changes. [`herdr/plugins/reviewr.toml`](herdr/plugins/reviewr.toml)
+keeps reviewr opening manual and uses an overlay for reviews.
+
+See the [Herdr guide](herdr/README.md) for its shortcuts and plugin management.
 Neovim's [Signalbox](https://github.com/nwiizo/signalbox.nvim) is another supported
 entrypoint through `<C-g>` or `:Signalbox`; existing agent entrypoints remain
 available.
@@ -174,7 +159,9 @@ an AI client; that client's MCP settings must use command `aside` with args `["m
 | `fish/functions/*.fish` | `~/.config/fish/functions/*.fish` |
 | `nvim/` | `~/.config/nvim` |
 | `ghostty/config` | `~/.config/ghostty/config` |
+| `gpane/config.yaml` | `~/.config/gpane/config.yaml` |
 | `herdr/config.toml` | `~/.config/herdr/config.toml` |
+| `herdr/plugins/reviewr.toml` | `~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml` |
 | `ghostty/claude-notification.sh` | `~/.local/bin/ghostty-claude-notification` |
 | `bat/config` | `~/.config/bat/config` |
 | `television/config.toml`, `television/cable/*.toml` | `~/.config/television/config.toml`, `~/.config/television/cable/*.toml` |
@@ -183,8 +170,6 @@ an AI client; that client's MCP settings must use command `aside` with args `["m
 | `gh/config.yml` | `~/.config/gh/config.yml` |
 | `git/power_pull.sh` | `~/.local/bin/power_pull` |
 | Homebrew Docker Compose plugin | `~/.docker/cli-plugins/docker-compose` |
-| `scripts/audit-agent-config.sh` | Local validation helper |
-| `scripts/apply-ghostty-ai-notifications.sh` | Merge Ghostty notification settings into Claude Code and Codex |
 | `.agents/CLAUDE.md` | `~/.claude/CLAUDE.md` |
 | `.agents/RTK.md` | `~/.claude/RTK.md`, `~/.codex/RTK.md` |
 | `.agents/claudeignore` | `~/.claude/.claudeignore` |
@@ -192,14 +177,13 @@ an AI client; that client's MCP settings must use command `aside` with args `["m
 | `.agents/skills/*` | `~/.claude/skills/*`, `~/.agents/skills/*` |
 | `.agents/codex/AGENTS.md` | `~/.codex/AGENTS.md` |
 | `.agents/codex/agents/*.toml` | `~/.codex/agents/*.toml` |
-| `.claude/agents`, `.claude/skills` | project symlinks into `.agents/` |
-| `.codex/agents` | project symlink into `.agents/codex/agents` |
 
 `~/.agents` is reserved for cross-client assets. This repository currently publishes only Agent Skills there; Claude Code and Codex subagents, rules, and tool-specific documentation stay in their product-specific home directories.
 
-Project instruction symlinks such as `CLAUDE.md -> AGENTS.md` are tracked by Git.
-They are part of the checkout; `scripts/link.sh` manages installation into home
-directories. Editing an already linked source file requires no relinking.
+Git tracks the project links `.claude/agents`, `.claude/skills`, `.codex/agents`,
+and `CLAUDE.md -> AGENTS.md` as part of the checkout. The link script also
+runs [the Ghostty notification helper](scripts/apply-ghostty-ai-notifications.sh)
+to merge notification settings into the local Claude Code and Codex configs.
 
 ## Daily Workflow
 
@@ -216,6 +200,16 @@ Most edits happen in the repo, then the owning app or shell is restarted.
 | Agent instructions and assets | Edit the source, run `rtk proxy ./scripts/audit-agent-config.sh`, then start a fresh client session. Run `scripts/link.sh` only when installation paths change. |
 
 The `update_all` Fish function updates common tools sequentially by default and streams updater output so confirmation prompts are visible. Use `--parallel` or `--non-interactive` when prompts should be disabled. Mac App Store updates are skipped by default.
+
+| What to update | Command |
+| --- | --- |
+| All tools, including the Herdr binary and its GitHub plugins | `update_all` |
+| Only Herdr's GitHub plugins | `herdr plugin update --yes` |
+| All tools except Herdr's plugins | `update_all --no-herdr-plugins` |
+
+Homebrew updates the Herdr binary. Herdr updates plugins using the ref
+recorded at installation. See the [Herdr guide](herdr/README.md#herdr-plugins)
+to move an older pinned install onto its repository's default branch.
 
 `tbls` uses Homebrew core because its old `k1low/tap` formula is deprecated.
 
