@@ -230,12 +230,13 @@ update_all --help
 
 | You want to change ... | Edit | Apply |
 | --- | --- | --- |
-| Shell env, PATH, abbreviations | `fish/config.fish` | new shell or `exec fish` |
+| Shell environment, PATH, abbreviations | `fish/config.fish` and early PATH setup in `fish/conf.d/` | Open a new Fish shell or run `reload` in the affected pane |
 | Television channels and appearance | `television/` | next picker invocation |
 | Fish helper command | `fish/functions/*.fish` | `./scripts/link.sh` if adding/removing files |
 | Fisher plugins | `fish/fish_plugins` | `fish scripts/install-fish-plugins.fish` |
 | Neovim plugin or keymap | `nvim/lua/...` | restart Neovim |
-| Ghostty / AI notifications | `ghostty/`, `scripts/apply-ghostty-ai-notifications.sh` | `./scripts/link.sh`, then reload Ghostty |
+| Ghostty appearance and keys | `ghostty/config` | Reload Ghostty with `Cmd+Shift+,` |
+| AI notification hooks | `ghostty/claude-notification.sh`, `scripts/apply-ghostty-ai-notifications.sh` | Apply hook settings with `rtk proxy ./scripts/apply-ghostty-ai-notifications.sh`; restart the affected client |
 | Git / gh | `git/config`, `gh/config.yml` | new shell or next command invocation |
 | Homebrew package | `Brewfile` | `brew bundle --file Brewfile` |
 | Project agent guidance | Root or nested `AGENTS.md` | agent audit, then a fresh client session |
@@ -260,15 +261,15 @@ Notable bindings:
 | `Ctrl+B` | Select a Git branch                           |
 | `Ctrl+F` | Television file and directory search          |
 | `Ctrl+T` | Television completion for the current command |
-| `Ctrl+R` | Television history search                     |
-| `Ctrl+L` | Clear screen                                  |
-| `Tab`    | History completion on empty command line      |
+| `Ctrl+R` | Search Fish command history with Television |
+| `Ctrl+L` | Move the prompt to the top. Ghostty and Herdr retain earlier output in scrollback. |
+| `Tab`    | Search history on an empty line. Complete the current command otherwise. |
 
 Common abbreviations:
 
 ```bash
 g=git        gst='git status'        gaa='git add --all'
-gc='git commit -v'                   gcm='git commit -m'
+gc='git commit -v'
 gp='git push'                        gpl='git pull'
 d=docker     dc='docker compose'     k=kubectl
 cat=bat      grep=rg                 ls='eza --icons --group-directories-first'
@@ -276,6 +277,7 @@ find=fd      du=dust
 sed=sd       ps=procs                top=btm       ping=gping
 http=xh      hex=hexyl               bench=hyperfine
 c='claude --dangerously-skip-permissions'  cl=claude
+co='copilot --yolo'
 cbare='claude --bare'                csafe='claude --safe-mode'
 cdoc='claude doctor'                 cagents='claude agents'
 cx='codex --dangerously-bypass-approvals-and-sandbox'
@@ -287,10 +289,12 @@ gwl='git worktree list'              gwa='git worktree add'
 actx=ai_context                      actxc='ai_context | pbcopy'
 ```
 
-`c` and `cx` intentionally start unrestricted sessions. Use `cl` for normal Claude Code permissions, or `cxs` / `cxro` for constrained Codex sessions.
+`gcm` followed by Space expands to `git commit -m ''` with the cursor between the quotes.
+`c`, `cx`, and `co` intentionally start unrestricted sessions. Use `cl` for normal Claude Code permissions, or `cxs` / `cxro` for constrained Codex sessions.
 
-See [Fish's workflow guide](fish/README.md#agent-assisted-workflow) for worktrees,
-agent commands, and repeated verification.
+Use `wt switch <branch>` to enter a worktree in the current Fish shell. Inside
+a Herdr pane, `hwt <branch>` focuses the workspace for an existing checkout,
+opening the workspace if needed. See [Fish's workflow guide](fish/README.md#agent-assisted-workflow).
 
 ## Neovim
 
@@ -352,18 +356,10 @@ For AI-history-derived changes, start with a bounded local aggregate from the in
 rtk proxy nippo collect --days 7 --stats-only
 ```
 
-```bash
-fish -n fish/config.fish
-for f in fish/functions/*.fish; do fish -n "$f" || exit 1; done
-```
-
-When changing the Fish plugin installer, run its offline regression check. It
-uses the installed Fisher with local fixture plugins and a temporary home:
-
-```bash
-rtk proxy fish -n scripts/install-fish-plugins.fish
-rtk proxy fish --no-config fish/tests/install_plugins.fish
-```
+For Fish, syntax-check each edited `.fish` file with `rtk proxy fish -n`.
+The [Fish validation table](fish/AGENTS.md#verify) lists the matching startup,
+prompt, completion and plugin tests. For Ghostty, run
+`rtk proxy ghostty +validate-config` and check changed shortcuts in a terminal.
 
 For Neovim, follow [the required checks and isolated integration tests](nvim/maintenance.md#検証).
 AI integration tests use a separate HOME and XDG directories, with installed

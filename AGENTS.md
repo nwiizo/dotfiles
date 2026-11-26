@@ -72,8 +72,8 @@ passing checks only for new changes, failures, or unresolved concerns.
 - Do not track sessions, logs, caches, credentials, local settings, or generated
   state. Run `git secrets --scan` before publishing agent or history-derived assets.
 - Short/default aliases stay guarded unless the source records a user-approved
-  exception. The `c` and `cx` abbreviations in `fish/config.fish` must retain
-  their permission-bypass expansions. Other bypasses and destructive operations
+  exception. The `c`, `cx`, and `co` abbreviations in `fish/config.fish` must
+  retain their permission-bypass expansions. Other bypasses and destructive operations
   need explicit names and verified targets.
 - Do not replace standard commands with Fish functions that implement a different
   CLI. Prefer maintained Rust tools for interactive ergonomics and expose

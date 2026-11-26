@@ -58,6 +58,7 @@ brew "tree-sitter-cli"
 brew "typescript", link: false
 brew "viddy"
 brew "watchexec"
+brew "worktrunk"
 brew "xh"
 brew "yazi"
 brew "yq"

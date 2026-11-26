@@ -15,11 +15,12 @@ to this file. Root `AGENTS.md` supplies shared repository rules.
 - Existing linked-file edits need no relinking. Use a new shell or `reload`
   after applying changes; the once-per-shell guard skips repeated
   `source config.fish`.
-- Keep credentials and machine-specific settings in `~/.config/fish/local.fish`.
+- Keep credentials and machine-specific settings in the active Fish config
+  directory's `local.fish` (normally `~/.config/fish/local.fish`).
   It also runs in non-interactive shells, so guard UI-only code inside it.
 - Preserve standard commands' script behavior. Use visible abbreviations for
   incompatible replacements and document the command mapping in `README.md`.
-  Follow the root guide's guarded defaults and explicit `c`/`cx` exceptions.
+  Follow the root guide's guarded defaults and recorded exceptions for `c`, `cx`, and `co`.
 
 ## Initialization and State
 
@@ -69,6 +70,8 @@ Run these checks from the repository root, selecting the affected behavior:
 | Change | Check |
 |---|---|
 | Fish source | `rtk proxy fish -n` on each changed `.fish` file |
+| Startup, XDG paths, mise shims, or Worktrunk integration | `rtk proxy fish --no-config fish/tests/startup.fish` |
+| Herdr command completion or Carapace exclusions | `rtk proxy fish --no-config fish/tests/herdr_completion.fish` |
 | Plugin installer | `rtk proxy fish --no-config fish/tests/install_plugins.fish` |
 | Prompt | `rtk proxy fish --no-config fish/tests/prompt.fish` |
 | Television helpers | `rtk proxy fish --no-config fish/tests/television.fish`; for repository ranking, also `rtk proxy fish --no-config fish/tests/repo_picker.fish` |

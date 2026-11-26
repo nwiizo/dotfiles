@@ -28,7 +28,7 @@ rtk proxy ghostty +explain-config keybind
 
 ## 現行環境
 
-- Ghostty: `1.3.x` tip channel
+- Ghostty: `1.4.1-main+57c8bb9db`（2026-11-26 確認、tip channel）
 - Theme: Catppuccin Mocha
 - Font: Hack Nerd Font Mono, 24pt
 - Shell integration: Fish 4.9+ with a native transient prompt
@@ -44,14 +44,14 @@ GhosttyはFishで開く。永続ワークスペースを使うときに、その
 `rtk proxy herdr` を実行する。Ghosttyが画面・フォント・クリップボードを、
 Herdrが内部のペイン・タブ・エージェントの状態を扱う。
 
-Herdrの `Ctrl+B` に続けて `q` を押すと、内部の処理を残したまま元のFishへ戻る。
+Herdrの `Ctrl+Q` に続けて `q` を押すと、内部の処理を残したまま元のFishへ戻る。
 `Cmd` を使う既存のGhostty操作は外側のウィンドウ・タブ・分割に作用する。
 設定・プラグイン・連携の導入と操作は [Herdrの案内](../herdr/README.md) を参照する。
 
 ## 更新確認（2026-10-10）
 
-導入済みビルドは `1.3.2-main+b699ea79f`。Codex CLI `0.162.1`、
-Claude Code `2.1.294`、Neovim `0.12.5` と組み合わせる。
+この時点では `1.3.2-main+b699ea79f` と Codex CLI `0.162.1`、
+Claude Code `2.1.294`、Neovim `0.12.5` の組み合わせで確認した。
 tip には次期版向けの機能も含まれるため、同梱ドキュメントと
 [前回の確認ビルドからの差分](https://github.com/ghostty-org/ghostty/compare/7aab0a039...b699ea79f)
 を照合した。既存の設定に廃止された項目はなく、文字選択・プロンプトのクリック移動・
@@ -68,7 +68,9 @@ tip には次期版向けの機能も含まれるため、同梱ドキュメン�
 
 ### 反映
 
-`Cmd+Shift+,` で設定を再読み込みする。背景の不透明度はmacOSでは
+`ghostty/config` の配色やキーを変更したら、`Cmd+Shift+,` で再読み込みする。
+Fish のプロンプトや略語も変更した場合は、開いている Fish で `reload` を実行する。
+Herdr の各ペインでも、そのペインの Fish に同じ操作で反映できる。背景の不透明度はmacOSでは
 Ghosttyの再起動が必要で、ネイティブフルスクリーン中は常に不透明になる。
 フォントの見た目、キー操作、分割ペインの明るさは実際の画面でも確認する。
 
@@ -159,6 +161,10 @@ Claude Codeの `/keybindings` で行う。
 | `Cmd+Home` / `Cmd+End` | 最上部/最下部へスクロール（標準） |
 | `Ctrl+Shift+Up` | 前のプロンプトへ |
 | `Ctrl+Shift+Down` | 次のプロンプトへ |
+
+Fish の `Ctrl+L` でプロンプトを画面上端に移しても、それまでの出力は
+スクロールバックに残る。Ghostty 直下では `Cmd+F`、Herdr の中では
+`Ctrl+Q` → `Shift+C` → `/` でそのペインの出力を検索できる。
 
 `Ctrl+U` と `Alt+B` はFishの入力編集やNeovim側の操作に使える。
 Home/EndキーがないMacのキーボードでは `Fn+Left/Right`、
@@ -299,11 +305,13 @@ Quick Terminal を使う場合は別の `global:` keybind を割り当てる。
 ### Catppuccin Mocha
 
 ```ini
-background = #1e1e2e
-foreground = #cdd6f4
+theme = Catppuccin Mocha
 selection-background = #cba6f7
-palette-generate = false
 ```
+
+背景・文字・ANSI 16 色は同梱テーマから読み込む。たとえば ANSI の青は
+通常色が `#89b4fa`、高輝度色が `#aeccfc` になる。カーソルはピンク、
+選択範囲はラベンダー、検索結果は黄・オレンジで表示する。
 
 ### Font
 

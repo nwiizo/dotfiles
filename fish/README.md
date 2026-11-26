@@ -3,8 +3,8 @@
 This directory holds the Fish configuration. `scripts/link.sh`
 symlinks `config.fish` and individual snippets and custom functions into
 `~/.config/fish/`. `fish_plugins` is the repo-managed desired plugin list;
-Fisher writes `~/.config/fish/fish_plugins` when
-`scripts/install-fish-plugins.fish` runs. The installer bootstraps Fisher from
+Running `scripts/install-fish-plugins.fish` writes the live manifest in Fish's
+active config directory (normally `~/.config/fish/fish_plugins`). The installer bootstraps Fisher from
 a reviewed commit with a pinned SHA-256 checksum. Plugins use reviewed tags or
 commits; Sponge stays at `1.1.0` with a Fish 4.x compatibility override.
 
@@ -23,10 +23,16 @@ Editing and verification instructions are in [`AGENTS.md`](AGENTS.md).
 
 ## How edits flow
 
-1. Edit `config.fish`, `fish_plugins`, or files under `conf.d/` and `functions/`.
-2. Run `../scripts/link.sh` when adding/removing files.
-3. Run `fish ../scripts/install-fish-plugins.fish` when changing plugins.
-4. New shells pick up changes; reload the shell with `exec fish`.
+Run these commands from the repository root.
+
+| What changed | How to apply it |
+|---|---|
+| Existing Fish config, function, or prompt | Open a new Fish shell or run `reload` in the current one. |
+| A managed function or `conf.d` snippet was added or removed | Run `rtk proxy ./scripts/link.sh`, then start a new shell. |
+| Fisher plugin list in `fish/fish_plugins` | Run `rtk proxy fish scripts/install-fish-plugins.fish`, then `reload`. |
+
+In Herdr, each pane has its own Fish process. Run `reload` in the pane you
+want to update, or open a new tab with `Ctrl+Q`, then `c` for a fresh login shell.
 
 ## Plugin policy and review (2026-10-10)
 
@@ -54,10 +60,10 @@ Routine `update_all` runs retain these refs instead of advancing them to HEAD.
 - Television owns `Ctrl-R`, `Ctrl-T`, `Ctrl-F`, and empty-line Tab. Fish records
   history and Television searches it with `Ctrl-R`. Tab
   on nonempty input uses native completion, overriding autopair's Tab handler.
-- Carapace supplies command-specific completion except for `git` and `herdr`.
-  Git uses Fish's native completion for non-ASCII paths; Herdr uses the
-  version-matched completion installed by Homebrew. Keep both exclusions in
-  `config.fish` and change the generated-init cache key when changing them.
+- Carapace supplies command-specific completion except for `git`, `herdr`,
+  and `wt`. Git uses Fish's native completion for non-ASCII paths. Herdr and
+  Worktrunk use the completions shipped with their Homebrew packages. Keep
+  these exclusions in `config.fish` and update the init cache key when changing them.
   Carapace's Herdr completer currently omits `--machine` and still offers the
   removed `--no-session` flag (checked against Herdr 0.9.5).
 - Sponge cleans Fish history, and `fish_should_add_to_history` filters new
@@ -116,33 +122,19 @@ rtk proxy fish --no-config fish/tests/install_plugins.fish
 
 ### Additional plugins considered
 
-Popularity is context, not a reason to duplicate an existing integration.
-The approximate GitHub star counts below were checked on 2026-10-10. No new
-plugin is added in this review because the current workflows already have owners
-or the candidate needs a concrete use case or compatibility fix.
+| Candidate | Decision for this setup |
+|---|---|
+| [fzf.fish](https://github.com/PatrickF1/fzf.fish) | Television already covers files, history, Git, processes, and variables. |
+| [done](https://github.com/franciscolourenco/done) | Ghostty handles long-command notifications. |
+| [fish-async-prompt](https://github.com/acomagu/fish-async-prompt) | Revisit if Git prompt latency becomes measurable and transient prompts are supported. |
+| [bass](https://github.com/edc/bass) / [replay.fish](https://github.com/jorgebucaran/replay.fish) | Revisit for a Bash-only SDK setup script. The configured tools already have Fish integrations. |
 
-| Candidate | Popularity | Decision for this setup |
-|---|---|---|
-| [fzf.fish](https://github.com/PatrickF1/fzf.fish) | 2.7k | Television already covers files, history, Git, processes, and variables; avoid another picker and its bindings. |
-| [done](https://github.com/franciscolourenco/done) | 970 | Ghostty already handles long-command notifications. |
-| [fish-async-prompt](https://github.com/acomagu/fish-async-prompt) | 550 | Revisit if Git prompt latency is measured; [transient prompt support remains an open PR](https://github.com/acomagu/fish-async-prompt/pull/95). |
-| [bass](https://github.com/edc/bass) / [replay.fish](https://github.com/jorgebucaran/replay.fish) | 2.5k / 480 | Useful for importing Bash environment changes, but the configured tools already have Fish integrations. Revisit for a Bash-only SDK setup script. |
+## Development setup
 
-Rechecked on 2026-10-27 with Fish `4.9.3`: `fisher list` matches all five
-desired refs. GitHub's API reports 2,706 stars for fzf.fish, 967 for done,
-and 485 for replay.fish; none is archived. Their latest pushes are respectively
-2026-06-18, 2026-06-14, and 2024-07-01. The same overlap decisions still apply,
-so this review adds no Fish plugin. Native suggestions/completion, Television,
-and the existing editing plugins remain the daily setup.
-
-## Development setup (2026-09-15)
-
-Validated with Fish `4.9.3`, the current release listed in the
-[official release notes](https://fishshell.com/docs/current/relnotes.html).
-It includes recent macOS keyboard-layout and IME fixes. The configuration uses
-Fish 4.9's abbreviation descriptions and Fish 4.8's separate colors for builtins
-and functions. Start a new shell with `reload` after editing; sourcing
-`config.fish` again is skipped by its once-per-shell guard.
+Verified on 2026-11-26 with Fish `4.9.3` and Worktrunk `0.83.0`.
+The configuration uses Fish 4.9's abbreviation descriptions and Fish 4.8's
+separate colors for builtins and functions. Start a new shell with `reload`
+after editing. A once-per-shell guard skips repeated sourcing of `config.fish`.
 
 ### Prompt and colors
 
@@ -158,14 +150,17 @@ failed exit codes when relevant. For example:
 
 Completed commands collapse to `❯` using `fish_transient_prompt`. Directory
 shortening uses native `prompt_pwd`, including its control-character handling.
+An SSH session prefixes the path with `user@host`. In a shell started with
+`private`, an amber `[private]` marks the temporary Fish command history.
+Both labels appear only at the live prompt. Terminal output can still be read
+in Ghostty or Herdr scrollback. See [Fish private mode](https://fishshell.com/docs/current/interactive.html#private-mode).
 With `NO_COLOR`, paths, status information, and the input marker remain visible.
 The prompt uses Fish helpers and the installed Nerd Font.
 
-Syntax colors distinguish external commands, builtins, functions, options,
-quoted strings, and errors. Suggestions use a brighter gray, and completion
-selections use an explicit background. Colors are global variables set in
-`config.fish`, so repository settings take precedence over local universal
-variables without rewriting `fish_variables`.
+Fish loads its bundled dark Catppuccin Mocha theme for the current session.
+`config.fish` adjusts colors for builtins, functions and options, makes
+autosuggestions brighter, and highlights the selected completion. Theme changes
+stay in the shell's global variables.
 
 ### Discoverable shortcuts and previews
 
@@ -207,10 +202,13 @@ rtk proxy fish -n fish/config.fish
 rtk proxy fish -n fish/functions/fish_prompt.fish
 rtk proxy fish -n fish/functions/fish_user_key_bindings.fish
 rtk proxy fish --no-config fish/tests/prompt.fish
+rtk proxy fish --no-config fish/tests/startup.fish
 ```
 
-The prompt checks cover rendering without color, transient output, failed
-commands and pipelines, and duration formatting. Also exercise the interactive
+The startup check uses a temporary home and Git repository. It exercises both
+shell modes, custom XDG and kubeconfig paths, and Worktrunk completion and
+directory switching. The prompt checks cover rendering without color, transient
+output, failed commands and pipelines, and duration formatting. Also exercise the interactive
 completion descriptions and Television previews after changing their settings.
 Run `rtk proxy fish --no-config fish/tests/television.fish` for insertion,
 multiline history, cancellation, operation arguments, and literal-path previews.
@@ -226,8 +224,10 @@ Fish handles project selection, agent startup, and command execution.
 navigation, diffs, local corrections, and inspection of verification output.
 
 1. Use `repo` to enter a repository and `gwl` to inspect its worktrees.
-2. For parallel tasks, create a worktree with `gwa -b agent/task ../project-agent`
-   and enter that directory before starting the agent or Neovim.
+2. For parallel tasks, create a worktree at an explicit path with
+   `gwa -b agent/task ../project-agent`. Run `wt switch agent/task` to enter it
+   by branch name, then start the agent or Neovim. Use `wt switch main` to
+   return if the original branch is `main`.
 3. Review changes in Neovim and explicitly save corrections before running tests.
 4. Run the project's documented verification command; use `awatch` for repeated
    checks while files change, or Neovim's `<leader>ov` for a single Codex-project run.
@@ -239,6 +239,17 @@ standard [Git worktree](https://git-scm.com/docs/git-worktree) behavior, includi
 its checks for branches already checked out elsewhere. Verification watches
 saved files; unsaved Neovim edits need an explicit save.
 
+Homebrew installs Worktrunk. Its Fish integration lets `wt switch` change
+the current shell's directory.
+For a new branch, `wt switch --create feature` creates the branch and worktree
+and enters it in one step. `wt list` shows which worktree is current.
+See the [Worktrunk switch reference](https://worktrunk.dev/switch/).
+
+Inside a Herdr pane, `hwt feature` opens the existing checkout for branch
+`feature` in its own Herdr workspace and focuses it. Use `wt switch feature`
+to work in the current Fish pane. To open a second tab in the same directory,
+press `Ctrl+Q`, then `c`. See [Herdr and Fish](../herdr/README.md#ghostty-and-fish).
+
 ### Accounts and entrypoints
 
 `cctx --account secondary` selects the second Claude login for this shell;
@@ -247,11 +258,10 @@ only changes `CLAUDE_CONFIG_DIR`; start `claude` separately. Login/status comman
 remain available as `cctx --account secondary --login` and `--status`.
 The local cctx checkout is installed with Cargo from `~/ghq/github.com/nwiizo/cctx`.
 
-The short aliases intentionally start unrestricted sessions: `c` expands to
-`claude --dangerously-skip-permissions`, and `cx` expands to
-`codex --dangerously-bypass-approvals-and-sandbox`. This is a local exception
-that overrides the guarded-default convention for these two aliases. Use `cl`
-for normal Claude Code permissions, `cxs` for workspace-write Codex with
+The short abbreviations intentionally start unrestricted sessions. `c` expands to
+`claude --dangerously-skip-permissions`, `cx` to
+`codex --dangerously-bypass-approvals-and-sandbox`, and `co` to `copilot --yolo`.
+Use `cl` for normal Claude Code permissions, `cxs` for workspace-write Codex with
 approval prompts, or `cxro` for read-only Codex.
 
 `cxe` expands to `codex exec` for non-interactive tasks. The duplicate legacy
@@ -441,7 +451,7 @@ rtk proxy script -q /dev/null fish --no-config fish/tests/update_all.fish
 | `Ctrl-Alt-P` | Search running processes |
 | `zi [keywords...]` | Select a frequent directory from zoxide with Television |
 | Tab on an empty command line | Search history with Television |
-| `Ctrl-L` | Clear the screen and redraw the prompt with Fish's built-in `clear-screen` |
+| `Ctrl-L` | Move the prompt to the top and keep earlier output in scrollback on supported terminals, including Ghostty and Herdr |
 
 Cancelling a picker leaves the branch or context unchanged and does not execute
 a container command. These pickers use the installed Git, kubectl, Docker,
@@ -487,10 +497,15 @@ disabling personal customizations. `cbare` requires an API key or `apiKeyHelper`
 because bare mode skips OAuth and keychain authentication. Configuration choices
 and validation commands are documented in the [Claude Code guide](../.claude/README.md).
 
-Interactive shells use full `mise activate` behavior, including directory
-hooks and environment variables. Non-interactive agent commands add mise's
-shim directory directly, avoiding a startup subprocess while keeping project
-tools available.
+Both shell modes respect inherited XDG directories and load `local.fish` from
+Fish's active config directory. Docker and Go use their own defaults and honor
+environment overrides. kubectl reads `~/.kube/config` by default and honors
+an inherited `KUBECONFIG`, including a list of files.
+
+Interactive shells use `mise activate` for directory hooks, environment
+variables and command-not-found handling. Non-interactive shells add the shim
+directory directly. Its location follows `MISE_SHIMS_DIR`, then `MISE_DATA_DIR`,
+then the XDG data directory.
 
 Atuin is retired. Fish startup does not initialize it and removes the legacy
 standalone installer's `~/.atuin/bin` PATH entry inherited from older shells.
@@ -498,7 +513,7 @@ Use `Ctrl-R` for Fish history through Television. Existing Atuin history data
 is retained, and `scripts/link.sh` removes only its old repo-managed config link.
 
 Repo-managed `conf.d` entries take precedence over Homebrew's generated mise
-and direnv hooks. Their output, along with carapace and zoxide
+and direnv hooks. Their output, along with Carapace, Worktrunk and zoxide
 integration code, is cached under
 `${XDG_CACHE_HOME:-$HOME/.cache}/fish/generated/`. A changed executable path or
 modification time, or a changed init command line, regenerates its cache

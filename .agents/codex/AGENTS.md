@@ -43,7 +43,7 @@ Use Git, preserve user changes, and inspect status and diff.
 Commit or push only when requested; verify the branch and remote before publication.
 Use conventional commits; omit Co-Authored-By for crown-org and estie repositories.
 Keep destructive and permission-bypass shortcuts explicitly named except documented
-user-approved exceptions. Preserve the recorded c/cx shell expansions.
+user-approved exceptions. Preserve the recorded `c`, `cx`, and `co` shell expansions.
 
 Use existing CLIs for inspection and editing. Do not write disposable scripts in
 Python or another language. Recurring custom processing belongs in a maintained

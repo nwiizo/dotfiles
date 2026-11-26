@@ -26,6 +26,15 @@ function fish_prompt
     set_color $c_frame
     printf '╭─ '
 
+    if test -n "$SSH_TTY"; or test -n "$SSH_CONNECTION"
+        prompt_login
+        printf ' '
+    end
+    if test -n "$fish_private_mode"
+        set_color $c_yellow
+        printf '[private] '
+    end
+
     # Native prompt_pwd shortens and sanitizes the path around the repo root.
     set -l git_root (command git rev-parse --show-toplevel 2>/dev/null)
     set_color $c_lavender

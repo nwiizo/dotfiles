@@ -22,6 +22,19 @@ assert_contains 'input marker remains visible without color' '❯ ' "$rendered"
 set -l transient (fish_prompt --final-rendering | string collect)
 assert_contains 'transient prompt remains visible without color' '❯ ' "$transient"
 
+begin
+    set -lx SSH_TTY /dev/tty01
+    set -lx USER reviewer
+    set -lx fish_private_mode 1
+    set -l remote_prompt (fish_prompt | string collect)
+    assert_contains 'remote login is visible without color' "reviewer@"(prompt_hostname) "$remote_prompt"
+    assert_contains 'private history mode is visible without color' '[private]' "$remote_prompt"
+    if test (fish_prompt --final-rendering | string collect) != '❯ '
+        echo 'FAIL: completed commands should keep the compact prompt' >&2
+        set -g prompt_test_failures (math $prompt_test_failures + 1)
+    end
+end
+
 function render_failed_prompt
     command false
     fish_prompt

@@ -35,8 +35,9 @@ command history. No community channel download is required.
 
 Fish's `repo` / `Alt-J` / `Ctrl-G` helper supplies ghq repository roots in
 zoxide's frequency/recency order, followed by unvisited roots in ghq order.
-It preserves that order while filtering. Standalone `tv git-repos` uses the
-channel's ordinary ghq source.
+The empty query shows that order. As you type, Television ranks matches by
+how closely they fit the query. Standalone `tv git-repos` uses the channel's
+ordinary ghq source.
 
 ## Neovim
 

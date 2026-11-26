@@ -11,6 +11,5 @@ function fish_user_key_bindings
     bind alt-j git_tv_ghq
     bind ctrl-g git_tv_ghq
     bind ctrl-b git_tv_branch
-    bind ctrl-l clear-screen
     bind tab __history_tab_complete
 end

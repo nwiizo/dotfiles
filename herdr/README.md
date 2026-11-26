@@ -69,10 +69,20 @@ it launches or attaches to Herdr's default session inside the current terminal.
 Inside Herdr, use its panes and tabs for additional tasks. Ghostty's `Cmd`
 shortcuts still operate on the outer window, tab, or split.
 
+After `cd` or `wt switch`, press `Ctrl+Q`, then `c` to start another login
+Fish in that directory. From any subdirectory of the repository, type
+`hwt feature` to focus the Herdr workspace for the checked-out branch
+`feature`. The Fish abbreviation runs `herdr worktree open` and reuses an
+already open workspace. See [Herdr's worktree commands](https://herdr.dev/tui/docs/cli-reference/).
+
 To see which checkout a pane is using, run `git status --short --branch`
 in that pane. It shows the current branch, its upstream when configured, and
 pending changes. Use `git worktree list` to find the directory for each
 checked-out branch, or `git ls-remote --heads origin` to list branches on the remote.
+
+`Ctrl+R` searches Fish command history with Television. To search output
+from this pane, use `Ctrl+Q`, then `Shift+C`, then `/`. Fish's native
+`Ctrl+L` keeps the preceding output in Herdr's scrollback.
 
 `Ctrl+Q`, then `q` detaches the Herdr client and returns to the original Fish
 shell; agents and commands in Herdr keep running. Run `rtk proxy herdr` there

@@ -1,7 +1,7 @@
 # Main fish configuration. This file is symlinked directly by scripts/link.sh.
 
 # Only execute this file once per shell.
-set -q __nwiizo_fish_config_sourced; and exit
+set -q __nwiizo_fish_config_sourced; and return
 set -g __nwiizo_fish_config_sourced 1
 
 # Critical init
@@ -11,29 +11,16 @@ end
 
 set -g fish_greeting
 
-# XDG
-set -gx XDG_CONFIG_HOME $HOME/.config
-set -gx XDG_DATA_HOME $HOME/.local/share
-set -gx XDG_STATE_HOME $HOME/.local/state
-set -gx XDG_CACHE_HOME $HOME/.cache
+# Use XDG defaults only when the caller has not supplied a location.
+test -n "$XDG_CONFIG_HOME"; or set -gx XDG_CONFIG_HOME "$HOME/.config"
+test -n "$XDG_DATA_HOME"; or set -gx XDG_DATA_HOME "$HOME/.local/share"
+test -n "$XDG_STATE_HOME"; or set -gx XDG_STATE_HOME "$HOME/.local/state"
+test -n "$XDG_CACHE_HOME"; or set -gx XDG_CACHE_HOME "$HOME/.cache"
 
 # Editors
 set -gx EDITOR nvim
 set -gx VISUAL nvim
 set -gx KUBE_EDITOR nvim
-
-# Go
-# Clear only the retired shared values. Otherwise preserve inherited corporate
-# or machine-specific settings; Go supplies verified defaults when unset.
-test "$GOPATH" = "$HOME/gopath"; and set -e GOPATH
-test "$GOPROXY" = direct; and set -e GOPROXY
-test "$GOSUMDB" = off; and set -e GOSUMDB
-
-# Containers / Kubernetes
-set -gx DOCKER_BUILDKIT 1
-set -gx COMPOSE_DOCKER_CLI_BUILD 1
-set -gx USE_GKE_GCLOUD_AUTH_PLUGIN True
-set -gx KUBECONFIG $HOME/.kube/config
 
 # Locale
 set -gx LANG en_US.UTF-8
@@ -47,26 +34,24 @@ set -gx HOMEBREW_AUTO_UPDATE_SECS 3600
 set -gx HOMEBREW_UPGRADE_GREEDY 1
 
 # PATH
-# Remove the retired custom GOPATH bin inherited by already-running terminals.
-set -gx PATH (string match -v -- $HOME/gopath/bin $PATH)
 # Atuin is retired; drop the standalone path inherited from older shells.
 set -gx PATH (string match -v -- "$HOME/.atuin/bin" $PATH)
 fish_add_path --path $HOME/.cargo/bin
 fish_add_path --path $HOME/.krew/bin
 fish_add_path --path $HOME/go/bin
 
-set -q MANPATH; or set MANPATH ''
-set -gx MANPATH /opt/homebrew/share/man $MANPATH
-
-set -q INFOPATH; or set INFOPATH ''
-set -gx INFOPATH /opt/homebrew/share/info $INFOPATH
+# The empty entry keeps the system search paths available.
+set -q MANPATH; or set -gx MANPATH ''
+contains -- /opt/homebrew/share/man $MANPATH; or set -gpx MANPATH /opt/homebrew/share/man
+set -q INFOPATH; or set -gx INFOPATH ''
+contains -- /opt/homebrew/share/info $INFOPATH; or set -gpx INFOPATH /opt/homebrew/share/info
 
 # Machine-specific environment overrides must also apply to `fish -c` and Fish
 # scripts. Interactive-only work in this file must guard itself.
-test -f "$XDG_CONFIG_HOME/fish/local.fish"; and source "$XDG_CONFIG_HOME/fish/local.fish"
+test -f "$__fish_config_dir/local.fish"; and source "$__fish_config_dir/local.fish"
 
 # mise and direnv hooks are initialized from conf.d. The remainder is interactive-only.
-status is-interactive; or exit
+status is-interactive; or return
 
 # Abbreviations: navigation
 abbr --add -- - 'cd -'
@@ -96,6 +81,9 @@ abbr --add --description='Show remote URLs' -- grv 'git remote -v'
 abbr --add --description='Manage Git worktrees' -- gwt 'git worktree'
 abbr --add --description='List worktrees and their branches' -- gwl 'git worktree list'
 abbr --add --description='Create a separate working directory' -- gwa 'git worktree add'
+if test "$HERDR_ENV" = 1; and test -n "$HERDR_PANE_ID"
+    abbr --add --description='Open a checked-out branch in its Herdr workspace' -- hwt 'herdr worktree open --cwd "$PWD" --focus --branch'
+end
 
 # Abbreviations: Docker
 abbr --add --description='Run Docker' -- d docker
@@ -148,6 +136,8 @@ abbr --add -- cx 'codex --dangerously-bypass-approvals-and-sandbox'
 abbr --add -- cxs 'codex --sandbox workspace-write --ask-for-approval on-request'
 abbr --add -- cxro 'codex --sandbox read-only'
 abbr --add -- cxe 'codex exec'
+# ローカル例外（利用者の了承、2026-11-10）: co は c/cx と同じく全権限を許可して起動する。
+abbr --add -- co 'copilot --yolo'
 abbr --add -- cxel 'codex exec resume --last'
 abbr --add -- cxr 'codex resume'
 abbr --add -- cxrl 'codex resume --last'
@@ -204,49 +194,24 @@ abbr --add --description='Select a Kubernetes context' -- kc kubectl_tv_ctx
 abbr --add --description='Run a command in a selected container' -- de docker_tv_exec
 abbr --add --description='Find a ghq repository and change directory' -- repo git_tv_ghq
 
-# Catppuccin Mocha: global scope keeps the theme out of fish_variables.
-set -g fish_prompt_pwd_dir_length 3
-set -g fish_color_normal cdd6f4
-set -g fish_color_command 89b4fa
+# Fish supplies the base palette. Keep the local syntax and pager contrasts.
+fish_config theme choose catppuccin-mocha --color-theme=dark
 set -g fish_color_builtin 89dceb
 set -g fish_color_function b4befe
-set -g fish_color_keyword cba6f7
-set -g fish_color_quote a6e3a1
-set -g fish_color_redirection f5c2e7
-set -g fish_color_end fab387
 set -g fish_color_error f38ba8 --bold
 set -g fish_color_param cdd6f4
 set -g fish_color_option fab387
-set -g fish_color_comment 7f849c
 set -g fish_color_selection --background=45475a
 set -g fish_color_search_match --background=45475a
-set -g fish_color_operator f5c2e7
-set -g fish_color_escape eba0ac
 set -g fish_color_autosuggestion 9399b2
-set -g fish_color_cancel f38ba8
 set -g fish_color_valid_path --underline
 set -g fish_pager_color_progress cdd6f4 --background=45475a
 set -g fish_pager_color_prefix cba6f7 --bold
-set -g fish_pager_color_completion cdd6f4
 set -g fish_pager_color_description a6adc8
 set -g fish_pager_color_selected_background --background=45475a
 set -g fish_pager_color_selected_prefix cba6f7 --bold
 set -g fish_pager_color_selected_completion cdd6f4
 set -g fish_pager_color_selected_description bac2de
-
-# Command-not-found: let mise auto-install tools, then fall back to fish.
-function __nwiizo_setup_cnf --on-event fish_prompt
-    functions --erase __nwiizo_setup_cnf
-    function fish_command_not_found
-        if type -q mise
-            and string match -qrv -- '^(?:mise$|mise-)' -- $argv[1]
-            and command mise hook-not-found -s fish -- $argv[1]
-            command mise hook-env -s fish | source
-            return
-        end
-        __fish_default_command_not_found_handler $argv
-    end
-end
 
 # fish-abbreviation-tips
 if functions -q __abbr_tips_init
@@ -297,6 +262,8 @@ if type -q zoxide
     complete --erase --command z
     complete --command z --no-files --arguments '(__tv_z_complete)'
 end
-# Keep native Git completion for non-ASCII paths and Herdr's version-matched completion.
-set -gx CARAPACE_EXCLUDES git,herdr
-type -q carapace; and __nwiizo_cached_init carapace-excluding-git-herdr carapace _carapace fish
+# Worktrunk's Fish wrapper lets `wt switch` change this shell's directory.
+command -q wt; and __nwiizo_cached_init worktrunk wt config shell init fish
+# Keep native Git completion and the version-matched Herdr and Worktrunk completions.
+set -gx CARAPACE_EXCLUDES git,herdr,wt
+type -q carapace; and __nwiizo_cached_init carapace-excluding-git-herdr-wt carapace _carapace fish
