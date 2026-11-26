@@ -23,6 +23,9 @@ when that setting is part of the task; this README does not duplicate their
 current values. Edit shared instructions in `.agents/codex/AGENTS.md` and shell
 abbreviations in `fish/config.fish`.
 
+When a model changes, check the selected CLI profile, custom role and editor
+launcher separately. See [the model guidance](../.agents/README.md#model-guidance).
+
 Instruction maintenance does not require deleting sessions, changing credentials,
 or cleaning plugin caches. Keep those files under the client's control. Diagnose
 a missing rollout separately from a configuration parse failure.
@@ -51,5 +54,8 @@ rtk proxy codex --strict-config doctor --summary
 ```
 
 Keep diagnostic output containing local state out of tracked documents. Start a
-new session to check changed startup instructions. Test behavioral changes with
+new session to check changed startup instructions. On CLI versions with
+`codex debug prompt-input`, use it in an isolated checkout to verify that a
+distinctive line from each edited instruction file reaches the prompt. Keep
+the rendered prompt private. Test behavioral changes with
 a representative task; do not infer success from parsing alone.

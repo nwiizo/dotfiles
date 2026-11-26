@@ -9,6 +9,8 @@ the source map and required checks.
 - Complete requested implementation and its verification. Resolve routine choices
   from repository evidence; ask about missing decisions that change the result.
   Continue independent authorized work and carry prior authorization forward.
+  During a task, apply follow-up constraints to the work in progress unless
+  the user replaces the goal. Include any remaining verification limits in the final result.
 - Consult past-session logs and investigation notes only when the current task
   needs them. Treat them as evidence, not standing instructions; check historical
   decisions against the active request and current files before applying them.

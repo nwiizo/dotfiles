@@ -8,6 +8,10 @@ description: 指示の効果を代表的な依頼と固定した評価基準で�
 Freeze representative requests, raw inputs, and acceptance criteria before
 comparing instruction versions. Include an ordinary case and a meaningful
 boundary; reserve a separate case when generalization matters.
+When a model and its instructions both change, first test the existing
+instructions on the new model, then test the revision on that same model.
+Record the client, resolved model (or alias if unresolved), reasoning effort
+and tool access so a change in results can be attributed to the right comparison.
 
 Validate automated checkers or judges against a known-good artifact and a
 plausible defective result before scoring candidates.

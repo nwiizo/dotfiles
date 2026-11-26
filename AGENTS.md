@@ -21,6 +21,8 @@ Claude-only files.
 Client-wide preferences live in [`.agents/CLAUDE.md`](.agents/CLAUDE.md) and
 [`.agents/codex/AGENTS.md`](.agents/codex/AGENTS.md). When changing shared behavior,
 update both and check the relevant skills and paired personas for conflicting rules.
+For model changes, follow the [model guidance](.agents/README.md#model-guidance)
+to identify the affected CLI, editor integration, or persona before revising its instructions.
 
 Use the [directory index](README.md#documentation-map) to find each tool's
 sources and maintenance guide. Fish vendor overrides in `fish/conf.d/` use

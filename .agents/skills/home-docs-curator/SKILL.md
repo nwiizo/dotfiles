@@ -16,6 +16,9 @@ Merge duplicate explanations with their existing owner and remove obsolete conte
 For agent assets, retain useful local facts and task-specific judgment.
 Generic tutorials and superseded procedures do not need a new reference file.
 Check callers before removing a document and update affected references.
+For a model update, trace the CLI, editor plugin, or persona named in the
+document to its actual settings. Label dated evaluations with the model they
+tested. Keep current model selection in the settings that control that entrypoint.
 
 Inspect the final diff and links. In dotfiles, run
 `rtk proxy ./scripts/audit-agent-config.sh`; relink only changed installation

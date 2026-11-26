@@ -73,22 +73,26 @@ documents retain distinct task entrypoints.
 
 ## Model Guidance
 
-Reviewed 2026-11-05 for the configured gpt-6.1-sol workflow and shared Claude use.
+On 2026-11-26, the local Codex CLI (0.172.0) was configured for
+`gpt-6.2-astra` with high reasoning effort. Claude Code (2.1.332) was
+configured with the `opus` alias. These are dated settings observations.
+To check a later change, start with the entrypoint the user actually runs.
 
-The [GPT-6 prompting guide](https://developers.openai.com/api/docs/guides/latest-model#prompting-best-practices)
-calls out initiative, sensitivity to conflicting skill instructions, writing
-style, delegation, and proportional verification.
-The [Codex workflow guide](https://learn.chatgpt.com/guides/best-practices)
-emphasizes a goal, relevant context, constraints, and observable completion.
-[Skill documentation](https://learn.chatgpt.com/docs/build-skills)
-describes progressive disclosure.
-[Claude guidance](https://code.claude.com/docs/en/best-practices#keep-claudemd-short)
-recommends keeping recurring context focused on information the model cannot infer.
+| Entrypoint | Where to check |
+|---|---|
+| Codex CLI | Check the selected profile and session overrides against `~/.codex/config.toml`. For a custom role, also inspect its TOML under [codex/agents](codex/agents/). Roles here can set their own reasoning effort. |
+| Claude Code | Check the session model and local settings. For a custom role, inspect its frontmatter under [agents](agents/). A role can request a family alias such as `sonnet` even when the main session uses `opus`. See [Claude's model selection order](https://code.claude.com/docs/en/sub-agents#choose-a-model). |
+| Neovim | The Codex launcher passes an explicit model, and CopilotChat sets its own. Check [the AI plugin configuration](../nvim/lua/plugins/ai.lua) for both. |
 
-This setup applies those ideas to local workflows: concise task entrypoints,
-conditional references, preserved user authorization, and checks tied to the
-affected result. Model IDs and reasoning settings remain local client settings.
-These design choices do not establish improved model performance.
+For instruction changes, keep the task outcome and its verification explicit.
+If a user refines a task in progress, carry the earlier requirements into the
+final result and state any limits the reader needs. Put workflow-specific
+examples in the relevant skill. See the [GPT-6.2 prompting guide](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#prompting-best-practices)
+and [Claude Code guidance on project instructions](https://code.claude.com/docs/en/best-practices#keep-claudemd-short).
+
+When comparing a revised skill with its previous version, run both against
+the same cases on the model being evaluated. The [prompt evaluation skill](skills/home-empirical-prompt-tuning/SKILL.md)
+describes how to record the model, effort, tools and observed results.
 
 ## Validation
 

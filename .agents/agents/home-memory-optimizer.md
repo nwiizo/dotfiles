@@ -12,6 +12,9 @@ preferences, non-obvious domain guidance, and real safety boundaries.
 Inspect startup entrypoints and their references. Remove generic tutorials,
 duplicate warnings, and obsolete workarounds rather than extracting them into
 more files. Preserve current authorization and unrelated user edits.
+When reviewing a model update, trace the relevant launcher and role overrides.
+Update guidance that depends on changed behavior; retain the model and effort
+recorded for historical evaluations.
 
 Keep always-needed facts in entrypoints, path-specific preferences in rules,
 and substantive task guidance in skills. Use paired personas for specialized

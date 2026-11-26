@@ -26,6 +26,10 @@ See the [Ghostty guide](../ghostty/README.md#ai-notifications) for notification
 hooks and `fish/config.fish` for the actual launch shortcuts. Changes to process
 environment or startup instructions need a new session for verification.
 
+Use `/model` to check the session's model selection. For a custom agent,
+also check the model field in its definition and the model shown in `/tasks`
+when it runs. See [the model guidance](../.agents/README.md#model-guidance).
+
 ## Local TypeScript LSP
 
 `plugins/home-typescript-lsp/.claude-plugin/plugin.json` runs
