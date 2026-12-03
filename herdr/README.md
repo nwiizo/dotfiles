@@ -106,6 +106,7 @@ Use Herdr's explicit stop command only when stopping those processes is intended
 | `Ctrl+Q`, then `m` | Manage saved annotations |
 | `Ctrl+Q`, then `Ctrl+V` | Paste annotations into the agent prompt without submitting |
 | `Ctrl+Q`, then `Ctrl+E` | Equalize pane sizes immediately |
+| `Ctrl+Q`, then `Ctrl+G` | Open a Goal Manager tab for the selected pane's folder |
 | `Ctrl+Q`, then `a` / `Shift+A` | Focus the next / previous agent |
 | `Ctrl+Q`, then `o` | Focus the agent from the visible notification |
 | `Ctrl+click` on a GitHub issue/PR URL | Open the GitHub preview plugin |

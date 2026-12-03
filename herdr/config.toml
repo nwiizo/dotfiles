@@ -105,3 +105,9 @@ key = "prefix+ctrl+e"
 type = "plugin_action"
 command = "shibayu36.equalize-panes.equalize"
 description = "equalize pane sizes"
+
+[[keys.command]]
+key = "prefix+ctrl+g"
+type = "plugin_action"
+command = "herdr-goal-manager.open"
+description = "open goal manager for this folder"
