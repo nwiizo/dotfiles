@@ -22,7 +22,7 @@ sessions, and plugin caches under the client's control. Inspect account-specific
 MCP status only when needed for the task, and do not publish its output.
 
 Edit shared guidance in `.agents/`; manage third-party plugins through the CLI.
-See the [Ghostty guide](../ghostty/README.md#ai-notifications) for notification
+See the [Ghostty guide](../archive/ghostty/README.md#ai-notifications) for notification
 hooks and `fish/config.fish` for the actual launch shortcuts. Changes to process
 environment or startup instructions need a new session for verification.
 

@@ -39,7 +39,7 @@ rg -n -i 'removed tool|old path|secret|token|password|credential'
 find .agents .claude .codex -maxdepth 3 -type l -print
 brew bundle check --file Brewfile
 fish -i -c "printf 'main\nfeature\n' | grep -vE '^(main)$'"
-ghostty +validate-config --config-file=ghostty/config
+rex config check
 codex --strict-config --version
 claude doctor
 ./scripts/audit-agent-config.sh

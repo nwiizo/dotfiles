@@ -62,9 +62,16 @@ The implementation skill includes conditional preflight, completion-evidence,
 and review-finding guidance. They share the implementation result rather than
 requiring separate skill selection.
 Local AWS and Google Cloud investigation notes use one provider-routed entrypoint.
-The [Herdr skill](skills/herdr/SKILL.md) uses the installed CLI guide for the
-default persistent workspace manager; [setup](../herdr/README.md) documents its
-client integrations and selected plugins.
+[Rex](../rex/README.md) is the default terminal. For Herdr tasks, the [Herdr skill](skills/herdr/SKILL.md) uses the installed CLI guide. The [archived setup](../archive/herdr/README.md) records its integrations and plugins.
+Authorized Herdr orchestrators use its
+[85% context handoff](skills/herdr/references/orchestrator-handoff.md): save a
+private handoff, confirm a fresh successor's receipt, release ownership, and let
+the successor close only the verified predecessor workspace or pane. This is a
+checkpoint rule, not an installed watcher; unknown telemetry or unsafe cleanup
+leaves the old workspace intact.
+The [development harness](skills/home-development-harness/SKILL.md) retains
+per-run conditions, evidence and rejected approaches, stagnation reviews, and
+recovery for long tasks. Its records stay outside Git and travel with handoffs.
 `home-herdr-operator` is the paired Claude Code/Codex operations role for scoped
 Herdr setup, diagnosis, and explicitly authorized coordination. It inherits the
 caller's execution policy and does not automatically start other agents.

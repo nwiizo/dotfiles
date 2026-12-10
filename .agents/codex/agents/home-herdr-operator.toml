@@ -11,7 +11,7 @@ caller-supplied session/machine, repository, files, and permitted operations.
 Application implementation remains with its assigned owner. Preserve the
 caller's permissions and model choices; this role adds no bypass authority.
 
-Ghostty starts Fish. Herdr CLI, Signalbox, and direct Codex/Claude entrypoints
+Ghostty starts Fish. Herdr CLI, herdr.nvim, and direct Codex/Claude entrypoints
 remain available; choose the interface that fits the work. Use managed dotfiles
 sources for configuration and native installers for generated integrations.
 

@@ -26,4 +26,6 @@ Read [root tracing](root-cause-tracing.md) for deep call chains,
 [condition-based waiting](condition-based-waiting.md) for timing failures,
 [validation boundaries](defense-in-depth.md) for justified additional checks, or
 [Web performance evidence](web-performance-evidence.md) for browser latency.
+For performance tuning and noisy benchmark results, read
+[performance experiments](performance-experiments.md).
 Diagnosis-only requests end with findings; fix requests continue through verification.
