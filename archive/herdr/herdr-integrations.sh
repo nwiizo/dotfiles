@@ -47,8 +47,8 @@ run_isolated() {
     "$@"
 }
 
-run_isolated bash "$repo/scripts/apply-ghostty-ai-notifications.sh"
-run_isolated bash "$repo/scripts/install-herdr.sh" --integrations-only
+run_isolated bash "$repo/archive/ghostty/apply-ghostty-ai-notifications.sh"
+run_isolated bash "$repo/archive/herdr/install-herdr.sh" --integrations-only
 
 jq -e '
   .env.DOTFILES_FIXTURE == "preserved" and
@@ -87,8 +87,8 @@ cp "$herdr_test_home/.claude/settings.json" "$herdr_test_dir/claude-settings.jso
 cp "$herdr_test_home/.codex/hooks.json" "$herdr_test_dir/codex-hooks.json"
 cp "$herdr_test_home/.codex/config.toml" "$herdr_test_dir/codex-config.toml"
 cp "$herdr_test_home/.copilot/settings.json" "$herdr_test_dir/copilot-settings.json"
-run_isolated bash "$repo/scripts/install-herdr.sh" --integrations-only
-run_isolated bash "$repo/scripts/apply-ghostty-ai-notifications.sh"
+run_isolated bash "$repo/archive/herdr/install-herdr.sh" --integrations-only
+run_isolated bash "$repo/archive/ghostty/apply-ghostty-ai-notifications.sh"
 cmp "$herdr_test_dir/claude-settings.json" "$herdr_test_home/.claude/settings.json"
 cmp "$herdr_test_dir/codex-hooks.json" "$herdr_test_home/.codex/hooks.json"
 cmp "$herdr_test_dir/codex-config.toml" "$herdr_test_home/.codex/config.toml"
@@ -97,7 +97,7 @@ echo "PASS: repeated Herdr and Ghostty installation keeps settings unchanged"
 
 if command -v copilot >/dev/null 2>&1; then
   mv "$herdr_test_home/.copilot" "$herdr_test_home/.copilot-initialized"
-  run_isolated bash "$repo/scripts/install-herdr.sh" --integrations-only
+  run_isolated bash "$repo/archive/herdr/install-herdr.sh" --integrations-only
   test ! -e "$herdr_test_home/.copilot"
   echo "PASS: uninitialized Copilot does not block other integration updates"
 fi

@@ -20,7 +20,7 @@ if [[ $# -gt 1 ]]; then
 fi
 
 if ! command -v herdr >/dev/null 2>&1; then
-  echo "Herdr is required; install the repository Brewfile first." >&2
+  echo "Install Herdr before running this optional installer." >&2
   exit 1
 fi
 

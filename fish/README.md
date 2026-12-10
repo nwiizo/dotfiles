@@ -248,7 +248,7 @@ See the [Worktrunk switch reference](https://worktrunk.dev/switch/).
 Inside a Herdr pane, `hwt feature` opens the existing checkout for branch
 `feature` in its own Herdr workspace and focuses it. Use `wt switch feature`
 to work in the current Fish pane. To open a second tab in the same directory,
-press `Ctrl+Q`, then `c`. See [Herdr and Fish](../herdr/README.md#ghostty-and-fish).
+press `Ctrl+Q`, then `c`. See [Herdr and Fish](../archive/herdr/README.md#ghostty-and-fish).
 
 ### Accounts and entrypoints
 
@@ -306,6 +306,7 @@ autoloaded functions, so scripts retain the native commands.
 | `http` | `xh` | HTTPie-style requests; `curl` remains native |
 | `hex` | `hexyl` | hexadecimal file viewer |
 | `bench` | `hyperfine` | command benchmarking |
+| `cinstall <crate>` | `cargo binstall <crate>` | install a published Rust CLI |
 
 `rga` remains explicit because it extends `rg` to PDFs, archives, Office
 documents, and other rich formats rather than replacing normal text search.

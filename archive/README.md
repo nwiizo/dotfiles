@@ -4,6 +4,12 @@ Retired configuration and historical investigation records live here.
 These files are reference material and are not installed or loaded as current
 configuration. Read the active area's README before reusing them.
 
+## Archived on 2026-12-10
+
+[Rex](../rex/README.md) is the active terminal. [Ghostty](ghostty/README.md) retains its terminal configuration and notification helper. [Herdr](herdr/README.md) retains the TUI configuration, desktop shortcuts and reviewr settings, including `terminal.new_cwd = "follow"` for splits.
+
+On existing machines, `scripts/link.sh` converts links pointing to the former repository paths into local copies. Fresh installations link only the Rex terminal settings.
+
 ## Archived on 2026-11-06
 
 | Location | Reason and current owner |

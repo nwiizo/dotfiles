@@ -1,6 +1,6 @@
 # Warp Terminal Configuration (Archived)
 
-Archived on 2026-09-08. [Ghostty](../../ghostty/) is the active terminal.
+Archived on 2026-09-08. [Ghostty](../ghostty/) was its successor. The current terminal is [Rex](../../rex/).
 The files below preserve the former setup for reference. Warp is no longer
 in `Brewfile`, and [`link.sh`](../../scripts/link.sh) removes only the old
 repository-managed links under `~/.warp`. The installed app and local settings

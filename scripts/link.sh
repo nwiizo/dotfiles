@@ -79,16 +79,50 @@ remove_managed_link() {
   fi
 }
 
+link_rex() {
+  link_path "$repo/rex/prefix.lua" "$HOME/.config/rex/prefix.lua"
+  link_path "$repo/rex/init.lua" "$HOME/.config/rex/init.lua"
+  link_path "$repo/rex/navigation.lua" "$HOME/.config/rex/navigation.lua"
+  link_path "$repo/rex/rexdiff.lua" "$HOME/.config/rex/rexdiff.lua"
+}
+
+# Existing installations keep their last settings after the source moves to archive/.
+detach_archived_link() {
+  local source="$1" target="$2" copy
+  [[ -L "$target" && "$(readlink "$target")" == "$repo/$source" ]] || return 0
+  copy="$(mktemp "${target}.XXXXXX")"
+  if ! cp -p "$repo/archive/$source" "$copy" || ! mv -f "$copy" "$target"; then
+    rm -f "$copy"
+    return 1
+  fi
+}
+
+if [[ $# -gt 0 ]]; then
+  if [[ $# -eq 1 && "$1" == --rex-only ]]; then
+    link_rex
+    echo "Linked Rex settings from $repo/rex"
+    if [[ "$backup_created" == true ]]; then
+      echo "Backed up conflicting paths under $backup_root"
+    fi
+    exit 0
+  fi
+  echo "Usage: $0 [--rex-only]" >&2
+  exit 2
+fi
+
 link_path "$repo/fish/config.fish" "$HOME/.config/fish/config.fish"
 link_dir_children "$repo/fish/conf.d" "$HOME/.config/fish/conf.d"
 link_dir_children "$repo/fish/functions" "$HOME/.config/fish/functions"
 
 link_path "$repo/nvim" "$HOME/.config/nvim"
-link_path "$repo/ghostty/config" "$HOME/.config/ghostty/config"
-link_path "$repo/herdr/config.toml" "$HOME/.config/herdr/config.toml"
-link_path "$repo/herdr/plugins/reviewr.toml" "$HOME/.config/herdr/plugins/config/persiyanov.reviewr/config.toml"
+detach_archived_link ghostty/config "$HOME/.config/ghostty/config"
+link_rex
+detach_archived_link herdr/config.toml "$HOME/.config/herdr/config.toml"
+detach_archived_link herdr/app-keys.json "$HOME/.config/herdr-app/keys.json"
+detach_archived_link herdr/plugins/reviewr.toml "$HOME/.config/herdr/plugins/config/persiyanov.reviewr/config.toml"
 link_path "$repo/gpane/config.yaml" "$HOME/.config/gpane/config.yaml"
 link_path "$repo/bat/config" "$HOME/.config/bat/config"
+link_path "$repo/uv/.python-version" "$HOME/.config/uv/.python-version"
 # Atuin is retired. Leave any local configuration and history data alone.
 remove_managed_link "$HOME/.config/atuin/config.toml" "$repo/atuin/config.toml"
 link_path "$repo/television/config.toml" "$HOME/.config/television/config.toml"
@@ -112,8 +146,7 @@ if command -v brew >/dev/null 2>&1; then
 fi
 
 remove_managed_link "$HOME/.local/bin/ghostty-notification-bell" "$repo/ghostty/notification-bell.sh"
-link_path "$repo/ghostty/claude-notification.sh" "$HOME/.local/bin/ghostty-claude-notification"
-chmod +x "$HOME/.local/bin/ghostty-claude-notification"
+detach_archived_link ghostty/claude-notification.sh "$HOME/.local/bin/ghostty-claude-notification"
 
 # Warp is archived. Remove only links installed by this repository.
 remove_managed_link "$HOME/.warp/keybindings.yaml" "$repo/warp/keybindings.yaml"
@@ -148,8 +181,6 @@ link_dir_children "$repo/.agents/skills" "$HOME/.agents/skills"
 link_path "$repo/.agents/RTK.md" "$HOME/.codex/RTK.md"
 link_path "$repo/.agents/codex/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link_dir_children "$repo/.agents/codex/agents" "$HOME/.codex/agents"
-
-"$repo/scripts/apply-ghostty-ai-notifications.sh"
 
 echo "Linked dotfiles from $repo"
 if [[ "$backup_created" == true ]]; then

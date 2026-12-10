@@ -1,14 +1,14 @@
 function update_all -d "Update tools with their native managers"
-    argparse h/help verbose parallel non-interactive with-mas no-codex no-brew no-herdr-plugins no-mise no-claude no-rust no-nvim no-mason no-fisher no-npm no-cargo no-go no-uv no-pipx no-mas no-gem -- $argv
+    argparse h/help verbose parallel non-interactive with-mas with-herdr-plugins no-codex no-brew no-herdr-plugins no-mise no-claude no-rust no-nvim no-mason no-fisher no-npm no-cargo no-go no-uv no-pipx no-mas no-gem -- $argv
     or return 2
 
-    set -l usage "usage: update_all [--verbose] [--parallel] [--non-interactive] [--with-mas] [--no-codex] [--no-brew] [--no-herdr-plugins] [--no-mise] [--no-claude] [--no-rust] [--no-nvim] [--no-mason] [--no-fisher] [--no-npm] [--no-cargo] [--no-go] [--no-uv] [--no-pipx] [--no-gem]"
+    set -l usage "usage: update_all [--verbose] [--parallel] [--non-interactive] [--with-mas] [--no-codex] [--no-brew] [--with-herdr-plugins] [--no-mise] [--no-claude] [--no-rust] [--no-nvim] [--no-mason] [--no-fisher] [--no-npm] [--no-cargo] [--no-go] [--no-uv] [--no-pipx] [--no-gem]"
 
     if set -q _flag_help
         echo $usage
         echo
-        echo "  --no-brew    skip Homebrew updates, including the Herdr binary and greedy cask upgrades"
-        echo "  --no-herdr-plugins  skip Herdr's GitHub plugin updates"
+        echo "  --no-brew    skip Homebrew updates, including greedy cask upgrades"
+        echo "  --with-herdr-plugins  also update plugins for an existing Herdr installation"
         echo "  --no-mise    skip mise-managed tool updates"
         echo "  --no-claude  skip Claude CLI update"
         echo "  --no-rust    skip rustup update"
@@ -84,7 +84,7 @@ function update_all -d "Update tools with their native managers"
             case "cargo-installed binaries"
                 echo "Suggestion: rerun the failing package directly, for example `cargo install-update dioxus-cli --locked`, or run `cargo install-update -a --locked` after reading the log." >&2
             case "Mason tools"
-                echo "Suggestion: rerun Mason by itself with `update_all --no-brew --no-herdr-plugins --no-mise --no-claude --no-rust --no-nvim --no-fisher --no-npm --no-cargo --no-go --no-uv --no-pipx --no-gem`." >&2
+                echo "Suggestion: rerun Mason by itself with `update_all --no-brew --no-mise --no-claude --no-rust --no-nvim --no-fisher --no-npm --no-cargo --no-go --no-uv --no-pipx --no-gem`." >&2
             case "Neovim plugins"
                 echo "Suggestion: rerun Neovim plugins by itself with `nvim --headless \"+Lazy! sync\" +qa`." >&2
             case "Go-installed binaries"
@@ -677,12 +677,12 @@ function update_all -d "Update tools with their native managers"
     end
 
     # Homebrew may replace the Herdr binary while parallel jobs are running.
-    if set -q _flag_no_herdr_plugins
-        echo "Herdr plugins skipped (--no-herdr-plugins)."
-    else if type -q herdr
-        __update_all_run_sequential_job "Herdr plugins" 'herdr plugin update --yes' "$log_dir/herdr-plugins.log" "$log_dir/herdr-plugins.status"
-    else
-        echo "Herdr plugins skipped (herdr not found)."
+    if set -q _flag_with_herdr_plugins; and not set -q _flag_no_herdr_plugins
+        if type -q herdr
+            __update_all_run_sequential_job "Herdr plugins" 'herdr plugin update --yes' "$log_dir/herdr-plugins.log" "$log_dir/herdr-plugins.status"
+        else
+            echo "Herdr plugins skipped (herdr not found)."
+        end
     end
 
     functions -e __update_all_run_job __update_all_run_sequential_job __update_all_report_result __update_all_suggest

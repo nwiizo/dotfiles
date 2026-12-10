@@ -44,7 +44,7 @@ for mode in default --non-interactive --parallel
         update_all $mode_args --verbose --no-codex --no-mise $skips >"$UPDATE_ALL_TEST_DIR/output" 2>&1
         check "$mode upgrades formulae when sudo exits $sudo_exit" test $status -eq 0
         check "$mode applies formula updates" test -f "$UPDATE_ALL_TEST_DIR/formulae-updated"
-        check "$mode updates all Herdr plugins with the official CLI" grep -Fxq 'plugin update --yes' "$UPDATE_ALL_TEST_DIR/herdr.calls"
+        check "$mode skips archived Herdr plugins" test ! -f "$UPDATE_ALL_TEST_DIR/herdr.calls"
         if test $sudo_exit -eq 0
             check "$mode upgrades casks after sudo validation" test -f "$UPDATE_ALL_TEST_DIR/cask-updated"
         else
@@ -58,7 +58,7 @@ for mode in default --non-interactive --parallel
 end
 
 set -gx UPDATE_ALL_TEST_HERDR_EXIT 3
-update_all --no-brew --no-mise --no-codex $skips >"$UPDATE_ALL_TEST_DIR/output" 2>&1
+update_all --with-herdr-plugins --no-brew --no-mise --no-codex $skips >"$UPDATE_ALL_TEST_DIR/output" 2>&1
 check 'Herdr plugin failures propagate with Homebrew skipped' test $status -eq 1
 check 'Herdr plugin status is kept' grep -qx 3 "$TMPDIR"/*/herdr-plugins.status
 rm -rf "$TMPDIR"/*

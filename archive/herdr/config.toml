@@ -5,6 +5,7 @@ onboarding = false
 [terminal]
 default_shell = "/opt/homebrew/bin/fish"
 shell_mode = "login"
+new_cwd = "follow"
 
 [keys]
 prefix = "ctrl+q"

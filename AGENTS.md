@@ -3,10 +3,7 @@
 Manage this macOS environment through repository sources and direct symlinks.
 Homebrew owns binaries in `Brewfile`; `scripts/` applies and validates config.
 Read the affected area's README for its current behavior and maintenance notes.
-Use Herdr for persistent terminal workspaces. For its configuration, plugins,
-or client integrations, read [herdr/README.md](herdr/README.md) and the
-[Herdr skill](.agents/skills/herdr/SKILL.md). Ghostty opens Fish; start Herdr
-when needed.
+Use Rex for terminal workspaces. See [the Rex guide](rex/README.md) for its managed configuration and verification.
 For Fish changes, also follow [fish/AGENTS.md](fish/AGENTS.md).
 For Neovim changes, also follow [nvim/AGENTS.md](nvim/AGENTS.md).
 

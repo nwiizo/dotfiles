@@ -39,6 +39,13 @@ set -gx PATH (string match -v -- "$HOME/.atuin/bin" $PATH)
 fish_add_path --path $HOME/.cargo/bin
 fish_add_path --path $HOME/.krew/bin
 fish_add_path --path $HOME/go/bin
+if test -n "$VIRTUAL_ENV"
+    fish_add_path --path --move "$VIRTUAL_ENV/bin"
+else if test -n "$CONDA_PREFIX"
+    fish_add_path --path --move "$CONDA_PREFIX/bin"
+else
+    fish_add_path --path /opt/homebrew/opt/python/bin /opt/homebrew/opt/python/libexec/bin
+end
 
 # The empty entry keeps the system search paths available.
 set -q MANPATH; or set -gx MANPATH ''
@@ -152,6 +159,9 @@ abbr --add -- apr ai_pr
 
 # Abbreviations: agent-assisted development
 abbr --add -- ast ast-grep
+if type -q cargo-binstall
+    abbr --add --description='Install a Rust CLI from a release binary' -- cinstall 'cargo binstall'
+end
 abbr --add --description='Re-run a command when files change' -- awatch ai_watch
 abbr --add -- wx watchexec
 

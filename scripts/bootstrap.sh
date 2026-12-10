@@ -9,8 +9,9 @@ if ! command -v brew >/dev/null 2>&1; then
 fi
 
 brew bundle --file "$repo/Brewfile"
+cargo-binstall --no-confirm cargo-machete
 "$repo/scripts/link.sh"
-bash "$repo/scripts/install-herdr.sh"
+bash "$repo/scripts/install-rex-plugins.sh"
 bash "$repo/scripts/install-aside.sh"
 
 if command -v fish >/dev/null 2>&1; then

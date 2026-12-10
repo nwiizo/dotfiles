@@ -105,6 +105,9 @@ set_preference NSGlobalDomain NSAutomaticSpellingCorrectionEnabled boolean 0
 set_preference NSGlobalDomain NSNavPanelExpandedStateForSaveMode boolean 1
 set_preference NSGlobalDomain NSNavPanelExpandedStateForSaveMode2 boolean 1
 
+# shellcheck source=/dev/null
+source "$(dirname "${BASH_SOURCE[0]}")/../rex/macos-defaults.sh"
+
 if [[ "$mode" == --check ]]; then
     printf '%s preference(s) differ.\n' "$changes"
     [[ "$changes" -eq 0 ]]

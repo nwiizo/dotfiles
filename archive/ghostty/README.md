@@ -1,4 +1,6 @@
-# Ghostty Terminal Configuration
+# Ghostty Terminal Configuration (Archived)
+
+以下は移行前の設定記録です。現在の端末設定は [Rex](../../rex/README.md) で管理します。
 
 高速でGPUアクセラレーションされたターミナルエミュレータ
 [Ghostty](https://ghostty.org/) の設定。Homebrew の `ghostty@tip` を使い、
@@ -15,7 +17,7 @@ brew bundle --file Brewfile
 設定の検証:
 
 ```bash
-rtk proxy ghostty +validate-config --config-file=ghostty/config
+rtk proxy ghostty +validate-config --config-file=archive/ghostty/config
 rtk proxy ghostty +validate-config
 rtk proxy ghostty +show-config --changes-only
 rtk proxy ghostty +list-keybinds
@@ -345,7 +347,7 @@ split-preserve-zoom = navigation
 
 ## 以前のターミナル設定
 
-現在はGhosttyを使う。Warpの設定は[archive/warp](../archive/warp/README.md)に保管し、
+現在はGhosttyを使う。Warpの設定は[archive/warp](../warp/README.md)に保管し、
 Homebrewとリンクの管理対象から外している。
 
 ## 参考リンク

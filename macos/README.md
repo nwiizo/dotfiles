@@ -21,10 +21,47 @@ with no differences creates no backup and performs no writes.
 | Keyboard | `KeyRepeat=2`, `InitialKeyRepeat=25` | Fast repeat with a moderate initial delay |
 | Text services | Disable automatic capitalization, smart quotes/dashes, period insertion and spelling correction | Preserve typed commands and identifiers |
 | Save panels | Start expanded | Make the destination directory visible |
+| Rex | Keep the left sidebar open on all sessions | Show agent status on tabs and include idle agents in the Activity view |
+| Rex Dock icon | Show the program activity badge | See how many tabs need attention while working in another app |
+
+For CPU and memory monitoring, open Stats and choose **Basic** in its setup
+assistant. This preset puts CPU and RAM in the menu bar. Click either percentage
+to see the processes using the most of that resource.
 
 App-specific settings can override global text preferences. These preferences do
 not change the input source, text replacement dictionary or press-and-hold menu.
 To adjust typing comfort, edit the two repeat values in the script and reapply.
+
+## Japanese input on the local Mac
+
+Run the Mozkey installer from the repository root:
+
+```sh
+rtk proxy bash scripts/install-mozkey.sh
+```
+
+On a new Mac, the script downloads the pinned Universal package, checks its
+SHA-256, and runs the macOS installer with administrator privileges. If Mozkey
+is already installed, it reports the installed version.
+
+1. After a fresh install, log out and back in.
+2. Choose **ひらがな（Mozkey）** in the menu bar's input menu. If it is missing,
+   open **System Settings → Keyboard → Text Input → Edit → ＋ → Japanese**,
+   add **ひらがな（Mozkey）**, then select it in the input menu.
+3. In a new TextEdit document, type `nihon`, press Space, choose **日本**,
+   and press Return. On a JIS keyboard, press **英数** and type `abc`.
+   Check that it appears as Latin text. Press **かな** and confirm that the
+   input menu shows **ひらがな（Mozkey）** again.
+
+[Mozkey installation guide](https://github.com/koyasi777/mozkey#macos-のインストールと初期設定) ·
+[Apple input source settings](https://support.apple.com/ja-jp/guide/mac-help/mchl84525d76/mac)
+
+For technical writing, the English spelling dictionary's **候補のみ** mode
+offers spellings such as `GitHub` while leaving automatic conversion alone.
+For a Japanese reading that repeatedly yields the wrong first candidate,
+right-click the preferred candidate during ordinary conversion and choose
+**先頭に固定**. Back up important settings and user dictionaries before upgrades.
+[Mozkey v1.2.0 release notes](https://github.com/koyasi777/mozkey/releases/tag/v1.2.0)
 
 ## Applying and recovering
 

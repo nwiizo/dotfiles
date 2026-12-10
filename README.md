@@ -30,8 +30,7 @@ Use this index to find the source for each tool. [Linked Paths](#linked-paths) l
 | macOS preferences | [macos/README.md](macos/README.md) | Opt-in settings and recovery. Edit [the defaults script](scripts/macos-defaults.sh) and apply it separately from bootstrap. |
 | Fish | [fish/README.md](fish/README.md) | Shell settings in `config.fish`, early setup in `conf.d/`, commands in `functions/`, and Fisher plugins in `fish_plugins` |
 | Neovim | [nvim/README.md](nvim/README.md) | LazyVim settings in `lua/config/` and plugin specs in `lua/plugins/`. See [keymaps](nvim/keymaps.md) and [maintenance](nvim/maintenance.md). |
-| Ghostty | [ghostty/README.md](ghostty/README.md) | Terminal settings in `ghostty/config` and the Claude notification helper |
-| Herdr | [herdr/README.md](herdr/README.md) | Persistent workspace settings in `herdr/config.toml`, plugin config in `herdr/plugins/`, and [plugin installation](scripts/install-herdr.sh) |
+| Rex | [rex/README.md](rex/README.md) | Pane and mode shortcuts, rexdiff and rex-fingers setup, and Japanese input settings |
 | gpane | [gpane/config.yaml](gpane/config.yaml) | Ghostty workspace layouts and startup commands. Fish launches gpane through [its wrapper](fish/functions/gpane.fish). |
 | Television | [television/README.md](television/README.md) | Picker settings in `config.toml` and channels in `cable/` |
 | Git and GitHub CLI | [git/README.md](git/README.md), [gh/config.yml](gh/config.yml) | Git configuration and the `power_pull` helper in `git/`, GitHub CLI settings in `gh/` |
@@ -68,8 +67,9 @@ The bootstrap script runs:
 
 ```bash
 brew bundle --file Brewfile
+cargo-binstall --no-confirm cargo-machete
 ./scripts/link.sh
-bash scripts/install-herdr.sh
+bash scripts/install-rex-plugins.sh
 bash scripts/install-aside.sh
 fish scripts/install-fish-plugins.fish
 ```
@@ -78,46 +78,21 @@ Run individual steps when you only need one layer:
 
 ```bash
 brew bundle --file Brewfile
+cargo-binstall --no-confirm cargo-machete
 ./scripts/link.sh
-bash scripts/install-herdr.sh
+bash scripts/install-rex-plugins.sh
 bash scripts/install-aside.sh
 fish scripts/install-fish-plugins.fish
 ```
 
-### Herdr and Ghostty
+### Japanese input
 
-Ghostty opens Fish. Run `rtk proxy herdr` when you want persistent workspaces;
-`Ctrl+Q`, then `q` detaches back to Fish while panes and agents keep running.
-Run the same command to reattach. Homebrew owns the Herdr binary.
+For Japanese input on a new Mac, run `rtk proxy bash scripts/install-mozkey.sh`
+after bootstrap. Then follow the [input source setup and typing check](macos/README.md#japanese-input-on-the-local-mac).
 
-Edit [`herdr/config.toml`](herdr/config.toml) for keys, display, and shell settings.
-It is linked to `~/.config/herdr/config.toml`; existing source edits need no
-relinking. The current settings use Homebrew Fish login shells, a `Ctrl+Q` prefix,
-agent rows sorted by priority with task titles, and desktop notifications through
-Ghostty. Japanese IME support keeps prefix keys in ASCII and positions the
-candidate window at Claude Code/Codex prompt cursors.
+### Rex
 
-The selected plugins cover file viewing, review, and pane layout:
-
-| Plugin | Purpose | Open or use |
-| --- | --- | --- |
-| herdr-file-viewer | Files and Git diffs | `Ctrl+Q`, then `f`; `Shift+F` opens a tab |
-| GitHub Link Preview | Read GitHub issue/PR details using `gh` | `Ctrl+click` a GitHub issue/PR URL |
-| reviewr | Review diffs and collect line comments | `Ctrl+Q`, then `Ctrl+R` |
-| Annotate | Review documents, agent replies, and terminal output | `Ctrl+Q`, then `d`, `Shift+O`, or `t` |
-| Equalize Panes | Balance split sizes after split/close/exit | Automatic; `Ctrl+Q`, then `Ctrl+E` also balances |
-
-[`scripts/install-herdr.sh`](scripts/install-herdr.sh) installs missing plugins
-from their default branches. It also refreshes native hooks for installed
-Claude Code, Codex, and initialized Copilot CLI clients.
-Use `--integrations-only` to refresh hooks alone; start fresh agent sessions to
-load hook changes. [`herdr/plugins/reviewr.toml`](herdr/plugins/reviewr.toml)
-keeps reviewr opening manual and uses an overlay for reviews.
-
-See the [Herdr guide](herdr/README.md) for its shortcuts and plugin management.
-Neovim's [Signalbox](https://github.com/nwiizo/signalbox.nvim) is another supported
-entrypoint through `<C-g>` or `:Signalbox`; existing agent entrypoints remain
-available.
+Install the Rex macOS app from [Superlogical](https://www.superlogical.com/rex). Bootstrap links the [Rex settings](rex/README.md) and installs the pinned review and copy plugins. In Rex, press `Ctrl+Q`, release it, then press an arrow to focus the neighboring pane.
 
 ### Aside CLI
 
@@ -158,12 +133,10 @@ an AI client; that client's MCP settings must use command `aside` with args `["m
 | `fish/conf.d/*.fish` | `~/.config/fish/conf.d/*.fish` |
 | `fish/functions/*.fish` | `~/.config/fish/functions/*.fish` |
 | `nvim/` | `~/.config/nvim` |
-| `ghostty/config` | `~/.config/ghostty/config` |
+| `rex/init.lua`, `rex/prefix.lua`, `rex/navigation.lua`, `rex/rexdiff.lua` | Corresponding files under `~/.config/rex/` |
 | `gpane/config.yaml` | `~/.config/gpane/config.yaml` |
-| `herdr/config.toml` | `~/.config/herdr/config.toml` |
-| `herdr/plugins/reviewr.toml` | `~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml` |
-| `ghostty/claude-notification.sh` | `~/.local/bin/ghostty-claude-notification` |
 | `bat/config` | `~/.config/bat/config` |
+| `uv/.python-version` (default Python for uv) | `~/.config/uv/.python-version` |
 | `television/config.toml`, `television/cable/*.toml` | `~/.config/television/config.toml`, `~/.config/television/cable/*.toml` |
 | `tealdeer/config.toml` | `~/.config/tealdeer/config.toml` |
 | `git/config` | `~/.config/git/config` |
@@ -181,9 +154,7 @@ an AI client; that client's MCP settings must use command `aside` with args `["m
 `~/.agents` is reserved for cross-client assets. This repository currently publishes only Agent Skills there; Claude Code and Codex subagents, rules, and tool-specific documentation stay in their product-specific home directories.
 
 Git tracks the project links `.claude/agents`, `.claude/skills`, `.codex/agents`,
-and `CLAUDE.md -> AGENTS.md` as part of the checkout. The link script also
-runs [the Ghostty notification helper](scripts/apply-ghostty-ai-notifications.sh)
-to merge notification settings into the local Claude Code and Codex configs.
+and `CLAUDE.md -> AGENTS.md` as part of the checkout.
 
 ## Daily Workflow
 
@@ -195,7 +166,8 @@ Most edits happen in the repo, then the owning app or shell is restarted.
 | Add/remove `fish/functions/*.fish` | Run `./scripts/link.sh` |
 | Fish plugins | Edit `fish/fish_plugins`, then run `fish scripts/install-fish-plugins.fish` |
 | Neovim config | Restart Neovim |
-| Ghostty, Git, gh, bat, tealdeer config | Restart the app or open a new shell |
+| Git, gh, bat, tealdeer config | Restart the app or open a new shell |
+| Rex shortcuts | Run `rex config check` and `rex config reload` in Rex |
 | Homebrew packages | Edit `Brewfile`, then run `brew bundle --file Brewfile` |
 | Agent instructions and assets | Edit the source, run `rtk proxy ./scripts/audit-agent-config.sh`, then start a fresh client session. Run `scripts/link.sh` only when installation paths change. |
 
@@ -203,15 +175,20 @@ The `update_all` Fish function updates common tools sequentially by default and 
 
 | What to update | Command |
 | --- | --- |
-| All tools, including the Herdr binary and its GitHub plugins | `update_all` |
+| Current tools | `update_all` |
 | Only Herdr's GitHub plugins | `herdr plugin update --yes` |
-| All tools except Herdr's plugins | `update_all --no-herdr-plugins` |
+| Include plugins for an existing Herdr installation | `update_all --with-herdr-plugins` |
 
 Homebrew updates the Herdr binary. Herdr updates plugins using the ref
-recorded at installation. See the [Herdr guide](herdr/README.md#herdr-plugins)
+recorded at installation. See the [Herdr guide](archive/herdr/README.md#herdr-plugins)
 to move an older pinned install onto its repository's default branch.
 
 `tbls` uses Homebrew core because its old `k1low/tap` formula is deprecated.
+
+Homebrew installs the TypeScript Pi coding agent as `pi`. For the Rust port,
+install the [official release](https://github.com/yannelli/pi-rust/releases)
+with `PI_INSTALL_DIR="$HOME/.local/share/pi-rust"` using the upstream installer,
+then symlink `~/.local/share/pi-rust/pi` to `~/.local/bin/pi-rust`.
 
 If bundle checks report a `libtiff`/`webp` dependency cycle, compare the installed receipts with `brew info --json=v2 libtiff webp` and check `brew linkage webp`. The `webp` 1.6.0 macOS bottle still links to `libtiff`, while the [current formula](https://github.com/Homebrew/homebrew-core/blob/HEAD/Formula/w/webp.rb) disables TIFF input to avoid that cycle. In this case, rebuild just `webp` with `rtk proxy brew reinstall --build-from-source webp`, then verify with `rtk proxy brew bundle check --file Brewfile`.
 
@@ -235,8 +212,6 @@ update_all --help
 | Fish helper command | `fish/functions/*.fish` | `./scripts/link.sh` if adding/removing files |
 | Fisher plugins | `fish/fish_plugins` | `fish scripts/install-fish-plugins.fish` |
 | Neovim plugin or keymap | `nvim/lua/...` | restart Neovim |
-| Ghostty appearance and keys | `ghostty/config` | Reload Ghostty with `Cmd+Shift+,` |
-| AI notification hooks | `ghostty/claude-notification.sh`, `scripts/apply-ghostty-ai-notifications.sh` | Apply hook settings with `rtk proxy ./scripts/apply-ghostty-ai-notifications.sh`; restart the affected client |
 | Git / gh | `git/config`, `gh/config.yml` | new shell or next command invocation |
 | Homebrew package | `Brewfile` | `brew bundle --file Brewfile` |
 | Project agent guidance | Root or nested `AGENTS.md` | agent audit, then a fresh client session |
@@ -306,14 +281,16 @@ Configuration layout:
 
 - `nvim/lua/config/`: LazyVim bootstrap, options, keymaps, autocmds
 - `nvim/lua/plugins/`: feature-grouped plugin specs
-- UI: catppuccin mocha, no statusline, `incline.nvim`, `noice.nvim`, `snacks.nvim`, `oil.nvim`, `overlook.nvim`
+- UI: catppuccin mocha, file status in Incline, shortcut hints at the bottom of CodeDiff tabs, Noice, Snacks, Oil, Overlook
 - Completion: `blink.cmp`
-- AI: CopilotChat, Signalbox, Codex, Claude Code
+- AI: CopilotChat, herdr.nvim, Codex, Claude Code
 - Search: Telescope for files/text, Snacks for editor-specific lists, Television for quickfix filtering, fff for typo-tolerant search
 - Git: gitsigns, CodeDiff, Diffview, LazyGit, Snacks gitbrowse
 - Rust: rustaceanvim, crates.nvim, neotest, DAP
 
 Start with the [daily review workflow and architecture](nvim/README.md).
+Open a file in the agent's worktree and press `Space g R` to review its changes.
+From the diff, `Space g w` selects another worktree and `Space g W` selects another repository.
 The Codex action menu (`<leader>om`) connects project diffs, unsaved files,
 verification commands, and follow-up requests. Commands run against saved files
 in the agent's working directory; success describes that run, not later edits.
@@ -325,17 +302,7 @@ configuration changes.
 
 ## Terminals
 
-Ghostty is the primary terminal config in `ghostty/config`; Herdr manages the
-persistent workspaces inside it. See [their combined workflow](herdr/README.md#ghostty-and-fish).
-
-- Hack Nerd Font Mono, 24pt
-- Catppuccin Mocha palette
-- Fish shell integration
-- Vim-style pane navigation with `Cmd+Alt+H/J/K/L`
-- AI-friendly scrollback and screen dump bindings
-- Split zoom, split equalization, and resize-mode bindings
-
-Warp settings are preserved in [`archive/warp/`](archive/warp/README.md). Bootstrap no longer installs Warp; `link.sh` removes the former repo-managed links without deleting the app or local settings.
+[Rex](rex/README.md) is the active terminal. Previous settings are in [archive/ghostty](archive/ghostty/README.md), [archive/herdr](archive/herdr/README.md), and [archive/warp](archive/warp/README.md).
 
 ## Validation
 
@@ -350,6 +317,8 @@ The agent audit checks file layout and metadata. To verify which instructions
 the clients load, follow the [client checks](.agents/README.md#validation).
 Installation and plugin application commands are listed under [Setup](#setup).
 
+For Rex, run `rex config check`, reload with `rex config reload`, then check `rex keymap --json` for diagnostics.
+
 For AI-history-derived changes, start with a bounded local aggregate from the installed Rust `nippo` CLI. Follow [`home-history-distill`](.agents/skills/home-history-distill/SKILL.md) for redaction and evidence review; do not commit raw logs.
 
 ```bash
@@ -358,8 +327,7 @@ rtk proxy nippo collect --days 7 --stats-only
 
 For Fish, syntax-check each edited `.fish` file with `rtk proxy fish -n`.
 The [Fish validation table](fish/AGENTS.md#verify) lists the matching startup,
-prompt, completion and plugin tests. For Ghostty, run
-`rtk proxy ghostty +validate-config` and check changed shortcuts in a terminal.
+prompt, completion and plugin tests.
 
 For Neovim, follow [the required checks and isolated integration tests](nvim/maintenance.md#検証).
 AI integration tests use a separate HOME and XDG directories, with installed
@@ -374,6 +342,8 @@ These files are intentionally not tracked:
 - `~/.config/fish/local.fish`
 - shell history and Atuin databases
 - Warp `settings.toml`
+- Herdr sessions, logs, saved SSH machines, plugin checkouts, and generated hooks
+- Herdr plugin state and local settings, including machine-local reviewr settings
 - tool caches, runtime state, and secrets
 
 ## Troubleshooting
