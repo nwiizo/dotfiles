@@ -1,6 +1,45 @@
 -- Git integration plugins
 -- LazyVim manages: gitsigns.nvim
+local review = require("config.codediff_review")
+
 return {
+  {
+    "folke/snacks.nvim",
+    opts = { gitbrowse = { what = "permalink" } },
+    keys = {
+      { "<leader>gd", false },
+      { "<leader>gD", false },
+      { "<leader>gs", false },
+      {
+        "<leader>gl",
+        function()
+          Snacks.lazygit.log()
+        end,
+        desc = "LazyGit Log",
+      },
+      {
+        "<leader>gf",
+        function()
+          Snacks.lazygit.log_file()
+        end,
+        desc = "LazyGit File Log",
+      },
+      {
+        "<leader>gC",
+        function()
+          Snacks.picker.git_status({ cwd = LazyVim.root.git() })
+        end,
+        desc = "Changed Files (Git Root)",
+      },
+      {
+        "<leader>gT",
+        function()
+          require("config.television").open({ channel = "git-diff", cwd = LazyVim.root.git() or LazyVim.root() })
+        end,
+        desc = "Changed Files (Television, Git Root)",
+      },
+    },
+  },
   -- gitsigns: Override signs and add two-key <leader>h* hunk shortcuts.
   {
     "lewis6991/gitsigns.nvim",
@@ -51,7 +90,13 @@ return {
     version = "*",
     cmd = "CodeDiff",
     opts = {},
+    config = function(_, opts)
+      require("codediff").setup(opts)
+      review.setup_footer()
+    end,
     keys = {
+      { "<leader>gw", review.worktrees, desc = "Review Worktree (CodeDiff)" },
+      { "<leader>gW", review.projects, desc = "Review Another Repository (CodeDiff)" },
       { "<leader>gR", "<cmd>CodeDiff<cr>", desc = "Review Changes (CodeDiff)" },
       { "<leader>gV", "<cmd>CodeDiff --staged<cr>", desc = "Review Staged Changes (CodeDiff)" },
     },

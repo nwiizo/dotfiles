@@ -128,6 +128,10 @@ Git差分の色付きプレビューも公式の既定動作を引き継ぐ。Te
 
 ## LSP
 
+起動時は原則オフ。`Space c L`（大文字の L）または `:LspHour` で、開いているファイルと
+これから開くファイルの LSP を1時間有効にする。再起動後も有効期限を引き継ぎ、
+もう一度押すとその時点から1時間延長する。期限が切れるとサーバーは自動で停止する。
+
 | キー         | モード | 説明                                    | 出典      |
 | ------------ | ------ | --------------------------------------- | --------- |
 | `gd`         | n      | 定義へジャンプ                          | L         |
@@ -149,9 +153,10 @@ Git差分の色付きプレビューも公式の既定動作を引き継ぐ。Te
 | `[d` / `]d`  | n      | 前/次の診断          | L               |
 | `<leader>xx` | n      | 全診断 (Trouble)     | P trouble       |
 | `<leader>xX` | n      | バッファ診断         | P trouble       |
-| `<leader>xs` | n      | ドキュメントシンボル | P trouble       |
-| `<leader>xl` | n      | LSP定義              | P trouble       |
-| `<leader>xq` | n      | Quickfix (Trouble)   | P trouble       |
+| `<leader>cs` | n      | ドキュメントシンボル | P trouble       |
+| `<leader>cS` | n | LSP の定義・参照一覧 | P trouble |
+| `<leader>xl` / `<leader>xq` | n | Location List / Quickfix を開閉 | L |
+| `<leader>xL` / `<leader>xQ` | n | Trouble で Location List / Quickfix を開閉 | P trouble |
 | `<leader>xt` | n      | TODO一覧             | P todo-comments |
 | `[t` / `]t`  | n      | 前/次のTODO          | P todo-comments |
 
@@ -179,6 +184,8 @@ Git差分の色付きプレビューも公式の既定動作を引き継ぐ。Te
 | `<leader>gC` | n | 変更ファイル一覧と差分プレビュー | P Snacks |
 | `<leader>gT` | n | 変更ファイル一覧と差分プレビュー | C Television |
 | `<leader>gR` | n | 変更に追従する差分レビュー | C CodeDiff |
+| `<leader>gw` | n | レビュー中のリポジトリから worktree を選んで差分を開く | C CodeDiff |
+| `<leader>gW` | n | リポジトリ、worktree の順に選んで差分を開く | C CodeDiff |
 | `<leader>gV` | n | ステージ済み変更のレビュー | C CodeDiff |
 | `<leader>gd` | n | Working tree diff | P diffview |
 | `<leader>gD` | n | 前のコミットとのdiff | P diffview |
@@ -190,7 +197,7 @@ Git差分の色付きプレビューも公式の既定動作を引き継ぐ。Te
 | `<leader>gq` | n | Diffview閉じる | P diffview |
 | `<leader>gt` | n | ファイルパネル切替 | P diffview |
 | `[x` / `]x` | n | 前/次のコンフリクト（Diffview内） | P diffview |
-| `<leader>co` / `ct` / `cb` | n | コンフリクトで ours/theirs/base を選択（Diffview内） | P diffview |
+| `<leader>co` / `<leader>ct` / `<leader>cb` | n | Diffview で ours / theirs / base を選択。base は共通祖先の行を含む diff3・zdiff3 の競合で使う | P diffview |
 | `<leader>gb` | n | 現在行のコミット履歴 | L Snacks |
 | `<leader>gh*` | n | Hunk操作グループ（stage/reset/preview/blame/diff） | L gitsigns |
 | `<leader>hs` / `<leader>hr` | n,v | Hunkをステージ・アンステージ / リセット | C gitsigns |
@@ -201,6 +208,18 @@ Git差分の色付きプレビューも公式の既定動作を引き継ぐ。Te
 | `<leader>gB` | n,x | 現在行/選択範囲の permalink をブラウザで開く | L Snacks |
 | `<leader>gY` | n,x | 現在行/選択範囲の permalink をコピー | L Snacks |
 | `]h` / `[h` | n | 次/前のhunk | L gitsigns |
+
+### CodeDiff で差分を読んでいるとき
+
+画面下の `Spc` はスペースキー。次の worktree を選ぶと新しいタブで開く。
+
+| したいこと | ノーマルモードのキー |
+| --- | --- |
+| 前後の変更箇所へ移る | `[c` / `]c` |
+| 前後のファイルへ移る | `[f` / `]f` |
+| 開いてあるタブを行き来する | `gT` / `gt` |
+| CodeDiff の操作一覧を開く | `g?` |
+| レビュータブを閉じる | `q` |
 
 ## トグル (`<leader>u` prefix)
 
@@ -282,9 +301,11 @@ Telescopeで検索結果を `Ctrl-Q`（全体）または `Alt-Q`（選択分）
 
 エージェントが保存した変更は `<leader>gC` で確認でき、Snacksのステージ・復元操作も使える。`<leader>gT` はTelevisionの `git-diff` チャンネルで、ステージ前後の変更と未追跡ファイルを一覧にする。まとまった差分の確認には `<leader>gd`、ステージ済み差分には `<leader>gs` を使う。
 
-`autoread`と低頻度の`checktime`を利用し、Claude CodeやCodexが保存した未変更bufferは自動的に再読込する。focus/buffer/terminalの切り替えとnormal modeのidle時だけ確認し、カーソル移動ごとのfilesystem確認は行わない。
+Claude CodeやCodexが開いているファイルを更新すると、Neovimはキー入力がなくても約1秒ごとに変更を確認して読み込む。保存の直前にも対象ファイルを確認する。
 
-Neovim側にも未保存の変更がある場合は、バッファを開いた時点の内容を基準に `git merge-file`で3-way mergeする。競合しない変更は両方を保持し、同じ箇所を変更した場合は両方を競合マーカー付きでバッファへ残す。統合結果は未保存のままなので確認後に保存する。ファイル削除時や自動統合できない形式では選択を求める。エージェントへ場所を渡すときは`<leader>yl`で`path:line`形式をclipboardへコピーでき、visual selectionでは行範囲になる。
+未保存の編集があるテキストは、最後に読み込み・保存した内容を基準に `git merge-file` で自動マージする。同じ箇所の変更は両方を競合マーカー付きで残す。保存時に新たな競合を検出した場合も、その場で書き込みを止めるので、内容を確認してから保存できる。ファイルが削除された場合や、バイナリなどで未保存の編集をマージできない場合は、バッファを保持して通知する。
+
+エージェントへ場所を渡すときは `<leader>yl` で `path:line` をコピーできる。Visual選択中は行範囲をコピーする。
 
 ## セッション (`<leader>q` prefix)
 
@@ -301,7 +322,7 @@ Neovim側にも未保存の変更がある場合は、バッファを開いた�
 | --- | --- | --- | --- |
 | `<leader>aa` | n,x | CopilotChatの表示切り替え | L copilot-chat |
 | `<leader>ax` | n | Codexを起動・フォーカス・非表示 | P codex.nvim |
-| `<C-g>` | n,t | Herdr agent attention board / attachから戻る | P signalbox.nvim |
+| `<C-g>` | n,t | Herdr の一覧を開く。エージェントの端末では一覧に戻る | P herdr.nvim |
 | `<leader>ao` | n | CopilotChat開く | P copilot-chat |
 | `<leader>aq` | n,x | Quick Chat（1行で質問） | L copilot-chat |
 | `<leader>ar` | n | CopilotChatリセット | P copilot-chat |
@@ -329,7 +350,6 @@ Neovim側にも未保存の変更がある場合は、バッファを開いた�
 
 AI 共通のキーは `ai.lua` の `keys` で管理し、読み込み順による上書きを避ける。
 Claude の差分拒否は `an` を使う。
-Insert モードの `Alt-j` / `Alt-k` は Copilot の行単位 / 単語単位の補完確定に使う。
 Normal・Visual モードでは LazyVim の行移動を維持する。
 
 ## Codex (`<leader>o` prefix)
@@ -388,11 +408,13 @@ Claude Codeは `best` を指定し、利用できる最新のFable、対象外�
 
 差分には同じ作業ツリー内の既存の変更も含まれる。Codex経由のEditはファイルを変更する操作で、後から「採用」を押す方式ではない。ステージ・取り消しはCodeDiffや既存のGit操作で必要な変更だけを選ぶ。
 
-## Codelens
+## CodeLens
+
+`Space c L` で LSP を有効にすると、対応するサーバーがレンズを表示する。Rust では参照数やテスト実行が表示された行にカーソルを置き、`Space c c` で実行する。候補が複数ある行では一覧から選ぶ。
 
 | キー         | モード | 説明         | 出典         |
 | ------------ | ------ | ------------ | ------------ |
-| `<leader>cc` / `<leader>cC` | n | Codelensを実行 / 更新 | L |
+| `<leader>cc` / `<leader>cC` | n | 現在行の CodeLens を実行 / 現在のバッファを再取得 | L |
 
 ## Rust (`<leader>r` prefix, Rustファイルのみ)
 
@@ -407,6 +429,13 @@ Claude Codeは `best` を指定し、利用できる最新のFable、対象外�
 | `<leader>rm` | n      | マクロ展開           | P rustaceanvim |
 | `<leader>rc` | n      | Cargo.tomlを開く     | P rustaceanvim |
 | `<leader>rp` | n      | 親モジュール         | P rustaceanvim |
+| `<leader>rj`  | n      | 行結合                   | P rustaceanvim |
+| `<leader>rs`  | n      | 構造的検索置換           | P rustaceanvim |
+| `<leader>re`  | n      | エラー説明               | P rustaceanvim |
+| `<leader>rD`  | n      | 診断レンダリング         | P rustaceanvim |
+| `<leader>rv`  | n      | HIR表示                  | P rustaceanvim |
+| `<leader>rV`  | n      | MIR表示                  | P rustaceanvim |
+| `K`           | n      | Rustホバーアクション     | P rustaceanvim |
 
 ## Crates (`<leader>r` prefix, Cargo.tomlのみ)
 
@@ -424,13 +453,6 @@ Claude Codeは `best` を指定し、利用できる最新のFable、対象外�
 | `<leader>rR` | n      | リポジトリを開く         | P crates       |
 | `<leader>rD` | n      | docs.rsを開く            | P crates       |
 | `<leader>rC` | n      | crates.ioを開く          | P crates       |
-| `<leader>rj`  | n      | 行結合                   | P rustaceanvim |
-| `<leader>rs`  | n      | 構造的検索置換           | P rustaceanvim |
-| `<leader>re`  | n      | エラー説明               | P rustaceanvim |
-| `<leader>rD`  | n      | 診断レンダリング         | P rustaceanvim |
-| `<leader>rv`  | n      | HIR表示                  | P rustaceanvim |
-| `<leader>rV`  | n      | MIR表示                  | P rustaceanvim |
-| `K`           | n      | Rustホバーアクション     | P rustaceanvim |
 
 ## テスト (`<leader>t` prefix)
 
@@ -457,10 +479,10 @@ Claude Codeは `best` を指定し、利用できる最新のFable、対象外�
 | `<leader>dc` | n      | Continue                 | P dap |
 | `<leader>dC` | n      | カーソルまで実行         | P dap |
 | `<leader>di` | n      | Step into                | P dap |
-| `<leader>do` | n      | Step over                | P dap |
-| `<leader>dO` | n      | Step out                 | P dap |
-| `<leader>dp` | n      | Pause                    | P dap |
-| `<leader>dr` | n      | REPL切替                 | P dap |
+| `<leader>do` | n      | Step out                | P dap |
+| `<leader>dO` | n      | Step over                 | P dap |
+| `<leader>dP` | n      | Pause                    | P dap |
+| `<leader>dr` | n      | REPL切替（Rust の LSP 接続中はデバッグ対象一覧） | P dap |
 | `<leader>dt` | n      | Terminate                | P dap |
 | `<leader>du` | n      | DAP UI切替               | P dap |
 | `<leader>de` | n,v    | Eval                     | P dap |

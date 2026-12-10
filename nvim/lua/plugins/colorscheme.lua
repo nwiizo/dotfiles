@@ -9,12 +9,17 @@ return {
     opts = {
       flavour = "mocha",
       custom_highlights = function(colors)
-        return {
+        local highlights = {
           Comment = { style = { "italic" } },
           ["@comment"] = { style = { "italic" } },
           CursorLine = { bg = colors.surface0 },
           CursorLineNr = { fg = colors.peach, style = { "bold" } },
+          NoiceMini = { fg = colors.text, bg = colors.mantle },
         }
+        for _, level in ipairs({ "Trace", "Debug", "Info", "Warn", "Error" }) do
+          highlights["SnacksNotifier" .. level] = { fg = colors.text, bg = colors.mantle }
+        end
+        return highlights
       end,
     },
   },

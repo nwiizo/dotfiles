@@ -66,12 +66,33 @@ vim.defer_fn(function()
     assert(vim.deep_equal(formatted, { "import os", "import zlib", "", "value = 1" }), "Python format failed")
     assert(vim.deep_equal(format(), formatted), "A second format changed the output")
     vim.api.nvim_buf_delete(buf, { force = true })
+
+    local mini = require("noice.view").get_view("mini")
+    mini:push(require("noice.message")("msg_show", "", "mini-opacity-test"))
+    mini:display()
+    Snacks.notifier("snacks-opacity-test", vim.log.levels.WARN)
+    local seen = {}
+    assert(
+      vim.wait(2000, function()
+        for _, win in ipairs(vim.api.nvim_list_wins()) do
+          local lines = vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(win), 0, -1, false)
+          local kind = table.concat(lines, " "):match("(%w+)%-opacity%-test")
+          if kind then
+            local normal = vim.wo[win].winhighlight:match("Normal:([^,]+)")
+            assert(vim.wo[win].winblend == 0 and vim.api.nvim_get_hl(0, { name = normal, link = false }).bg)
+            seen[kind] = true
+          end
+        end
+        return seen.mini and seen.snacks
+      end),
+      "notification windows were not shown"
+    )
   end)
   if not ok then
     io.stderr:write(tostring(err) .. "\n")
     vim.cmd.cquit()
     return
   end
-  io.stdout:write("plugin-config-ok: diagnostic counts, Ruff formatting\n")
+  io.stdout:write("plugin-config-ok: diagnostic counts, Ruff formatting, opaque notifications\n")
   vim.cmd("qa!")
 end, 2000)

@@ -1,6 +1,6 @@
 # プラグイン設定の確認
 
-日付ごとの確認・修正の記録。現在の設計は [README](README.md)、操作は
+日付ごとの確認・修正の記録。現在のレビュー手順は [日常のレビュー](README.md#日常のレビュー)、操作は
 [キーマップ](keymaps.md)、再検証の手順は [メンテナンス](maintenance.md)を参照。
 以下の版番号や成功した確認は、各記録の日付時点のもの。
 
@@ -65,7 +65,7 @@ Neovim 0.12.5 の設定を読み、導入済みの LazyVim / lazy.nvim と公式
 | 対象 | 変更と根拠 |
 | --- | --- |
 | 設定の配置 | better-escape・surround・mini.ai・matchup・autopairs を `ui.lua` から `coding.lua` へ移動。読み込み条件とキーは維持。[LazyVim は機能別の spec 分割をサポートする](https://www.lazyvim.org/configuration/plugins)。 |
-| プラグインの初期化 | modes・vimade・Diffview は `opts` から初期化。Incline も設定値を `opts` へ分け、`config` には初期化と Signalbox の更新イベントを残す。Cargo の冗長な `config = true` と、現行実装で使われない `float_window` を削除。[lazy.nvim が `opts` を `setup()` に渡す](https://lazy.folke.io/spec#spec-setup)。 |
+| プラグインの初期化 | modes・vimade・Diffview は `opts` から初期化。Incline も設定値を `opts` へ分け、`config` には初期化と herdr.nvim の更新イベントを残す。Cargo の冗長な `config = true` と、現行実装で使われない `float_window` を削除。[lazy.nvim が `opts` を `setup()` に渡す](https://lazy.folke.io/spec#spec-setup)。 |
 | 標準機能との重複 | nvim-ts-autotag の追加 spec を削除し、[LazyVim 標準の `LazyFile` 読み込み](https://www.lazyvim.org/plugins/treesitter#nvim-ts-autotag)を使用。Mason の追加ツールは既存のリストへ結合し、重複除去を導入済みの `LazyVim.dedup()` に任せる。 |
 | Neovim API | Gitsigns のバッファ限定キーを `buffer` から `buf` へ変更。導入済み Neovim の `:help deprecated-0.12` と[非推奨 API 一覧](https://neovim.io/doc/user/deprecated.html)に合わせた。 |
 | README | Docker・TOML・Git Extras の記載漏れを補完。TypeScript は vtsls、Rust テストは rustaceanvim.neotest と実態に合わせ、読み込み方とローカル開発プラグインの配置条件を追記。 |
@@ -77,7 +77,7 @@ Neovim 0.12.5 の設定を読み、導入済みの LazyVim / lazy.nvim と公式
 | 検索 | Television は通常のファイル・本文・quickfix検索、Snacks は LSP・Git・プロジェクト一覧、fff は入力ミスを許容する検索。用途別の既存キーを保つ。 |
 | Git | CodeDiff は作業中の変更確認、Diffview は履歴と競合処理、Gitsigns は編集中の hunk 操作。 |
 | quickfix | Quicker は検索結果の編集、bqf はプレビューと分割表示、Trouble は診断の一覧表示。Quicker の自動保存無効を保つ。 |
-| AI | Copilot の補完、チャット・ACP・CLI の各入口、Signalbox の稼働状況表示を保つ。利用頻度のデータがないため、似た画面という理由で削除しない。 |
+| AI | チャット・ACP・CLI の各入口と herdr.nvim の稼働状況表示を保つ。Copilot のチャットは随時、インライン補完は LSP の有効時間中に利用する。 |
 | アイコン | LazyVim の mini.icons と各プラグインの devicons 依存がある。互換レイヤーの読み込み順と表示への影響があるため、依存削除を今回の整理には含めない。 |
 
 Oil の起動時読み込みは[公式推奨](https://github.com/stevearc/oil.nvim#installation)に従う。
@@ -94,7 +94,7 @@ HOME と XDG ディレクトリを分離し、設定のコピーと導入済み�
   `quickfix_editing.lua` が成功。Avante の初期化、診断件数、Ruff 整形、Escape、
   Oil / Overlook、quickfix 編集と未保存内容の保持を確認した。
 - キー入力で Surround の囲み操作、括弧補完、新規 HTML バッファの閉じタグ補完を確認。
-  modes / Vimade の読み込み・再描画と Signalbox 更新時の Incline 再描画も実行した。
+  modes / Vimade の読み込み・再描画と herdr.nvim 更新時の Incline 再描画も実行した。
 - Gitsigns のバッファ限定キーと hunk プレビュー、Diffview の開閉を確認。
   `:checkhealth vim.deprecated` では、この検証で使った経路に非推奨 API の警告はなかった。
 - Cargo はローカルのネイティブライブラリが未ビルドだったため、既存の

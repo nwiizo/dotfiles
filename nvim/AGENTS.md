@@ -26,7 +26,7 @@ edit these instructions here. Keep user-facing instructions in the README.
   requirement and affected plugin APIs. Do not treat newer documentation-only
   commits on `main` as a required upgrade or add redundant version specs.
 - Track `lazy-lock.json`; update only plugins needed for the task. The local
-  codex, signalbox, cargo, and marp plugins use `dir` and are managed in their
+  codex, herdr, cargo, and marp plugins use `dir` and are managed in their
   own repositories. Their working trees are not restored by the lockfile.
 
 ## Behavior to preserve
@@ -41,8 +41,8 @@ edit these instructions here. Keep user-facing instructions in the README.
   and the explicit `<leader>gT` view, and remains Fish's picker.
   Importing the Telescope Extra would also change structured picker and LSP keys;
   keep the targeted mappings unless that wider migration is requested.
-- Copilot supplies inline completion (`vim.g.ai_cmp = false`), while Blink
-  handles LSP completion and snippets. Leave format-on-save to LazyVim so
+- Keep CopilotChat available on demand. Blink handles completion and snippets.
+  Language servers run for one hour after `:LspHour`. Leave format-on-save to LazyVim so
   `<leader>uf` keeps working; do not add Conform's own `format_on_save` callback.
 - Keep Japanese prose free of automatic spell checking and markdownlint.
   Preserve Quicker's `edit.autosave = false`. External-change merging must

@@ -1,315 +1,120 @@
-# Neovim Configuration
+# Neovim の設定
 
-エージェントに実装を任せ、人がコードを理解・レビュー・修正するためのLazyVim設定。
-Rust、Go、TypeScript、Pythonなどを扱い、コード・差分・実行結果に表示領域を使う。
-
-## 概要
-
-- **ベース**: [LazyVim v16.0.1](https://github.com/LazyVim/LazyVim/releases/tag/v16.0.1)（2026-10-10確認）
-- **テーマ**: catppuccin mocha
-- **補完**: blink.cmp
-- **要件**: Neovim 0.12+
-- **UI哲学**: 最小限のUI、最大限の編集領域
-
-## 読み方
-
-このREADMEは日常の作業と設計方針の入口。詳細は目的ごとに分ける。
-
-| 目的 | 読む文書 |
-| --- | --- |
-| 日常の作業・設定の役割を知る | このREADME |
-| 操作やキーを調べる | [キーマップ](keymaps.md) |
-| 更新・不具合調査・検証を行う | [メンテナンス](maintenance.md) |
-| 設定を編集する | [AGENTS.md](AGENTS.md)。`CLAUDE.md` はこのファイルへのリンク |
-| 導入時の判断や根拠を調べる | [プラグイン調査](plugin-research.md)、[設定の確認記録](plugin-config-review.md)。日付時点の記録として読む |
+複数の worktree やリポジトリを行き来しながら、コードの変更を読んで動作を確かめるための LazyVim 設定。以下の `<leader>` はスペースキーを指す。
 
 ## 日常のレビュー
 
-`<leader>` はSpace。Codexでは `<leader>om`、回答画面では `Alt-a` が操作の入口になる。
-メニューには作業ディレクトリを表示し、追加依頼・差分・未保存ファイル・検証を選べる。
+コーディングエージェントに頼んだ変更は、その作業先の worktree でレビューする。対象のファイルを開いているなら、ノーマルモードで **`Space` → `g` → `R`**（最後は大文字）と押す。CodeDiff に、その worktree の未コミットの変更が並ぶ。
 
-1. `<leader>od` で作業プロジェクトの差分を開く。`q` で戻り、定義・参照・周辺コードから変更の意図を確認する。
-2. `<leader>oi` で同じプロジェクトの未保存ファイルを開き、必要な修正を行う。確認した内容を `Ctrl-S` で保存する。
-3. `<leader>ov` でプロジェクトの検証コマンドを入力する。下側の端末で実行場所・コマンド・出力・終了コードを確認する。
-4. 問題が残れば `<leader>ou` で同じ会話に追加依頼を書く。出力を選択して `<leader>os` で送ることもできる。
-5. ステージした差分を `<leader>gV` で確認し、既存のGit操作でコミットする。
+1. **ファイルを選ぶ。** 差分の一覧で読みたいファイルに移動し、`Enter` を押す。
+2. **変更を読む。** 画面下の一行に操作キーが出る。`]c` で次の変更箇所へ、`]f` で次のファイルへ進み、`[c` と `[f` で戻る。`g?` で CodeDiff の操作一覧を開ける。
+3. **元の編集画面に戻る。** CodeDiff のタブでノーマルモードの `q` を押す。挿入モードなら `Esc`、`q` の順に押す。
+4. **動作を確かめる。** エージェントが変更を書き終えたら、手元の修正を `Ctrl-s` で保存し、対象の worktree でプロジェクトのテストを実行する。コミット前にはその worktree のファイルを開き、`<leader>gV` でステージした差分を読む。
 
-検証はディスク上のファイルを対象にする。未保存内容は自動保存せず、端末は成功時も
-残す。`q` で隠し、バッファ一覧から再表示できる。次の実行は新しい端末を使う。
-結果はその実行の記録であり、その後の編集を含む作業ツリーの合格を示すものではない。
-最終確認ではエージェントの書き込みが終わってから保存・検証・差分確認を行う。
+### 別の worktree やリポジトリに移る
 
-Codexの差分・未保存一覧・検証は、実行中セッションの作業ディレクトリを使う。
-別プロジェクトへ移動しても対象は変わらない。起動前は現在のファイルから解決した
-ルートを使う。名前のないバッファはプロジェクトを特定できないため、未保存一覧には含まれない。
-全バッファの未保存一覧は `<leader>fm`。詳細は [Codexの操作](keymaps.md#codex-leadero-prefix) を参照。
+今の差分を開いたまま、**同じリポジトリなら `Space` → `g` → `w`** で worktree を選ぶ。別のリポジトリなら最後を大文字の `W` にして、プロジェクト、worktree の順に選ぶ。`Enter` で確定すると新しいレビュータブが開く。開いたタブは `gt` で次へ、`gT` で前へ移れる。
 
-## 全体の設計
+パスを指定する場合や、コミット済みの変更を読む場合は次のコマンドを使う。ここでは元のリポジトリを `~/src/app`、レビューする worktree を `~/src/app-login` とする。
 
-| 担当 | この環境での役割 |
+| 確認したいこと | Neovim のコマンド |
 | --- | --- |
-| エージェントCLI / ACP | 依頼された実装と調査。Neovimから会話を開き、コードや出力を渡す |
-| Neovim | 定義・参照の理解、差分レビュー、局所的な修正、診断と検証結果の確認 |
-| Git / worktree | 変更・ステージ・履歴の管理。並行タスクは別worktreeに分ける |
-| Fish / 端末 | プロジェクトへの移動、CLI起動、反復実行。手順は [Fishの作業案内](../fish/README.md#agent-assisted-workflow) |
-| プロジェクトのAGENTS.md / CI | プロジェクト固有の検証コマンドと完了条件。dotfilesには一律のテストコマンドを埋め込まない |
+| どの worktree でどのブランチを使っているか | `:!git -C ~/src/app worktree list` |
+| その worktree にどんな未コミットの変更があるか | `:CodeDiff --repo ~/src/app-login` |
+| `main` から分岐して以降、何をコミットしたか | `:CodeDiff --repo ~/src/app-login main...HEAD` |
+| 次のコミットに何が入るか | `:CodeDiff --repo ~/src/app-login --staged` |
 
-CodeDiffには同じworktreeの既存変更も含まれる。エージェントだけが作った差分とは
-区別できないため、別タスクは作業ディレクトリを分ける。CLIが動いていること、
-回答が表示されたこと、診断がゼロであることも、それぞれ検証の成功とは分けて判断する。
-Signalboxは継続中のエージェントの状況確認に使う。
+Claude Code や Codex を別の端末で起動した場合も同じ手順で読める。同じ worktree に複数人や複数のエージェントが書き込んだ場合、差分には全員の変更が含まれる。
 
-通常のファイル・本文検索はTelescope、構造化した一覧はSnacks、LSP補完はBlink、
-インライン提案はCopilot。Televisionはquickfixの絞り込みと明示的なGit変更一覧に使う。
-CodeDiffで作業中の差分、Diffviewで履歴や競合、Gitsignsで編集中の変更箇所を扱う。
-新しいプラグインは、こうした既存の担当では足りない操作があるときに追加する。
+周辺のコードも読みたいときは、`<leader>fp` で ghq 配下や最近開いたプロジェクトから対象を選び、`Ctrl-f` でファイルを探して開く。そこから `gd` で定義、`gr` で参照をたどり、`Ctrl-o` で前の位置に戻れる。
 
-## オプションの方針
+### Neovim から起動した Codex の変更を確認する
 
-エージェントと並行して編集するときは、保存済みファイルと未保存バッファを区別し、
-変更を確認してから保存する。2026-10-27に導入済みLazyVimの既定値と照合し、
-必要な上書きだけを `config/options.lua`、ファイル種別ごとの表示を `config/autocmds.lua`、
-診断と描画をそれぞれ `plugins/lsp.lua` / `plugins/ui.lua` に整理した。
+Codex に頼んだ変更は **`Space` → `o` → `d`**（`<leader>od`）でも開ける。実行中のセッションの作業ディレクトリを使うので、別のリポジトリを編集中でも、その会話の作業先へ直接移れる。
 
-| 領域 | この環境の動作 | 設定の持ち方 |
-| --- | --- | --- |
-| 保存と外部変更 | 通常のファイルは明示的に保存。エージェントによる変更は再読込・マージし、未保存編集を保つ | `autowrite=false` を上書き。`autowriteall=false`、`autoread=true`、`confirm=true`、`undofile=true` は既定値を継承 |
-| コードと文章 | コードは折り返さず、文章は画面幅で折り返す。行番号・インデントを保ち、折り返しだけでファイル内容は変えない | `wrap=false` はLazyVimに任せ、文章系のFileTypeで有効化。`breakindent=true`、`scrolloff=8` は独自設定 |
-| 入力と検索 | 補完・検索・置換で既存の操作を共有し、置換は確定前にプレビュー | `ignorecase` / `smartcase`、番号表示、インデントは既定値を継承。`inccommand=split` と `ai_cmp=false` を上書き |
-| 診断と状態 | 診断の詳細は現在行、左端は重要度の印、右下は未保存・エラー・警告の件数を表示 | `virtual_text=false` / `virtual_lines.current_line=true` を指定。sign・下線・重要度順・入力中の更新抑制はLazyVimに任せる |
-| 画面と応答 | コードと端末の表示領域を確保し、入力待ち時間や更新頻度は既定値を維持 | `laststatus=0` / `cmdheight=0` / `winborder=rounded` を上書き。分割方向・位置保持、`timeoutlen=300` / `updatetime=200` は継承 |
+1. `<leader>om`（回答画面では `Alt-a`）でメニューを開き、タイトルの作業ディレクトリを確認する。セッションの起動前は現在のファイルからプロジェクトのルートを決める。
+2. `<leader>oi` でそのプロジェクトの未保存ファイルを確認し、手元の修正を保存する。名前のないバッファも含めて探すには `<leader>fm` を使う。
+3. `<leader>ov` で検証コマンドを入力する。画面下の端末で実行場所、出力、終了コードを確認する。`q` で端末を隠した後も、バッファ一覧から出力を読み返せる。
+4. 修正が必要なら `<leader>ou` で同じ会話に依頼を追記する。エラーの該当箇所を選んで `<leader>os` で送ることもできる。[Codex のキーマップ](keymaps.md#codex-leadero-prefix)
 
-### 保存のタイミング
+## 複数のエージェントの進捗を確認する
 
-LazyVimの `autowrite=true` は、`:!` で外部コマンドを実行するときなどに
-未保存内容を書き出す。この環境では無効にし、`:w` / `Ctrl-S` で保存する。
-通常の保存時の整形は維持し、`<leader>uf` で切り替える。
-quickfixの編集も `edit.autosave=false` のまま、元バッファを確認して保存する。
+どの作業が完了したか、どのエージェントが返答を待っているかを知りたいときは、Herdr の一覧を開く。
 
-`autoread` は外部変更の読込であり、自動保存とは別。外部変更のマージ結果は未保存の
-まま保持する。永続UndoはLazyVimの設定を利用し、swapfileは従来どおり無効にする。
-永続Undoは、異常終了時に未保存内容を回復するswapfileの代わりにはならない。
+1. `Ctrl-g` で一覧を開く。別のプロジェクトで作業中のエージェントも見るには、大文字の `A` で全件表示に切り替える。
+2. 左の一覧で `j` / `k` を押してエージェントを選び、右側で直近の出力を読む。質問や承認待ちに応答するときは `Enter` でその端末に入り、`Ctrl-g` で一覧に戻る。
+3. 変更をレビューするには、ローカルのエージェントを選んで `d` を押す。その worktree の差分が Diffview で開く。左のファイル一覧で対象を選び、`Enter` で差分を読む。別のマシンで動くエージェントの差分は、そのマシン上で確認する。
+4. `<leader>gq` で Diffview を閉じる。次のエージェントを見るには再び `Ctrl-g` を押す。一覧を見終えたら `q` で編集画面に戻る。
 
-### ファイル種別ごとの表示
+差分の行に指摘を書いて担当にまとめて返すときは、担当のいる Herdr ワークスペースで `Ctrl-Q` → `Ctrl-R` を押して herdr-reviewr を開く。`s` でコメントが担当の入力欄に入り、内容を確認してから送信できる。[worktree の切り替えとコメントの操作](../archive/herdr/README.md#reviewr)
 
-`markdown` / `text` / `gitcommit` / `plaintex` / `typst` は折り返しを有効にし、
-日本語向けに自動スペルチェックを無効にする。コードは折り返さず、必要なウィンドウだけ
-`<leader>uw` で切り替える。FileTypeの初期設定だけを行い、バッファへ戻るたびに
-手動の切り替えをリセットしない。プラグインの特殊バッファは各プラグインに任せる。
-Markdownの整形も `--prose-wrap never` のまま、画面上の折り返しと保存内容を分ける。
+## コードを読む・編集する
 
-診断を一時的に隠す操作は `<leader>ud`、インレイヒントは `<leader>uh`、
-スペルチェックは `<leader>us`。Rustの型ヒント・CodeLensは維持する。
-診断表示を消しても、エラーそのものが解消されたわけではない。
-
-キー待ち時間や更新頻度を短くする変更は、実際の遅延や負荷を測ってから判断する。
-これらの値は上流の更新で変わる可能性があるため、更新時に実効値を確認する。
-オプションの意味は [Neovimの公式ヘルプ](https://neovim.io/doc/user/options/) を参照。
-
-## カスタム設定の配置ルール
-
-LazyVimでは設定ファイルの配置場所が役割で決まっている。
-
-### lua/config/ -- Neovim本体の設定
-
-| ファイル | 役割 | 読み込みタイミング |
-| --- | --- | --- |
-| `lazy.lua` | lazy.nvim bootstrap + LazyVim Extras 一覧 | 起動時（最初） |
-| `options.lua` | `vim.opt` の設定 | lazy.nvim起動前 |
-| `keymaps.lua` | カスタムキーマップ | VeryLazy イベント |
-| `autocmds.lua` | カスタム autocmd | VeryLazy イベント |
-
-### lua/plugins/ -- プラグイン定義
-
-`lazy.lua` の `{ import = "plugins" }` が、機能別の定義を読み込む。通常は `opts = { ... }` で必要な値だけ指定し、LazyVimの設定にマージする。コールバックなどを扱う場合は `opts = function(_, opts)` で受け取った設定を変更する。新しいテーブルだけを返すと元の設定が置き換わるため、検索やキーマップの連携も失われる。既存の `on_attach` は呼び出しを引き継ぐ。無効化は `enabled = false` を使う。
-
-詳細は [lazy.nvimの設定仕様](https://lazy.folke.io/spec#spec-setup) と [LazyVimのカスタマイズ](https://www.lazyvim.org/configuration/plugins) を参照。Neovim本体のオプションは `config/options.lua` に差分だけを置く。
-
-`setup(opts)` だけなら `config` は書かず、lazy.nvim に任せる。Incline のイベント連携や
-Codex の独自コマンドのように、初期化後の処理が必要なものだけ `config` を残す。
-編集操作は `coding.lua`、表示は `ui.lua` にまとめる。
-
-### 読み込みと依存の方針
-
-| 対象 | 方針 |
+| 操作 | キーと動作 |
 | --- | --- |
-| LazyVim / Extras の標準機能 | 変更する値だけを指定する。HTML/JSX のタグ補完は標準の nvim-ts-autotag に任せる。 |
-| キー・コマンドで使う機能 | `keys` / `cmd` で読み込む。これらがあれば通常 `lazy = true` の追加は不要。 |
-| 常時使う表示・連携 | UI は `VeryLazy`、better-escape は `User LazyVimKeymaps`。選択ヒントや外部接続を持つ AI 連携も初期化順を保つ。 |
-| 起動時に必要な機能 | テーマと Oil は先に読み込む。Oil はディレクトリを直接開く動作のため、公式推奨どおり `lazy = false`。 |
-| バージョンとローカル開発 | 通常のプラグインは `lazy-lock.json` で管理する。`dir` 指定の codex・signalbox・cargo・marp は `~/ghq/github.com/nwiizo/` の作業ツリーを使い、lockfile の復元対象には含まれない。 |
+| 周辺のファイルを探す | `<leader>ff` または `Ctrl-p` でプロジェクト内を検索する。ディレクトリを直接開くと Oil で一覧を表示する。 |
+| 本文を検索する | `<leader>sg` でプロジェクト内、`<leader>sG` で現在の作業ディレクトリ内を検索する。`<leader>sR` で直前の Telescope 検索を再開する。 |
+| 定義や参照をたどる | `Space c L` で LSP を1時間有効にし、`gd` で定義へ、`Ctrl-o` で元の位置へ戻る。有効期限は再起動後も引き継ぐ。 |
+| 編集中に差分を確認する | Gitsigns で変更箇所をたどる。ファイルの履歴は `<leader>gF` で Diffview に表示する。 |
+| レビュー箇所を共有する | `<leader>gY` で現在行や選択範囲のパーマリンクをコピーする。`<leader>gB` でブラウザに開く。 |
 
-読み込み条件は [lazy.nvim の説明](https://lazy.folke.io/spec/lazy_loading)、
-Oil の例外は [公式の導入手順](https://github.com/stevearc/oil.nvim#installation)を参照。
-ローカル開発の4リポジトリは別途配置しておく。
+ファイル名の入力ミスを許容する検索には fff、quickfix の絞り込みには Television を使う。複数箇所の同時編集には multicursor.nvim、表や代入文の整列には mini.align を使う。[キーマップ一覧](keymaps.md) · [Television の操作](../television/README.md)
 
-### LazyVim Extras の有効化
+### 保存と外部からの変更
 
-`lua/config/lazy.lua` の `require("lazy").setup()` 内に import を追加する。
+通常のファイルは `:w` または `Ctrl-s` で保存する。ファイルを移動したり検証コマンドを実行したりしても、未保存の編集は自動で書き出さない。保存時の整形は `<leader>uf` で切り替える。quickfix 上の編集も、元のバッファで内容を確認してから保存する。
 
-```lua
-{ import = "lazyvim.plugins.extras.lang.rust" },
-```
+エージェントが編集中のファイルを書き換えると、Neovim はディスク上の変更を読み込む。手元に未保存の編集があれば両方をマージし、競合した箇所には双方の内容を残す。マージ結果を確認して保存する。[外部編集と競合の扱い](keymaps.md#aiエージェントによる外部編集)
 
-利用可能なExtras一覧: `:LazyExtras` コマンドで確認できる。
+### 画面の読み方
 
-## 画面構成
+通知と右下の短いメッセージは不透明な背景で表示する。画面右下には Incline がファイル名と状態を表示する。`main.rs` のように複数の場所で使う名前には親ディレクトリも付く。オレンジ色の丸は未保存、`E2` はエラー 2 件、`W1` は警告 1 件を表す。操作中のウィンドウには、対応待ちや完了を知らせる Herdr の状態も表示する。
 
-statusline/bufferlineを廃止し、必要な情報のみfloating windowで表示。
+現在行の色で入力モードを見分け、画面上部で現在の関数などの見出しを確認できる。診断表示は `<leader>ud`、インレイヒントは `<leader>uh` で切り替える。コードは折り返さず、Markdown などの文章は画面幅で折り返す。今のウィンドウだけ変更するには `<leader>uw` を使う。スペルチェックは `<leader>us` で切り替えられる。
 
-| コンポーネント   | プラグイン         | 役割                           |
-| ---------------- | ------------------ | ------------------------------ |
-| ファイル情報     | incline.nvim       | 右下 floating statusline       |
-| モード表示       | modes.nvim         | 現在行ハイライト色でモード表示 |
-| コマンドライン   | noice.nvim         | floating cmdline (cmdheight=0) |
-| バッファ薄暗化   | vimade             | 非アクティブバッファを dim     |
-| 関数コンテキスト | treesitter-context | 画面上部に関数ヘッダー固定     |
-| コードピーク     | overlook.nvim      | LSP定義をstackable popup表示   |
-| ファイル・本文検索 | Telescope        | ルート・cwdを指定した検索とプレビュー |
+## 設定を変更する
 
-### incline.nvim 表示内容
+このディレクトリが `~/.config/nvim` のリンク先。起動時に `init.lua` が `lua/config/lazy.lua` を読み、LazyVim 本体、Extras、`lua/plugins/` の順に設定を取り込む。設定を変更するときの規則は [AGENTS.md](AGENTS.md) にある。
 
-- ファイルアイコン（filetype色）
-- ファイル名（汎用名は親ディレクトリも表示: `plugins/init.lua`）
-- 未保存マーク（オレンジの丸）
-- 診断数（`E2` はエラー2件、`W1` は警告1件）
-- 非アクティブ時は薄く表示
-
-## ディレクトリ構成
-
-```
-nvim/
-├── init.lua                    # エントリポイント: require("config.lazy")
-├── .stylua.toml                # Luaフォーマッター設定
-├── lazy-lock.json              # lazy.nvim plugin revision lockfile
-├── lazyvim.json                # LazyVim metadata
-├── README.md                   # 操作・構成・検証
-├── keymaps.md                  # 操作とキーの一覧
-├── maintenance.md              # 更新・不具合調査・分離環境での検証
-├── AGENTS.md                   # 設定変更時の方針
-├── CLAUDE.md -> AGENTS.md       # Claude向けの共通入口
-├── tests/                      # headlessで実操作を検証
-└── lua/
-    ├── config/
-    │   ├── lazy.lua            # lazy.nvim bootstrap + Extras
-    │   ├── options.lua         # Vimオプション
-    │   ├── keymaps.lua         # カスタムキーマップ
-    │   ├── autocmds.lua        # カスタムautocmd
-    │   └── television.lua     # Televisionとの接続、quickfix変換
-    └── plugins/
-        ├── disabled.lua        # LazyVimデフォルト無効化
-        ├── colorscheme.lua     # catppuccin mocha
-        ├── ui.lua              # incline, modes, vimade, noice, which-key
-        ├── navigation.lua      # Telescope, Snacks, Television, fff, oil, overlook, treewalker, hbac
-        ├── git.lua             # gitsigns override, codediff, diffview
-        ├── diagnostics.lua     # trouble, todo-comments, quicker, nvim-bqf
-        ├── lsp.lua             # lspconfig, conform, mason, treesitter override
-        ├── completion.lua      # blink.cmp override
-        ├── coding.lua          # escape, surround, pairs, textobjects, matchup, yanky, refactoring, treesj
-        ├── ai.lua              # copilot, copilot-chat, codex, claudecode, signalbox
-        └── lang.lua            # rustaceanvim, crates, neotest, dap, cargo, marp
-```
-
-## 有効化している LazyVim Extras
-
-### 言語サポート
-
-| Extra             | 内容                                            |
-| ----------------- | ----------------------------------------------- |
-| `lang.rust`       | rustaceanvim + crates.nvim + rustaceanvim.neotest + DAP |
-| `lang.go`         | gopls + neotest-golang                          |
-| `lang.python`     | pyright + ruff                                  |
-| `lang.typescript` | vtsls                                           |
-| `lang.json`       | jsonls + schemastore                            |
-| `lang.yaml`       | yamlls + schemastore                            |
-| `lang.markdown`   | render-markdown（markdownlint は無効化）          |
-| `lang.terraform`  | terraform-ls                                    |
-| `lang.docker`     | dockerls + Compose LSP + hadolint                |
-| `lang.toml`       | taplo                                           |
-| `lang.git`        | Git関連ファイルのTreesitter構文解析              |
-
-日常の作業では検索とレビューを優先する。Terraformの言語支援は必要なファイルを
-開くときのために残し、専用のドキュメント・state検索は補助機能として扱う。
-
-Go の補完・定義ジャンプ・参照検索・整形・テスト・デバッグは [`lang.go` の公式設定](https://www.lazyvim.org/extras/lang/go)を使う。gopls・整形ツール・テストアダプターの既定値は個別設定にコピーせず、Extra の更新を引き継ぐ。gopls の設定を追加するときは、[現行版の設定一覧](https://go.dev/gopls/settings)で対応を確認する。
-
-Rust のテストも `lang.rust` が用意する `rustaceanvim.neotest` を使う。別の `neotest-rust` アダプターは追加しない。
-
-### エディタ・コーディング
-
-| Extra                   | 内容                                |
-| ----------------------- | ----------------------------------- |
-| `editor.inc-rename`     | LSPリネームのライブプレビュー       |
-| `editor.dial`           | `<C-a>`/`<C-x>` でbool/演算子トグル |
-| `coding.yanky`          | ヤンク履歴 + サイクルペースト       |
-| `ui.treesitter-context` | 関数ヘッダー固定表示                |
-| `dap.core`              | デバッグアダプタプロトコル          |
-| `test.core`             | テストランナーUI                    |
-
-### AI
-
-| Extra             | 内容           |
-| ----------------- | -------------- |
-| `ai.copilot`      | GitHub Copilot |
-| `ai.copilot-chat` | CopilotChat    |
-
-Custom AI integrations live in `lua/plugins/ai.lua`:
-
-| Plugin | Role |
+| 変更したいもの | 編集するファイル |
 | --- | --- |
-| `nwiizo/codex.nvim` | Codex CLI side panel with terminal and app-server backends |
-| `coder/claudecode.nvim` | Claude Code side-panel terminal |
-| `nwiizo/signalbox.nvim` | Herdr persistent agents の attention board |
+| テーマ、Extras、プラグインの読み込み | [lazy.lua](lua/config/lazy.lua)、[colorscheme.lua](lua/plugins/colorscheme.lua)、[disabled.lua](lua/plugins/disabled.lua) |
+| 保存、表示、キーマップ、外部変更の検出 | [options.lua](lua/config/options.lua)、[keymaps.lua](lua/config/keymaps.lua)、[autocmds.lua](lua/config/autocmds.lua) |
+| Herdr、Codex、Claude Code、Copilot | [ai.lua](lua/plugins/ai.lua) |
+| Git の差分と履歴、レビュー対象の選択、画面下の操作案内 | [git.lua](lua/plugins/git.lua)、[codediff_review.lua](lua/config/codediff_review.lua) |
+| 検索とファイル操作、Television | [navigation.lua](lua/plugins/navigation.lua)、[television.lua](lua/config/television.lua) |
+| 画面表示、診断、quickfix | [ui.lua](lua/plugins/ui.lua)、[diagnostics.lua](lua/plugins/diagnostics.lua) |
+| 編集、補完、LSP と整形、言語別の設定 | [coding.lua](lua/plugins/coding.lua)、[completion.lua](lua/plugins/completion.lua)、[lsp.lua](lua/plugins/lsp.lua)、[lang.lua](lua/plugins/lang.lua) |
 
-Other custom integrations live in feature files under `lua/plugins/`:
+### オプションとプラグインの読み込み
 
-| Plugin | Role |
+`options.lua` には既定値から変えた項目を置く。自動保存は `autowrite=false`、画面下の固定表示は `laststatus=0` と `cmdheight=0`、置換のプレビューは `inccommand=split` で設定している。永続 Undo は有効で、スワップファイルは無効。文章の折り返しは `autocmds.lua` の `FileType` で設定する。補完候補は Blink が担当する。Copilot のインライン候補は `Space c L` で LSP を有効にした1時間だけ入力中に表示し、`Tab` で採用する。チャットは `Space a a`、手動の候補パネルは `:Copilot panel open` で開く。期限切れで Copilot が停止した後は `:Copilot enable` でパネル用の接続を再開できる。
+
+プラグインの設定は `opts` に変更したい項目を書く。既存のコールバックを拡張するときは元の処理も呼び出す。Incline のイベント登録や Codex のコマンド作成など、初期化後に処理が必要な場合は `config` を使う。[lazy.nvim の設定仕様](https://lazy.folke.io/spec#spec-setup) · [LazyVim のカスタマイズ](https://www.lazyvim.org/configuration/plugins)
+
+キーやコマンドから使うプラグインは `keys` と `cmd` で読み込む。ディレクトリを直接開けるように Oil は起動時に、Herdr の監視と Incline は `VeryLazy` で、better-escape は `User LazyVimKeymaps` で読み込む。
+
+### 有効にしている LazyVim Extras
+
+| 用途 | Extras |
 | --- | --- |
-| `stevearc/oil.nvim` | file explorer; configured directly because there is no active LazyVim `editor.oil` Extra |
-| `WilliamHsieh/overlook.nvim` | stackable LSP definition popups |
-| `axkirillov/hbac.nvim` | automatic cleanup for unused buffers |
+| 言語 | `lang.rust`、`lang.go`、`lang.python`、`lang.typescript`、`lang.json`、`lang.yaml`、`lang.markdown`、`lang.terraform`、`lang.docker`、`lang.toml`、`lang.git` |
+| 編集と表示 | `editor.inc-rename`、`editor.dial`、`coding.yanky`、`ui.treesitter-context` |
+| テストとデバッグ | `test.core`、`dap.core` |
+| AI 補助 | `ai.copilot-chat` |
 
-## プラグイン選定メモ
+Go の補完・定義ジャンプ・テスト・デバッグには `lang.go` の標準設定を使う。Rust のテストには `lang.rust` の `rustaceanvim.neotest` を使う。Extras を追加するときは `:LazyExtras` で名前を確認し、`lua/config/lazy.lua` の `spec` に追記する。[Go の設定](https://www.lazyvim.org/extras/lang/go)
 
-既存の LazyVim / Snacks / Oil / Blink / Noice 構成を基準に、不足する操作を補う。機能が重なる候補は専用キーに割り当て、既存の操作と比較できるようにする。
+## インストールと更新
 
-mini.alignは表や代入文の整列、multicursor.nvimは選んだ単語だけの同時編集を補う。
-どちらも初回のキー操作で読み込む。Telescopeは通常のファイル・本文検索を担当し、
-`<leader><leader>` / `Ctrl-P` / `<leader>ff` でファイル、`<leader>/` / `<leader>sg` で
-本文を検索する。`<leader>sR` で直前のTelescope検索を再開する。
-fffは入力ミスを許容する検索として残す。Fishとquickfixで使う
-[Televisionの操作](../television/README.md)は別にまとめる。
+Neovim 0.12 以降を使う。検索には ripgrep、Git の操作には Lazygit、Herdr の一覧には Herdr CLI が必要になる。Node.js、Rust、Go のツールも使う機能に合わせて用意する。ローカルプラグインの `herdr.nvim`、`codex.nvim`、`cargo.nvim`、`marp.nvim` は `~/ghq/github.com/nwiizo/` に配置する。[Herdr のセットアップ](../archive/herdr/README.md)
 
-採用理由、Star数と伸びの測定時点は [調査記録](plugin-research.md)にまとめる。
-過去のAPI移行や互換性修正は [設定の確認記録](plugin-config-review.md)に残し、
-現在の操作は [キーマップ](keymaps.md)、更新時の注意点は [メンテナンス](maintenance.md)で管理する。
+dotfiles のルートで次を実行する。`link.sh` は既存の設定があればバックアップしてからリンクを作る。リンク済みの設定を編集したときは Neovim を再起動する。
 
-| 追加 | 理由 |
-| --- | --- |
-| `kevinhwang91/nvim-bqf` | quickfix の preview / filter / split open を補強する。既存の Trouble や Snacks picker とは用途が違う |
-| Snacks.gitbrowse (`what = "permalink"`) | 現在行や選択範囲の permalink を `<leader>gY` でコピー、`<leader>gB` でブラウザ表示。gitlinker.nvim は LazyVim 既定のこの機能で置き換えた |
-
-## インストール
-
-```bash
-# 既存の別設定はlink.shがバックアップしてからリンクする
+```sh
 cd ~/ghq/github.com/nwiizo/dotfiles
-rtk proxy ./scripts/link.sh
-
-# Neovim起動（プラグイン自動インストール）
-rtk proxy nvim
+./scripts/link.sh
+nvim
 ```
 
-`lazy-lock.json` はlazy.nvim公式推奨どおりバージョン管理する。別マシンでは `:Lazy restore` でlockfileのrevisionへ復元できる。`:Lazy update` によるrevision更新は、関連する設定変更と一緒にレビュー・コミットする。
-
-既存の設定変更はNeovimを再起動して反映する。検証方法とローカルプラグインの
-ビルド手順は [メンテナンス](maintenance.md)を参照。
-
-## 要件
-
-- Neovim 0.12+
-- Node.js (Copilot, Mason)
-- Rust toolchain (rust-analyzer)
-- Go toolchain (gopls)
-- lazygit (LazyGit統合用)
-- ripgrep (Snacks picker)
+通常のプラグインは `lazy-lock.json` でリビジョンを管理する。`:Lazy restore` で記録済みのリビジョンに戻せる。ローカルプラグインは各リポジトリで管理する。更新時の確認項目、ビルド方法、分離環境での検証は [メンテナンス](maintenance.md) を参照。過去の採用理由と互換性の調査は [プラグイン調査](plugin-research.md) と [設定の確認記録](plugin-config-review.md) にある。

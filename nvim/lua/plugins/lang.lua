@@ -1,6 +1,6 @@
 -- Language-specific plugins
 -- LazyVim manages: rustaceanvim, crates, neotest, nvim-dap (via extras)
--- Rust debugging uses rustaceanvim with the mason codelldb adapter; no manual nvim-dap config.
+-- Rust debugging uses rustaceanvim with Mason's CodeLLDB adapter.
 -- HTML/JSX tag completion comes from LazyVim's nvim-ts-autotag spec.
 return {
   -- rustaceanvim: Override, preserve LazyVim on_attach
@@ -14,6 +14,12 @@ return {
         rustc = { edition = "2024" },
       })
       opts.server = opts.server or {}
+      opts.server.auto_attach = function(buf)
+        return require("config.lsp_hour").active()
+          and vim.bo[buf].buftype == ""
+          and vim.api.nvim_buf_get_name(buf) ~= ""
+          and vim.fn.executable("rust-analyzer") == 1
+      end
       opts.server.on_attach = function(client, bufnr)
         if prev_on_attach then
           prev_on_attach(client, bufnr)
@@ -51,7 +57,13 @@ return {
           vim.cmd.RustLsp("joinLines")
         end, vim.tbl_extend("force", kopts, { desc = "Join lines" }))
         map("n", "<leader>rs", function()
-          vim.cmd.RustLsp("ssr")
+          vim.ui.input({ prompt = "Structural search and replace: " }, function(query)
+            if query and query ~= "" and vim.api.nvim_buf_is_valid(bufnr) then
+              vim.api.nvim_buf_call(bufnr, function()
+                vim.cmd.RustLsp({ "ssr", query })
+              end)
+            end
+          end)
         end, vim.tbl_extend("force", kopts, { desc = "Structural search replace" }))
         map("n", "<leader>re", function()
           vim.cmd.RustLsp("explainError")
@@ -135,7 +147,6 @@ return {
           workspace = { symbol = { search = { kind = "all_symbols" } } },
         },
       })
-      opts.dap = { autoload_configurations = true }
       return opts
     end,
   },
@@ -185,6 +196,23 @@ return {
       },
       popup = { border = "rounded", show_version_date = true, max_height = 30, min_width = 20 },
     },
+  },
+
+  -- kache normalizes workspace paths in Rust debug information.
+  {
+    "mfussenegger/nvim-dap",
+    opts = function()
+      require("dap").listeners.on_config["rust-kache"] = function(config)
+        if
+          config.type == "codelldb"
+          and type(config.cwd) == "string"
+          and vim.tbl_contains(config.sourceLanguages or {}, "rust")
+        then
+          config.sourceMap = vim.tbl_extend("keep", config.sourceMap or {}, { ["/kache/workspace"] = config.cwd })
+        end
+        return config
+      end
+    end,
   },
 
   -- neotest: Output settings and failed-test jumps. Run/summary keys come from

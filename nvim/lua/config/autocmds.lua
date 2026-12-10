@@ -1,10 +1,11 @@
 -- Autocmds are automatically loaded on the VeryLazy event
 -- Default autocmds: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/autocmds.lua
 
--- Keep 'autoread' responsive to agent edits without checking on every cursor
--- move. CursorHold also covers filesystems where change detection is delayed.
+-- Reconcile agent writes with the last version read by Neovim.
 local external_changes = vim.api.nvim_create_augroup("nwiizo_external_changes", { clear = true })
-local external_change_states = {}
+local baselines = {}
+local pending_reloads = {}
+local merge_warnings = {}
 
 local function is_mergeable_buffer(buf)
   if not vim.api.nvim_buf_is_valid(buf) or not vim.api.nvim_buf_is_loaded(buf) then
@@ -24,26 +25,8 @@ local function buffer_lines(buf)
   return vim.api.nvim_buf_get_lines(buf, 0, -1, false)
 end
 
-local function read_external_snapshot(buf)
-  local path = vim.api.nvim_buf_get_name(buf)
-  local lines_ok, lines = pcall(vim.fn.readfile, path)
-  local eol_ok, last_byte = pcall(vim.fn.readblob, path, -1, 1)
-  if not lines_ok or not eol_ok then
-    return nil
-  end
-
-  return { lines = lines, endofline = last_byte == "\n" }
-end
-
-local function remember_external_change_baseline(buf)
-  if is_mergeable_buffer(buf) then
-    local disk = read_external_snapshot(buf)
-    if disk then
-      external_change_states[buf] = {
-        baseline = { lines = buffer_lines(buf), endofline = disk.endofline },
-      }
-    end
-  end
+local function snapshot(buf)
+  return { lines = buffer_lines(buf), endofline = vim.bo[buf].endofline }
 end
 
 local function merge_external_change(local_lines, base_lines, external_lines)
@@ -51,7 +34,8 @@ local function merge_external_change(local_lines, base_lines, external_lines)
   local inputs = { local_lines, base_lines, external_lines }
 
   for index, path in ipairs(paths) do
-    if vim.fn.writefile(inputs[index], path) ~= 0 then
+    local ok, status = pcall(vim.fn.writefile, inputs[index], path)
+    if not ok or status ~= 0 then
       for _, temp_path in ipairs(paths) do
         vim.fn.delete(temp_path)
       end
@@ -87,7 +71,7 @@ local function merge_external_change(local_lines, base_lines, external_lines)
     return nil, false, tostring(result)
   end
 
-  if result.signal ~= 0 or result.code == 255 then
+  if result.signal ~= 0 or result.code < 0 or result.code > 127 then
     local message = vim.trim(result.stderr or "")
     return nil, false, message ~= "" and message or "git merge-file failed"
   end
@@ -127,151 +111,110 @@ local function apply_merged_lines(buf, merged)
   end)
 end
 
-local function schedule_external_change_merge(context)
-  local buf = context.buf
-  local state = external_change_states[buf]
-  state.pending = true
-
-  vim.schedule(function()
-    state = external_change_states[buf]
-    if not state or not state.pending then
-      return
-    end
-
-    if not is_mergeable_buffer(buf) then
-      state.pending = nil
-      state.blocked = "apply_failed"
-      vim.notify("External change was not merged because the buffer is no longer modifiable", vim.log.levels.ERROR)
-      return
-    end
-
-    local merged = context.merged
-    local conflicted = context.conflicted
-    if vim.api.nvim_buf_get_changedtick(buf) ~= context.changedtick then
-      local err
-      merged, conflicted, err = merge_external_change(buffer_lines(buf), context.base.lines, context.external.lines)
-      if not merged then
-        state.pending = nil
-        state.blocked = "apply_failed"
-        vim.notify("Could not merge external change: " .. err, vim.log.levels.ERROR)
-        return
-      end
-    end
-
-    local applied, apply_err = pcall(apply_merged_lines, buf, merged)
-    state.pending = nil
-    if not applied then
-      state.blocked = "apply_failed"
-      vim.notify("Could not apply external change: " .. tostring(apply_err), vim.log.levels.ERROR)
-      return
-    end
-
-    state.baseline = context.external
-    state.blocked = conflicted and "conflicted" or nil
-
-    if conflicted then
-      vim.notify("External change has conflicts; both versions were kept with conflict markers", vim.log.levels.WARN)
-    else
-      vim.notify("Merged external change with unsaved edits", vim.log.levels.INFO)
-    end
-  end)
-end
-
 vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost" }, {
   group = external_changes,
   callback = function(args)
-    remember_external_change_baseline(args.buf)
+    if is_mergeable_buffer(args.buf) and vim.fn.bufnr(args.match) == args.buf then
+      baselines[args.buf] = snapshot(args.buf)
+    end
   end,
   desc = "Remember the common base for external-change merges",
 })
 
-vim.api.nvim_create_autocmd({ "BufDelete", "BufWipeout" }, {
+vim.api.nvim_create_autocmd("BufUnload", {
   group = external_changes,
   callback = function(args)
-    external_change_states[args.buf] = nil
+    baselines[args.buf] = nil
+    pending_reloads[args.buf] = nil
+    merge_warnings[args.buf] = nil
   end,
-  desc = "Forget external-change merge state",
 })
 
 for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-  remember_external_change_baseline(buf)
+  if is_mergeable_buffer(buf) and not vim.bo[buf].modified then
+    baselines[buf] = snapshot(buf)
+  end
 end
-
-vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold" }, {
-  group = external_changes,
-  callback = function(args)
-    if vim.bo[args.buf].buftype == "" then
-      vim.cmd.checktime()
-    end
-  end,
-  desc = "Check for external changes not covered by LazyVim defaults",
-})
 
 vim.api.nvim_create_autocmd("FileChangedShell", {
   group = external_changes,
   callback = function(args)
     local buf = args.buf
-    local state = external_change_states[buf]
+    vim.v.fcs_choice = ""
     if vim.v.fcs_reason == "deleted" then
-      vim.v.fcs_choice = "ask"
-      vim.notify("File changed externally (file was deleted)", vim.log.levels.WARN)
+      vim.notify("File was deleted on disk; kept the open buffer", vim.log.levels.WARN)
     elseif not vim.bo[buf].modified then
       vim.v.fcs_choice = "reload"
-    elseif state and state.blocked then
-      vim.v.fcs_choice = "ask"
-      local reason = state.blocked == "conflicted" and "merge conflicts are unresolved" or "the previous merge failed"
-      vim.notify("File changed again while " .. reason, vim.log.levels.WARN)
-    elseif state and state.pending then
-      vim.v.fcs_choice = ""
-    elseif not is_mergeable_buffer(buf) or vim.fn.executable("git") ~= 1 then
-      vim.v.fcs_choice = "ask"
-      vim.notify("File changed externally (automatic merge is unavailable)", vim.log.levels.WARN)
+    elseif is_mergeable_buffer(buf) and baselines[buf] and vim.fn.executable("git") == 1 then
+      pending_reloads[buf] = { base = baselines[buf], unsaved = snapshot(buf) }
+      -- A native reload also acknowledges the disk timestamp for the next :write.
+      vim.v.fcs_choice = "reload"
     else
-      local base = state and state.baseline
-      local external = read_external_snapshot(buf)
-      if not base or not external then
-        vim.v.fcs_choice = "ask"
-        vim.notify("File changed externally (merge base is unavailable)", vim.log.levels.WARN)
-        return
-      end
-      if external.endofline ~= base.endofline then
-        vim.v.fcs_choice = "ask"
-        vim.notify("File changed externally (final newline changed; automatic merge skipped)", vim.log.levels.WARN)
-        return
-      end
-
-      local changedtick = vim.api.nvim_buf_get_changedtick(buf)
-      local merged, conflicted, err = merge_external_change(buffer_lines(buf), base.lines, external.lines)
-      if not merged then
-        vim.v.fcs_choice = "ask"
-        vim.notify("Could not merge external change: " .. err, vim.log.levels.ERROR)
-        return
-      end
-
-      vim.v.fcs_choice = ""
-      schedule_external_change_merge({
-        buf = buf,
-        base = base,
-        external = external,
-        merged = merged,
-        conflicted = conflicted,
-        changedtick = changedtick,
-      })
+      vim.notify("Automatic merge unavailable; kept unsaved edits", vim.log.levels.WARN)
     end
   end,
-  desc = "Auto-reload or merge external changes without losing unsaved edits",
 })
 
 vim.api.nvim_create_autocmd("FileChangedShellPost", {
   group = external_changes,
   callback = function(args)
-    local state = external_change_states[args.buf]
-    local path = vim.api.nvim_buf_get_name(args.buf)
-    if not (state and state.pending) and not vim.bo[args.buf].modified and vim.fn.filereadable(path) == 1 then
-      remember_external_change_baseline(args.buf)
+    local buf = args.buf
+    local pending = pending_reloads[buf]
+    pending_reloads[buf] = nil
+    if not pending or vim.bo[buf].modified then
+      return
+    end
+
+    local disk = snapshot(buf)
+    local base, unsaved = pending.base, pending.unsaved
+    -- Restore the pre-reload text first so one Undo can reverse the merge.
+    apply_merged_lines(buf, unsaved.lines)
+    vim.bo[buf].endofline = unsaved.endofline
+    local merged, conflicted, err = merge_external_change(unsaved.lines, base.lines, disk.lines)
+    if not merged then
+      -- A failed merge must still leave both versions available after the reload.
+      merged = { "<<<<<<< Neovim (unsaved)" }
+      vim.list_extend(merged, unsaved.lines)
+      table.insert(merged, "=======")
+      vim.list_extend(merged, disk.lines)
+      table.insert(merged, ">>>>>>> AI agent (disk)")
+      conflicted = true
+    end
+    apply_merged_lines(buf, merged)
+    if unsaved.endofline == base.endofline then
+      vim.bo[buf].endofline = disk.endofline
+    end
+    if conflicted then
+      merge_warnings[buf] = err or "External change has conflicts; both versions were kept with conflict markers"
+      vim.notify(merge_warnings[buf], vim.log.levels.WARN)
+    else
+      vim.notify("Merged external change with unsaved edits", vim.log.levels.INFO)
     end
   end,
-  desc = "Refresh the common base after an external reload",
+})
+
+-- CursorHold fires only once while idle. Keep checking even when no key is pressed.
+if vim.g.nwiizo_external_change_timer then
+  vim.fn.timer_stop(vim.g.nwiizo_external_change_timer)
+end
+vim.g.nwiizo_external_change_timer = vim.fn.timer_start(1000, function()
+  vim.cmd.checktime()
+end, { ["repeat"] = -1 })
+
+vim.api.nvim_create_autocmd("BufWritePre", {
+  group = external_changes,
+  nested = true,
+  callback = function(args)
+    if vim.fn.bufnr(args.match) == args.buf then
+      merge_warnings[args.buf] = nil
+      vim.cmd(args.buf .. "checktime")
+      -- If this write just discovered a conflict, leave it unsaved for review.
+      if merge_warnings[args.buf] then
+        error(merge_warnings[args.buf], 0)
+      end
+    end
+  end,
+  desc = "Pick up external edits that arrived just before saving",
 })
 
 -- Replace LazyVim's prose policy: wrap text, but keep Japanese free of spell warnings.

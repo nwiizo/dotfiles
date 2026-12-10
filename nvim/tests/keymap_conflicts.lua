@@ -19,6 +19,13 @@ vim.defer_fn(function()
     check(mapping("<leader>an").rhs == "<cmd>ClaudeCodeDiffDeny<cr>", "Claude diff denial was overwritten")
     check(mapping("<leader>am").rhs == "<cmd>CopilotChatModels<cr>", "CopilotChat model selection was overwritten")
     check(mapping("<leader>aM").rhs == "<cmd>ClaudeCodeSelectModel<cr>", "Claude model selection was overwritten")
+    for key, desc in pairs({
+      gd = "Git Diff (working tree)",
+      gD = "Diff vs previous commit",
+      gs = "Staged changes",
+    }) do
+      check(mapping("<leader>" .. key).desc == desc, "Diffview shortcut was overwritten: " .. key)
+    end
     for _, mode in ipairs({ "n", "x" }) do
       check(vim.fn.maparg("<leader>p", mode) == "", "Old Yanky prefix remains in " .. mode .. " mode")
       check(type(mapping("<leader>sy", mode).callback) == "function", "Yank history is missing in " .. mode .. " mode")

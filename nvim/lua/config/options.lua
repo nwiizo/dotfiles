@@ -4,12 +4,21 @@
 
 local o = vim.o
 
+vim.filetype.add({
+  filename = {
+    ["compose.yaml"] = "yaml.docker-compose",
+    ["compose.yml"] = "yaml.docker-compose",
+    ["docker-compose.yaml"] = "yaml.docker-compose",
+    ["docker-compose.yml"] = "yaml.docker-compose",
+  },
+})
+
 -- File lifecycle: commands and navigation must not publish unsaved edits to agents.
 -- Keep LazyVim's persistent undo, save confirmation and format-on-save.
 o.autowrite = false -- LazyVim: true; autowriteall already defaults to false.
 o.swapfile = false
 
--- Statusline-less UI leaves more room for code and agent terminals.
+-- The review tab temporarily uses the bottom line for CodeDiff shortcuts.
 o.cmdheight = 0 -- LazyVim: 1
 o.laststatus = 0 -- LazyVim: 3
 
@@ -23,6 +32,5 @@ o.winborder = "rounded"
 -- Preview substitutions, including matches outside the visible window.
 o.inccommand = "split"
 
--- Copilot: inline ghost text only. LazyVim would otherwise add copilot as a
--- blink.cmp source that outranks LSP items; inline keeps <Tab>/<M-l> accept.
+-- Keep AI completion sources out of Blink.
 vim.g.ai_cmp = false

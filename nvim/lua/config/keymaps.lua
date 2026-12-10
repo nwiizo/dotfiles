@@ -10,6 +10,7 @@
 -- ]q/[q quickfix, <leader>gh* hunks, <leader>st todo, <leader>sR resume picker
 
 local map = vim.keymap.set
+map("n", "<leader>cL", "<cmd>LspHour<cr>", { desc = "Enable LSP for one hour" })
 
 local function copy_file_reference(include_line, visual)
   local file = vim.api.nvim_buf_get_name(0)
@@ -66,7 +67,12 @@ map("t", "<C-x>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 map("n", "<leader>w=", "<C-w>=", { desc = "Equal split sizes" })
 
 -- Utility
-map("n", "<leader>cx", "<cmd>!chmod +x %<cr>", { silent = true, desc = "Make file executable" })
+map("n", "<leader>cx", function()
+  local result = vim.system({ "chmod", "+x", vim.api.nvim_buf_get_name(0) }, { text = true }):wait()
+  if result.code ~= 0 then
+    vim.notify(vim.trim(result.stderr), vim.log.levels.ERROR)
+  end
+end, { desc = "Make file executable" })
 map("n", "<leader>cw", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = "Replace word in buffer" })
 map("n", "<leader>yp", function()
   copy_file_reference(false, false)

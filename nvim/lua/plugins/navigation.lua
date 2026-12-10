@@ -15,8 +15,6 @@ return {
     "folke/snacks.nvim",
     opts = {
       dashboard = { enabled = false },
-      -- <leader>gB opens and <leader>gY copies a permalink for the cursor line or visual range.
-      gitbrowse = { what = "permalink" },
       picker = {
         sources = {
           files = { hidden = true, ignored = false },
@@ -51,34 +49,6 @@ return {
           Snacks.picker.pickers()
         end,
         desc = "Picker Sources",
-      },
-      {
-        "<leader>gl",
-        function()
-          Snacks.lazygit.log()
-        end,
-        desc = "LazyGit Log",
-      },
-      {
-        "<leader>gf",
-        function()
-          Snacks.lazygit.log_file()
-        end,
-        desc = "LazyGit File Log",
-      },
-      {
-        "<leader>gC",
-        function()
-          Snacks.picker.git_status({ cwd = LazyVim.root.git() })
-        end,
-        desc = "Changed Files (Git Root)",
-      },
-      {
-        "<leader>gT",
-        function()
-          require("config.television").open({ channel = "git-diff", cwd = LazyVim.root.git() or LazyVim.root() })
-        end,
-        desc = "Changed Files (Television, Git Root)",
       },
     },
   },

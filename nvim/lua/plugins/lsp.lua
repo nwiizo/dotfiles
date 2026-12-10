@@ -18,8 +18,30 @@ return {
         -- Keep LazyVim's visible severity signs, underline and insert-mode policy.
         float = { border = "rounded" },
       },
-      codelens = { enabled = true },
       servers = {
+        ["*"] = {
+          keys = {
+            {
+              "K",
+              vim.lsp.buf.hover,
+              desc = "Hover",
+              has = "hover",
+              enabled = function(buf)
+                return vim.bo[buf].filetype ~= "rust"
+              end,
+            },
+            {
+              "<leader>cC",
+              function()
+                vim.lsp.codelens.enable(false, { bufnr = 0 })
+                vim.lsp.codelens.enable(true, { bufnr = 0 })
+              end,
+              desc = "Refresh CodeLens",
+              has = "codeLens",
+            },
+          },
+        },
+        copilot = { enabled = false },
         -- lua_ls: LazyVim and lazydev.nvim provide Neovim types; no manual workspace.library.
         -- Web
         html = {},
@@ -46,6 +68,7 @@ return {
         python = { "ruff_organize_imports", "ruff_format" },
         rust = { "rustfmt" },
         yaml = { "prettier" },
+        ["yaml.docker-compose"] = { "prettier" },
         json = { "prettier" },
         markdown = { "prettier_markdown" },
       },

@@ -166,6 +166,17 @@ return {
       {
         "<leader>Ri",
         function()
+          if
+            #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/references" }) == 0
+            or #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/definition" }) == 0
+          then
+            vim.schedule(function()
+              vim.notify(
+                "変数のインライン化には定義・参照検索が必要です。Space c L で LSP を有効にできます。"
+              )
+            end)
+            return ""
+          end
           return require("refactoring").inline_var()
         end,
         desc = "Inline Variable",

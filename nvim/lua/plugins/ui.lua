@@ -1,6 +1,10 @@
 -- UI plugins: Custom UI components for minimal UI workflow
 -- LazyVim manages: noice, which-key
 return {
+  {
+    "folke/snacks.nvim",
+    opts = { styles = { notification = { wo = { winblend = 0 } } } },
+  },
   -- incline.nvim: Floating statusline (replaces lualine)
   {
     "b0o/incline.nvim",
@@ -75,8 +79,8 @@ return {
             table.insert(res, diag)
           end
 
-          local signalbox = package.loaded["signalbox"]
-          local agent_status = props.focused and signalbox and signalbox.statusline() or ""
+          local herdr = package.loaded["herdr"]
+          local agent_status = props.focused and herdr and herdr.statusline() or ""
           if agent_status ~= "" then
             local color = agent_status:find("!", 1, true) and "#f38ba8" or "#a6e3a1"
             table.insert(res, { "  " .. agent_status, guifg = color, gui = "bold" })
@@ -90,8 +94,8 @@ return {
     config = function(_, opts)
       require("incline").setup(opts)
       vim.api.nvim_create_autocmd("User", {
-        group = vim.api.nvim_create_augroup("InclineSignalbox", { clear = true }),
-        pattern = "SignalboxUpdated",
+        group = vim.api.nvim_create_augroup("InclineHerdr", { clear = true }),
+        pattern = "HerdrUpdated",
         callback = function()
           require("incline").refresh()
         end,
@@ -135,6 +139,7 @@ return {
         },
       },
       views = {
+        mini = { win_options = { winblend = 0 } },
         cmdline_popup = {
           position = { row = "50%", col = "50%" },
           size = { width = 60, height = "auto" },

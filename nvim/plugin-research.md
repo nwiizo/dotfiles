@@ -157,7 +157,7 @@ Star数は注目度の目安で、利用者数や品質の測定値ではない�
 更新時は、例えば次のコマンドで同じ項目を取得できる。
 
 ```sh
-rtk proxy gh api repos/esmuellert/codediff.nvim \
+gh api repos/esmuellert/codediff.nvim \
   --jq '{repository: .full_name, stars: .stargazers_count, archived: .archived, pushed_at: .pushed_at}'
 ```
 

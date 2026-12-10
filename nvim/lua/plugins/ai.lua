@@ -1,5 +1,5 @@
 -- AI Integration plugins
--- LazyVim manages: copilot, copilot-chat (via extras)
+-- LazyVim supplies CopilotChat through its chat extra.
 local function codex_cwd()
   local status = require("codex").status()
   local cwd = status.cwd or status.resolved_cwd
@@ -11,11 +11,9 @@ end
 
 local function codex_changes()
   local cwd = codex_cwd()
-  if not cwd then
-    return
+  if cwd then
+    require("config.codediff_review").open(cwd)
   end
-  -- Use the session's project even when invoked from its terminal or another tab.
-  vim.cmd.CodeDiff({ args = { "--repo", cwd } })
 end
 
 local function codex_buffers()
@@ -136,25 +134,20 @@ local function codex_actions()
 end
 
 return {
-  -- copilot.lua: inline suggestions everywhere. vim.g.ai_cmp = false (options.lua)
-  -- makes LazyVim enable suggestions and keep copilot out of the blink menu.
+  -- The timed LSP session uses Neovim's inline completion with this client.
   {
     "zbirenbaum/copilot.lua",
+    cmd = "Copilot",
+    module = false,
+    init = function()
+      LazyVim.cmp.actions.ai_accept = function()
+        return require("config.lsp_hour").active() and vim.lsp.inline_completion.get()
+      end
+    end,
     opts = {
-      filetypes = {
-        ["*"] = true,
-        help = false,
-        gitrebase = false,
-      },
-      suggestion = {
-        keymap = {
-          accept = "<M-l>",
-          accept_word = "<M-k>",
-          accept_line = "<M-j>",
-          dismiss = "<C-]>",
-        },
-      },
+      suggestion = { enabled = false },
       panel = { enabled = true },
+      filetypes = { ["*"] = true, help = false, gitrebase = false },
     },
   },
 
@@ -224,24 +217,24 @@ return {
     ft = { "markdown", "copilot-chat" },
   },
 
-  -- Signalbox: attention-first control surface for persistent Herdr agents.
+  -- Herdr: attention-first control surface for persistent Herdr agents.
   {
-    "nwiizo/signalbox.nvim",
-    dir = vim.fn.expand("~/ghq/github.com/nwiizo/signalbox.nvim"),
+    "nwiizo/herdr.nvim",
+    dir = vim.fn.expand("~/ghq/github.com/nwiizo/herdr.nvim"),
     event = "VeryLazy",
     cmd = {
-      "Signalbox",
-      "SignalboxRefresh",
-      "SignalboxUpdateAll",
-      "SignalboxStart",
-      "SignalboxResume",
-      "SignalboxAttach",
-      "SignalboxPrompt",
-      "SignalboxRename",
-      "SignalboxSendVisual",
-      "SignalboxSendFile",
-      "SignalboxSendDiagnostics",
-      "SignalboxHealth",
+      "Herdr",
+      "HerdrRefresh",
+      "HerdrUpdateAll",
+      "HerdrStart",
+      "HerdrResume",
+      "HerdrAttach",
+      "HerdrPrompt",
+      "HerdrRename",
+      "HerdrSendVisual",
+      "HerdrSendFile",
+      "HerdrSendDiagnostics",
+      "HerdrHealth",
     },
     opts = {
       board = {
@@ -259,7 +252,7 @@ return {
       },
     },
     keys = {
-      { "<C-g>", "<cmd>Signalbox<cr>", mode = { "n", "t" }, desc = "Agent Signalbox" },
+      { "<C-g>", "<cmd>Herdr<cr>", mode = { "n", "t" }, desc = "Agent Herdr" },
     },
   },
 

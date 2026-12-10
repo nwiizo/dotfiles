@@ -58,7 +58,6 @@ require("lazy").setup({
     { import = "lazyvim.plugins.extras.editor.dial" },
 
     -- LazyVim Extras: AI
-    { import = "lazyvim.plugins.extras.ai.copilot" },
     { import = "lazyvim.plugins.extras.ai.copilot-chat" },
 
     -- Custom plugins
