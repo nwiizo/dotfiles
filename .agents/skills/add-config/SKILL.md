@@ -1,26 +1,27 @@
 ---
 name: add-config
-description: この dotfiles でシェル、アプリ、エージェントの設定や配置先を変更し、利用する環境に反映されたかを確かめる。
+description: Change shell, app, or agent configuration managed by these dotfiles and verify the effective settings at the installed location.
 ---
 
-# 設定の管理元から利用箇所まで確認する
+# Trace a setting from source to use
 
-[ディレクトリ一覧](../../../README.md#documentation-map)と対象の README から、
-編集するソース、リンク先、読み込むプロセスを特定する。リンク先の実体を照合してから
-リポジトリ内の管理元を編集する。個人の設定や実行時の状態は管理対象に取り込まない。
+Use the [directory index](../../../README.md#documentation-map) and the tool's
+README to find the source, installed link, and process that reads the setting.
+Check where the link resolves. Edit the repository source and keep personal
+overrides and runtime state outside Git.
 
-- Fish と Neovim はそれぞれ [Fish の手順](../../../fish/AGENTS.md)、
-  [Neovim の手順](../../../nvim/AGENTS.md)を守る。
-- [エージェントとスキル](../../README.md)は両クライアントを確認する。
-  Claude のアカウント切り替えには [cctx の手順](references/claude-accounts.md)を使う。
-- バイナリも必要なら[パッケージの導入](../add-package/SKILL.md)を行う。
+- For Fish or Neovim, follow the [Fish](../../../fish/AGENTS.md) or
+  [Neovim](../../../nvim/AGENTS.md) instructions.
+- For [agents and skills](../../README.md), verify both clients. Read the
+  [cctx notes](references/claude-accounts.md) for Claude account switching.
+- For a missing binary, follow [package installation](../add-package/SKILL.md).
 
-## 変更の種類で反映方法を選ぶ
+## Apply and verify
 
-既存リンクの内容だけなら、対象の再読み込みや新しいセッションで反映する。
-配置先を追加、削除、変更した場合は、既存の規則で扱えない部分だけスクリプトを直し、
-`rtk proxy ./scripts/link.sh` を実行してリンク先を再確認する。
+For an existing link, reload the app or start a fresh session. When adding,
+removing, or changing an installed path, adjust the script only if its rules
+do not cover the change. Run `rtk proxy ./scripts/link.sh` and inspect the links.
 
-[必須チェック](../../../AGENTS.md#verify-the-result)を通し、利用者が触る操作を試す。
-遅延読み込みなら該当機能を開く。反映を確認した範囲、必要な再起動、新しいタブや
-セッションでしか有効にならない設定を伝える。
+Run the [required checks](../../../AGENTS.md#verify-the-result). Exercise the
+user operation, including any lazy-loaded feature. Report what took effect,
+what remains unobserved, and which changes require a restart, new tab, or session.

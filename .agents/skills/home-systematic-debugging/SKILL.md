@@ -1,36 +1,42 @@
 ---
 name: home-systematic-debugging
-description: 原因不明の不具合、ビルドやテストの失敗、性能の悪化を再現し、どこで期待とずれたかを特定する。修正時は同じ原因が及ぶ経路まで確認する。
+description: Reproduce unexplained bugs, build or test failures, and performance regressions. Locate the first divergence and check other paths affected by the same cause.
 ---
 
-# 期待と最初にずれた箇所を探す
+# Find the first divergence from expected behavior
 
-1. 失敗した操作、入力、環境、期待値と実際の結果をそろえる。既存の再現例や記録を使い、
-   同じ経路が成功する条件や直近の変更と比べる。
-2. 異常な値や状態を、作った箇所までさかのぼる。原因の候補ごとに結果が分かれる観測を選ぶ。
-   たとえば「値が保存されない」なら、書き込み先と読み出し先をそれぞれ特定し、
-   保存直後の実データを確認する。
-3. 同じ前提で直しても同じ確認に失敗するなら、次の修正前にその前提を直接試す。
-   失敗が特定の入力、実行順、環境に偏る理由を説明できるか確かめる。
+1. Capture the failing operation, input, environment, expected result, and
+   actual result. Reuse existing reproductions and records. Compare a working
+   case on the same path or a relevant recent change.
+2. Trace the incorrect value or state to its producer. Choose an observation
+   that distinguishes the possible causes. For a setting that never persists,
+   identify both the write and read locations and inspect the saved value
+   immediately after the write.
+3. If fixes sharing a premise fail the same check, test that premise directly
+   before another edit. Explain any clustering by input, execution order, or
+   environment.
 
-| 手がかり | 読む手順 |
+| Evidence | Procedure |
 |---|---|
-| 深い呼び出しやテスト間の状態漏れ | [原因の追跡](root-cause-tracing.md) |
-| 待機や実行順で成否が変わる | [条件を観測して待つ](condition-based-waiting.md) |
-| 別の入口からも不正な値が届く | [検証を置く境界](defense-in-depth.md) |
-| 遅延、負荷、測定値のばらつき | [性能実験](performance-experiments.md)。ブラウザーでは[画面と計測値の対応](web-performance-evidence.md)も確認する |
+| Deep call chain or leaked test state | [Root cause tracing](root-cause-tracing.md) |
+| Timing or order sensitivity | [Condition-based waiting](condition-based-waiting.md) |
+| Another entry point admits the same invalid value | [Validation boundaries](defense-in-depth.md) |
+| Latency, load, or noisy results | [Performance experiments](performance-experiments.md) and, for browsers, [web performance evidence](web-performance-evidence.md) |
 
-遅延は完了時刻を決める待ちと処理に分ける。並行化するなら、順序、キャンセル、
-資源の上限を守れる処理を選び、総仕事量と依存先の負荷も測る。
+For latency, separate waits and processing on the critical path. Overlap work
+only when ordering, cancellation, and resource limits hold. Measure total work
+and downstream load too.
 
-## どこを直すか決める
+## Choose where to fix the fault
 
-現れた状態が仕様上あり得るなら、受け手がその状態を扱えるか調べる。
-作られてはいけない状態なら、最初にその値を作った処理を探す。
-たとえば空の検索結果は表示側で扱えるが、取得エラーを空の結果に変えていたら、
-両者を区別できなくした箇所まで戻る。
+If the state is valid, check whether the consumer handles it. If the state
+should be impossible, find where it first arose. A view can display empty
+search results. If a failed request becomes an empty result, fix the code
+that lost the distinction.
 
-調査だけなら、原因を裏付ける観測と、残る仮説を区別できる確認を返す。
-修正も頼まれたら、既知の失敗例が見つかる検索方法で同種の経路を探し、別の場所で保護される経路を除く。
-[修正前の失敗を確認](../home-test-driven-development/SKILL.md)してから原因を直す。
-元の失敗と正常例を再検証し、調べた範囲を明示する。
+For diagnosis alone, return evidence and the observation that would separate
+remaining hypotheses. For a fix, verify that your search finds the known
+defect, inspect related paths, and exclude cases protected elsewhere.
+[Demonstrate the failure](../home-test-driven-development/SKILL.md) before
+correcting the cause. Rerun the original case and a working case, and report
+the scope searched.

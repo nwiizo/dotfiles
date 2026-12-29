@@ -1,20 +1,24 @@
 ---
 name: aside-browser
-description: ブラウザーのタブを開いてサイトを調査・操作し、表示確認、スクリーンショット、ダウンロードを行う。ツールの指定がなければ Aside を優先する。
+description: Inspect or operate browser tabs, check rendered pages, take screenshots, or download files. Prefer Aside unless the user chooses another tool.
 metadata:
   version: "5"
 ---
 
-# 対象のタブで結果を確認する
+# Verify the result in the intended tab
 
-利用者のツール指定を優先する。Aside では操作前に `rtk proxy aside guide` を読み、
-導入済みのバージョンの手順を使う。導入や更新を依頼された場合は
-[セットアップ手順](../../../README.md#aside-cli)に従い、失敗は報告し、更新後にガイドを読み直す。
+Honor the user's tool choice. Before operating Aside, read `rtk proxy aside guide`
+and follow the installed version's instructions. For requested installs and
+updates, use the [setup procedure](../../../README.md#aside-cli), report
+failures, and reread the guide after an update.
 
-1. 指定のタブ、URL、アカウントを照合する。ページ、履歴、ダウンロードの参照は依頼に必要な範囲に絞る。
-2. 投稿、購入、アカウント変更は対象と操作の許可を確認してから行う。応答が途切れたら、
-   送信済みの記録や画面の状態を調べ、結果が分からない操作を重ねない。
-3. 操作後の表示や保存済みのファイルで結果を確かめる。画面や URL の共有前に、
-   認証情報と無関係なタブや個人情報が含まれていないか確認する。
+1. Match the tab, URL, and account. Limit access to relevant pages, history,
+   and downloads.
+2. Verify the target and authorization before posting, purchasing, or changing
+   an account. If the response is lost, inspect the page or transaction record
+   before considering another submission.
+3. Check the resulting page or saved file. Exclude credentials, unrelated tabs,
+   and private information before sharing screenshots or URLs.
 
-Aside で完了できない場合は、制約と済んだ操作を明らかにして、利用可能な別の方法で続ける。
+If Aside cannot finish, identify the limitation and any actions already taken.
+Continue with an available fallback that respects the same scope.

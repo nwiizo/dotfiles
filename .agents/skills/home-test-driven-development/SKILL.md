@@ -1,37 +1,46 @@
 ---
 name: home-test-driven-development
-description: TDD や回帰テストの依頼、再現できる不具合や重要な動作変更で、修正前に失敗し修正後に通る確認を作る。設定は専用の検証手段を使う。
+description: Use TDD for requested regression tests, reproducible defects, and significant behavior changes with a practical test seam. Validate configuration natively.
 ---
 
-# 不具合を検出できるテストを残す
+# Keep a test that detects the defect
 
-## 何を壊せば失敗するか
+## Identify what should make the test fail
 
-利用者が観測できる戻り値、エラー、保存内容、外部への作用から一つ選ぶ。
-期待値は仕様や既知の例から独立に決める。誤った結果を返す変更で落ち、
-内部の関数を並べ替えただけなら通るかを考える。
+Pick an observable return value, error, saved state, or external effect.
+Derive the expected result independently from a requirement or known example.
+The test should fail on a wrong result and survive internal rearrangement
+that preserves behavior.
 
-たとえば再送時の重複を防ぐなら、空の保存先に同じ ID で二度送って一件だけ残ることを確かめる。
-続いて別の ID で送り、二件になることも試す。二回目以降の入力をすべて捨てる実装なら、ここで検出できる。
+For retry deduplication, start with empty storage and submit the same ID twice.
+Check that one record exists. Submit another ID and expect two records.
+This catches an implementation that discards every submission after the first.
 
-## 失敗から修正まで
+## Demonstrate failure and verify the fix
 
-1. 既存のテスト環境で、その操作を通せる最小の範囲を選ぶ。外部の境界を代替しても、
-   検査する処理は実際に通す。テスト専用の公開 API は増やさない。
-2. 修正前に実行し、想定した動作の違いで失敗したことを確認する。最初から通る、
-   コンパイルで止まる、準備に失敗する場合は、再現条件と検査方法を見直す。
-3. 必要な修正を行い、同じテストと周辺の必須チェックを通す。整理後も動作を保つ。
-   実装に合わせて既存の期待値を緩めない。
+1. Use the smallest existing test environment that exercises the operation.
+   Substitute external boundaries as needed while keeping the behavior under
+   test real. Avoid production APIs introduced solely for tests.
+2. Run the test before the change. Confirm that the intended behavioral
+   difference caused the failure. If it passes immediately, fails to compile,
+   or breaks during setup, revisit the reproduction and assertion.
+3. Make the correction. Rerun the focused test and required neighboring checks.
+   Preserve behavior through cleanup. Keep existing assertions unless the
+   requirement has changed.
 
-修正済みなら安全に再現できる変更前の状態を使う。検出力に疑問が残るときだけ、
-隔離したコピーで該当の欠陥を戻して試す。新しいテストの準備が過大なら、
-実際のコマンドや画面で再現する。設定はネイティブの検証、文章は内容の確認を行う。
-修正前の失敗、修正後の結果、観測できなかった部分を伝える。
+For an existing fix, use a safe pre-change reproduction when available.
+Reintroduce a defect in an isolated copy only if detection remains uncertain.
+If a new test requires disproportionate setup, replay the actual CLI or UI
+operation. Use native validation for configuration and content review for
+prose. Report the failure before, the result after, and any missing evidence.
 
-## テスト条件の選び方
+## Select test conditions
 
-- 生成テストでは性質と入力範囲を決め、既知の例を併用する。失敗した最小の入力を固定して残す。
-  往復での一致を求めるのは情報を失わない形式に限る。
-- 設定やログインを扱う CLI は、子プロセスごとに OS のホームと設定先を隔離し、認証の上書きを外す。
-  一時ホームでも OS の資格情報ストアは共有され得る。ログイン試験は制御した実行ファイルで行い、
-  本人のアカウントでの確認は明示された場合だけ別に行う。
+- For generated tests, justify the property and input domain. Include known
+  examples and retain the smallest failing input. Round-trip equality applies
+  only to lossless formats.
+- For configuration or login tests, isolate each child process's platform
+  home and config directories. Remove inherited authentication overrides.
+  A temporary home may still share the OS credential store. Use a controlled
+  executable for login tests and keep explicitly requested real-account checks
+  separate.

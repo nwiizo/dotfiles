@@ -1,29 +1,33 @@
 ---
 name: write-rationale
-description: コミットメッセージ、コードコメント、設計文書に変更の動機や判断理由を書く。GitHub の PR 本文・コメントと Slack の文面には home-github-slack-writing を使う。
+description: Explain motivation and design decisions in commit messages, code comments, and design documents. Use home-github-slack-writing for GitHub PR bodies, comments, and Slack.
 ---
 
-# 後から判断をたどれる理由を書く
+# Make the reason for a decision recoverable
 
-差分、仕様、設計記録から、どの条件がこの選択を必要にしたかを確かめる。
-コードから推測した動機を当時の合意として書かない。
+Read the diff, requirements, and design records to find the condition that
+made the choice necessary. Label motives inferred from code as inference.
 
-| 書く場所 | 読み手が知りたいこと |
+| Destination | Question to answer |
 |---|---|
-| コミットメッセージ | 何に困っていて、この変更でどの動作が変わるか |
-| コードコメント | 自然に見える別の実装に変えると、何が壊れるか |
-| 設計文書 | 比較した案、選択を分けた制約、引き受ける不利益、見直す条件 |
+| Commit message | What problem prompted this change and what behavior changes? |
+| Code comment | What would break if a maintainer chose a seemingly natural alternative? |
+| Design document | Which options were compared, what decided the choice, what costs remain, and when should it be reconsidered? |
 
-たとえば再送処理のコメントなら「同じ ID を使う」だけでは理由が残らない。
-「初回に保存が済んでいて応答だけ届かなかった場合に、同じ注文を二度作らないため」と補う。
+For example, a comment on retry logic can explain why the ID must stay the
+same. “Reuse the order ID so a retry cannot create a second order if the
+first write succeeded but its response was lost.”
 
-## 下書きと推敲
+## Draft and edit
 
-1. 読み手と目的を決め、候補を入れ子の箇条書きにする。判断の下に理由と確認した事実、
-   条件の下にそのときだけ起きる影響を置く。
-2. 一項目ずつ外し、相手が同じ判断や対応をできるか試す。差分から分かることでも、
-   結論を支える事実は残す。不利益や未確認の条件も判断に関われば残し、作業の実況は省く。
-3. 読み手に合う長さと形式で書き、元の下書きと照らす。結論と根拠がつながり、
-   必要な条件と指定された項目が読み取れるか確認する。通常は完成した文面だけを提示する。
+1. Identify the reader and purpose. Outline the candidate points as nested
+   bullets. Put reasons and observed facts under the decision they support.
+   Put conditional effects under the condition that produces them.
+2. Remove one point at a time and check whether the reader can still decide
+   and act. Keep facts that support the conclusion even when visible in the
+   diff. Retain material downsides and uncertainties. Omit the work log.
+3. Write in the reader's language and format. Compare against the outline.
+   Check that conclusions follow from evidence and all necessary conditions
+   and requested items are present. Normally return only the finished text.
 
-参考記事は id:onk の[「AI に文章を書かせるときは、ネストした箇条書きで取捨選択させる」](https://onk.hatenablog.jp/entry/2026/11/25/022804)。
+Adapted from [onk's article on selecting material with nested outlines](https://onk.hatenablog.jp/entry/2026/11/25/022804).

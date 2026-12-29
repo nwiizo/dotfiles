@@ -1,29 +1,35 @@
 ---
 name: home-web-quality-review
-description: 実際の Web 画面で主要な操作をたどり、アクセシビリティ、表示性能、検索での見え方、配信の問題をレビュー・改善する。
+description: Review or improve accessibility, performance, search visibility, and delivery by exercising real user journeys in a rendered web page.
 ---
 
-# 利用者がどこで操作を続けられなくなるか確かめる
+# Find where the user can no longer proceed
 
-URL、利用者、ログイン状態、端末、入力方法と、操作の成功が分かる画面を決める。
-許可されたテストデータで再現し、利用者の入力中の内容を保つ。
-[ブラウザーの操作手順](../aside-browser/SKILL.md)に従い、Aside では
-[DOM、フォーカス、画面の確認](references/aside-checks.md)を使う。
+Identify the URL, user, login state, device, input method, and visible success
+condition. Reproduce with authorized test data and preserve live form input.
+Follow [browser operations](../aside-browser/SKILL.md). For Aside, use the
+[DOM, focus, and screenshot checks](references/aside-checks.md).
 
-## 問題に合う証拠を集める
+## Match evidence to the question
 
-- **キーボード操作**　実際の開始位置から移動し、名前、役割、状態、フォーカスの表示を照合する。
-  ダイアログを閉じた後の戻り先や、入力エラーを直して再送できるかまで試す。
-- **見え方**　幅を狭めた状態や拡大時に操作が隠れないか、動きを減らす設定でも結果が分かるかを見る。
-- **性能**　[画面と計測値](../home-systematic-debugging/web-performance-evidence.md)を照合し、待ちが生じた処理を追う。
-- **検索・配信**　[検索での表示](references/search-visibility.md)と[ブラウザーへの配信](references/browser-delivery.md)を切り分ける。
-  非公開画面の意図した noindex は維持する。
+- **Keyboard access.** Navigate from the real starting point. Compare names,
+  roles, states, and visible focus. Check focus return after closing dialogs
+  and whether users can correct errors and resubmit without losing input.
+- **Presentation.** Try narrow screens and zoom. Check whether controls remain
+  reachable and reduced motion preserves understandable feedback.
+- **Performance.** Match [visible behavior to measurements](../home-systematic-debugging/web-performance-evidence.md)
+  and locate the operation causing the wait.
+- **Search and delivery.** Distinguish [search visibility](references/search-visibility.md)
+  from [browser delivery](references/browser-delivery.md). Preserve intentional
+  noindex directives on private pages.
 
-## 結果を返す
+## Report or verify the fix
 
-再現した問題をソースまで追い、箇所、操作、影響、証拠と未確認の環境を示す。
-自動スコア、画面、アクセシビリティツリーのどれから分かったかを明らかにし、
-単独の結果で WCAG 適合や支援技術での動作を断定しない。
+Trace a demonstrated problem to its source. Report location, reproduction,
+impact, evidence, and untested environments. Say what each automated score,
+screenshot, or accessibility tree establishes. No single observation proves
+WCAG conformance or assistive technology behavior.
 
-レビューだけなら指摘を返す。改善も依頼されたら標準の HTML 要素を優先し、
-必要な箇所に ARIA を使う。同じ入力方法と画面条件で元の操作を最後までやり直す。
+Return findings for review alone. For requested improvements, prefer native
+HTML elements and add ARIA where needed. Repeat the complete operation under
+the same input and display conditions.

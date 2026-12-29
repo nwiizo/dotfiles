@@ -1,23 +1,30 @@
 ---
 name: home-incident-runbook-templates
-description: 障害時に当番が使うサービス別のランブックを作成・改訂する。切り分け、緩和、復旧確認、エスカレーションの分岐を具体化する。
+description: Write or revise service-specific on-call runbooks with decision points for diagnosis, mitigation, recovery verification, and escalation.
 ---
 
-# 当番が次の操作を選べる手順を書く
+# Give the on-call engineer a next action
 
-進行中の障害では復旧を優先する。文書化の依頼だけで本番の復旧操作を実行しない。
-構成と運用記録から対象サービス、環境、権限、コマンド、連絡先、しきい値を確認する。
-不明な値は未確認とし、提案とは分ける。
+Prioritize restoration during an active incident. A documentation request alone
+does not authorize production recovery. Derive the service, environment,
+permissions, commands, contacts, and thresholds from configuration and
+operations records. Distinguish unknowns from proposed choices.
 
-## 判断が変わる順に並べる
+## Order the steps by decision
 
-1. **発動条件**　利用者の症状、対象環境の識別方法、影響範囲を調べる読み取り操作を書く。
-2. **切り分け**　各操作の前提、正確な対象とコマンド、期待する観測、外れた場合の進み先を示す。
-   取得エラーや権限不足を「異常なし」と扱わない。
-3. **緩和と復旧**　状態を変える操作を分ける。破壊的な操作の前に、必要な許可、対象の識別、
-   影響と中止条件、元に戻す方法を置く。切り戻しにはスキーマと保存データの互換性も含める。
-4. **復旧判定**　影響を受けた利用者の操作とサービスの健全性を確認する。
-   回復しない場合は実際のエスカレーション規定に沿って、連絡先と渡す情報を書く。
+1. **Trigger.** Describe the user symptom, how to identify the environment,
+   and read-only checks for the extent of impact.
+2. **Diagnosis.** Give each action's precondition, exact target and command,
+   expected observation, and next step for unexpected results. Treat query
+   failures and denied access as gaps in evidence.
+3. **Mitigation and recovery.** Separate state changes from diagnostics.
+   Before destructive actions, identify required authority, target selection,
+   impact, stop conditions, and the recovery path. Include schema and data
+   compatibility in rollback.
+4. **Recovery decision.** Check the affected user operation and service health.
+   If recovery fails, follow the actual escalation policy and name the contact
+   and information to provide.
 
-正常に戻る例と、途中の確認に失敗する例で手順をたどる。たとえば監視値が正常でも
-利用者が操作できないなら、どこへ戻るか示す。管理者、検証した範囲、未実行のコマンドを残す。
+Walk through both a recovery and a failed intermediate check. For instance,
+show where to resume diagnosis when metrics recover but users still cannot
+complete the operation. Record ownership, verification scope, and untested commands.

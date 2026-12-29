@@ -178,6 +178,24 @@ remove_managed_link "$HOME/.agents/rules" "$repo/.agents/rules"
 link_dir_children "$repo/.agents/skills" "$HOME/.agents/skills"
 [[ -d "$nippo_codex_skill" ]] && link_path "$nippo_codex_skill" "$HOME/.agents/skills/nippo"
 
+# Use the skill shipped with Poppo. Preserve independently installed skills.
+poppo_skill=
+for app in "$HOME/Applications/Poppo.app" /Applications/Poppo.app; do
+  bundled="$app/Contents/Resources/skills/poppo"
+  if [[ -f "$bundled/SKILL.md" ]]; then
+    [[ -n "$poppo_skill" ]] || poppo_skill="$bundled"
+  else
+    remove_managed_link "$HOME/.claude/skills/poppo" "$bundled"
+    remove_managed_link "$HOME/.codex/skills/poppo" "$bundled"
+  fi
+done
+if [[ -n "$poppo_skill" ]]; then
+  for target in "$HOME/.claude/skills/poppo" "$HOME/.codex/skills/poppo"; do
+    [[ ! -e "$target" && ! -L "$target" ]] || continue
+    link_path "$poppo_skill" "$target"
+  done
+fi
+
 link_path "$repo/.agents/RTK.md" "$HOME/.codex/RTK.md"
 link_path "$repo/.agents/codex/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link_dir_children "$repo/.agents/codex/agents" "$HOME/.codex/agents"

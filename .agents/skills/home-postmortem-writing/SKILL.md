@@ -1,26 +1,32 @@
 ---
 name: home-postmortem-writing
-description: 障害後のポストモーテムを執筆・レビューし、利用者への影響、対応時の判断、回復の根拠と再発防止策を結びつける。
+description: Write or review an incident postmortem linking user impact, response decisions, recovery evidence, and corrective actions.
 ---
 
-# 障害の経過から次に変えることを決める
+# Connect the incident to the next change
 
-チームの書式と公開手順を確認する。最初に、誰が何をできなかったか、
-影響した期間と規模、現在も残る影響を示す。確認済みの事実、推計、仮説、未確認を区別する。
+Use the team's template and publication process. Lead with who could not do
+what, the duration and scale of impact, and any remaining effects. Separate
+confirmed facts, estimates, hypotheses, and unknowns.
 
-## 時系列から判断を再現する
+## Reconstruct decisions from the timeline
 
-- タイムゾーンをそろえ、影響開始、検知、緩和、復旧確認を分ける。所要時間には起点と終点を添える。
-  監視が正常に戻った時刻と利用者の回復を確認した時刻が違うなら両方を残す。
-- きっかけ、障害が広がった仕組み、寄与した条件、回復した仕組みを順に追う。
-  その時点で得られた情報で判断を説明する。個人の動機を推測したり、原因を一つに絞り込んだりしない。
-- 影響を抑えた仕組みや復旧を助けた条件を特定し、変更後にも残すものを示す。
+- Reconcile time zones. Distinguish impact onset, detection, mitigation, and
+  confirmed recovery. Give start and end events for each duration. Retain both
+  timestamps when metrics recover before users can verify recovery.
+- Trace the trigger, propagation mechanism, contributing conditions, and
+  recovery mechanism. Explain decisions from the information available at
+  the time. Avoid attributing motives or forcing a single cause.
+- Identify safeguards and conditions that limited impact or helped recovery.
+  Explain which must survive the proposed changes.
 
-## 対策の効き方を確かめる
+## Test the proposed actions against the incident
 
-今回の時系列に各対策を当てはめ、何を防げたか、どこで早く検知できたか、どう復旧を早められたかを示す。
-完了を判定する証拠と、判明している担当者・期限を添える。サービス復旧、
-データ整合性の確認、恒久対策の完了を個別に扱う。
+Place each action on the timeline. Explain what it could have prevented,
+detected sooner, or helped restore. Specify completion evidence and any known
+owner and deadline. Track restored service, verified data integrity, and
+permanent remediation separately.
 
-執筆では根拠を添えた原稿を、レビューでは記録との食い違いや不足とその影響を返す。
-非公開資料は許可された場所に保ち、投稿や外部チケットの作成は明示された範囲で行う。
+For writing, return the draft with evidence. For review, point out gaps or
+conflicts with records and the effect on conclusions. Keep private records
+in authorized locations. Post messages or create tickets only as authorized.

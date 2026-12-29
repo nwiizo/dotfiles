@@ -1,29 +1,34 @@
 ---
 name: home-data-shape-contract
-description: DB、保存ファイル、API、イベント、CLI、MCP ツールの入出力を決めるときや、形式の変更を旧バージョンの利用者と両立させるときに使う。
+description: Design database, file, API, event, CLI, and MCP tool inputs and outputs. Check compatibility when readers and writers run different versions.
 ---
 
-# 値を一つ選び、書き手から読み手まで追う
+# Trace a value from writer to reader
 
-実際の入力、保存済みの値、読み書きするコードと合意済みの要件を確認する。
-形式が未定なら[変更前後の具体例](references/samples.md)で候補を比べる。
-決まっていればその形式で先へ進む。
+Inspect real input, stored values, readers, writers, and agreed requirements.
+For an open design choice, compare [concrete before and after examples](references/samples.md).
+Proceed with a specified format without reopening the decision.
 
-## 同じ値が同じ意味で届くか
+## Preserve meaning across boundaries
 
-- 意味や変更理由が異なる値には名前を付ける。外部表現をどこで検証し、内部の型や状態へ
-  変換するか決める。派生値を保存する場合は更新元と再計算の方法も決める。
-- 省略、null、空、未知のフィールドや列挙値を読み、書き戻したときの扱いを確かめる。
-  たとえば古いクライアントが設定を一つ変えたとき、新しい設定が消えないかを試す。
-  時刻や数値も含む[境界例](references/pitfalls.md)から該当するものを選ぶ。
-- エージェント向けなら[ツールの入出力](references/agent-tools.md)で権限、部分取得、
-  副作用、結果不明時の再試行を確認する。
+- Name fields whose meanings or reasons for change differ. Decide where to
+  validate external data and convert it to internal types or states. For
+  stored derived values, identify the update source and how to recompute them.
+- Read and write back missing, null, empty, and unknown fields or enum values.
+  For example, can an old client edit one setting without erasing a newer one?
+  Select relevant [edge cases](references/pitfalls.md), including time and numbers.
+- For agent tools, use the [tool contract guide](references/agent-tools.md)
+  to check authorization, partial results, side effects, and retries after
+  an uncertain outcome.
 
-## バージョンが混在する場合
+## Verify mixed versions
 
-1. 移行の各段階で、新旧どの書き手の値をどの読み手が受け取るかを示す。
-   遅延ジョブ、イベント再生、切り戻し後の読み手も含める。
-2. 対象 DB のバージョンでロックと書き換え範囲を確認する。二重書き込みの片側の失敗、
-   移行中の更新との競合、中断後の再実行を検証環境で試す。本番データの変更は個別の許可を要する。
-3. 新旧の実例で、値と意味が保たれた組み合わせ、壊れる組み合わせ、未確認の範囲を報告する。
-   旧形式を外す条件と、コードを戻しても失われるデータの復旧方法を示す。
+1. For each migration phase, map which writers can supply values to which
+   readers. Include delayed workers, replayed events, and readers after rollback.
+2. Check lock and rewrite behavior for the target database version. Test partial
+   dual writes, concurrent updates during backfill, interruption, and reruns
+   in a verification environment. Production data changes require target-specific
+   authorization.
+3. Use old and new samples to report compatible, broken, and untested combinations.
+   State when the old format can be retired and how to restore any data that
+   a code rollback cannot recover.

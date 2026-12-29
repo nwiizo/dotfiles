@@ -1,29 +1,33 @@
 ---
 name: home-docs-curator
-description: README、AGENTS.md、CLAUDE.md や関連ガイドを、初めて読む人が現在の編集先、適用方法、確認手順をたどれるよう整理する。
+description: Organize README, AGENTS.md, CLAUDE.md, and related guides so a new reader can find the maintained source, apply a change, and verify the result.
 ---
 
-# 読み手が作業を終えられる文書にする
+# Help a reader complete the task
 
-読者が最初に開く文書から、編集するソース、生成物、適用先、確認方法をたどる。
-現状のコマンド、設定、リンクと照合し、非公開の記録は切り離す。
+Follow the reader's entry point to the source, generated artifacts, installation
+target, and checks. Compare the instructions against current commands, settings,
+and links. Keep private records separate.
 
-## その箇所で何を知りたいか
+## Choose content by reader need
 
-| 読者の目的 | 残す内容 |
+| Reader's goal | Include |
 |---|---|
-| 初めて動かす | 前提、最短の操作、途中と最後に見える結果 |
-| 特定の設定を変える | 編集先、条件による分岐、反映と確認、失敗した場合の戻し方 |
-| 値を調べる | 実際の名前、既定値、適用範囲、設定の優先順位 |
-| 判断の理由を知る | 当時の制約と根拠、今も守る条件。理由が変更に関わる場合だけ履歴を調べ、不明な点は明示する |
+| First use | Prerequisites, shortest working path, and visible results along the way |
+| Change a setting | Source, conditional steps, application, verification, and recovery |
+| Look up a value | Exact name, default, scope, and precedence |
+| Understand a decision | Original constraints and evidence, plus conditions still relevant. Check history only when the reason matters and flag missing evidence |
 
-手順は更新する場所を一つにし、ほかの入口には読む条件と直接のリンクを置く。
-文書を統合する前に参照元、実行コマンド、配置先、手動呼び出しの条件を調べ、固有の情報を移す。
-エージェント向けには作業の判断を変えるローカルの事情を残す。モデル変更は該当する CLI、
-エディタ連携、ペルソナの実設定を追い、過去の評価には当時のモデルを残す。
+Maintain each procedure in one place. Link to it directly from other entry
+points and say when it applies. Before merging documents, inspect inbound
+links, commands, installed paths, and manual invocation policies. Move any
+unique guidance to its owner. Keep local facts that change agent decisions.
+For model changes, trace the actual CLI, editor integration, or persona
+settings. Retain the model used in historical evaluations.
 
-## 入口から読み直す
+## Read from the beginning
 
-会話を知らない読者として、変更したリンクを開き、例の操作と期待結果を照合する。
-差分と未確認の手順を点検する。dotfiles のエージェント設定なら
-[配置と検証の手順](../../README.md#validation)に従い、静的な確認と各クライアントで試したことを区別する。
+Assume no knowledge of the conversation. Follow changed links and check the
+examples against their expected results. Review the diff and identify untested
+steps. For dotfiles agent assets, use the [validation guide](../../README.md#validation)
+and distinguish static checks from observations in each client.

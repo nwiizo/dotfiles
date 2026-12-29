@@ -1,25 +1,31 @@
 ---
 name: home-validate-on-oss
-description: 実プロジェクトでの検証を明示されたとき、開発中のツールを代表的な OSS に適用し、誤検出、見逃し、クラッシュ、処理時間を調べる。
+description: On explicit request, validate a tool against representative open-source projects for false positives, missed cases, crashes, and runtime.
 disable-model-invocation: true
 ---
 
-# 実プロジェクトでツールの限界を確かめる
+# Test the tool's limits on real projects
 
-## 入力を選ぶ
+## Select inputs
 
-調べる動作と合格条件を決め、対応する言語、規模、構造の違いが出るプロジェクトを選ぶ。
-適切な既存の checkout を優先し、取得する場合は隔離した一時ディレクトリを使う。
-対象のソースとツール双方のリビジョン、未コミットの変更、実行条件を記録する。
+Define the behavior and acceptance criteria. Select projects that vary across
+supported languages, sizes, and structures. Prefer suitable existing checkouts.
+Use an isolated temporary directory for downloads. Record both project and
+tool revisions, relevant local changes, and execution conditions.
 
-## 実際に何を処理したか確かめる
+## Verify what was processed
 
-1. コマンド、入力規模、終了状態、処理件数、除外と失敗、所要時間を記録する。
-   結果がゼロなら、対象が解析されたかを最初に確かめる。
-2. 検出箇所と、検出されるはずの既知の例をソースで照合する。仕様から期待値を決め、
-   誤検出、見逃し、判定不能を区別する。速度を比べる場合は[測定条件](../home-systematic-debugging/performance-experiments.md)をそろえる。
-3. 問題を再現し、ライセンスに配慮して最小の回帰例に絞る。修正も依頼されたら、
-   回帰例と元のプロジェクトの両方で再確認する。
+1. Record the command, input size, exit status, processed count, exclusions,
+   failures, and duration. For zero findings, first check that analysis ran
+   on the intended inputs.
+2. Inspect reported locations and known cases that should be detected.
+   Derive expectations from requirements. Distinguish false positives, missed
+   cases, and unresolved findings. Match [measurement conditions](../home-systematic-debugging/performance-experiments.md)
+   for performance comparisons.
+3. Reproduce problems and reduce useful cases to maintainable regressions
+   while respecting licensing. For requested fixes, rerun both the regression
+   and the original project.
 
-対象ごとの結果と未確認の範囲を返す。別の条件でしか起きない疑いが出た場合や、
-適用範囲の広さを判断する依頼で標本を広げる。合格条件を満たしたら、それ以上の一般化は避ける。
+Report results and limits by project. Expand the sample for evidence of an
+untested condition or a requested generalization. Stop at the agreed criteria
+and limit conclusions to supported cases.

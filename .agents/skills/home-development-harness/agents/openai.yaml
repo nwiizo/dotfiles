@@ -1,4 +1,4 @@
 interface:
   display_name: "Development Harness"
-  short_description: "長期の開発や複数のIssueの担当・検証・再開条件を整理する"
-  default_prompt: "$home-development-harness を使い、継続する作業の範囲、担当、検証結果と再開条件を整理してください。"
+  short_description: "Track ownership, verification, and recovery across long tasks"
+  default_prompt: "Use $home-development-harness to organize the scope, owners, verified results, and conditions for resuming this work."

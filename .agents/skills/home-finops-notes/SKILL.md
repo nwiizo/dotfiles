@@ -1,28 +1,33 @@
 ---
 name: home-finops-notes
-description: AWS・Google Cloud の費用調査で認証、請求額、割引の解釈に迷ったとき、対応する FinOps スキルと併用するローカルの補助資料。
+description: Consult local AWS and Google Cloud notes on authentication, billing, and discounts alongside the relevant FinOps investigation skill.
 ---
 
-# 費用調査で迷った箇所だけを確認する
+# Look up the unresolved cost question
 
-対象クラウドの調査手順に沿い、確認済みの認証と取得済みの証拠を再利用する。
-調査は読み取り専用で行う。リソースの変更や割引の購入には対象を指定した許可が必要になる。
+Follow the provider's investigation workflow. Reuse working authentication
+and current evidence. Keep investigation read-only. Resource changes and
+discount purchases require authorization for the specific target.
 
-| 今回の問い | AWS | Google Cloud |
+| Question | AWS | Google Cloud |
 |---|---|---|
-| どの権限でどこまで読めるか | [認証](references/aws/auth.md) | [認証](references/gcp/auth.md) |
-| 明細と請求額がなぜ違うか | [請求の集計](references/aws/cost_analysis.md) | [請求の集計](references/gcp/cost_analysis.md) |
-| どのリソースを詳しく見るか | [候補の探し方](references/aws/detection_patterns.md) | [候補の探し方](references/gcp/detection_patterns.md) |
-| 既存の割引がどこまで効くか | [RI・SP](references/aws/ri_sp_gotchas.md) | [CUD・SUD](references/gcp/cud_sud_gotchas.md) |
-| どの前提を報告に残すか | [報告](references/aws/reporting.md) | [報告](references/gcp/reporting.md) |
+| What can this identity read? | [Authentication](references/aws/auth.md) | [Authentication](references/gcp/auth.md) |
+| Why do line items and billed amounts differ? | [Cost analysis](references/aws/cost_analysis.md) | [Cost analysis](references/gcp/cost_analysis.md) |
+| Which resources warrant investigation? | [Patterns](references/aws/detection_patterns.md) | [Patterns](references/gcp/detection_patterns.md) |
+| What usage do existing discounts cover? | [RI and SP](references/aws/ri_sp_gotchas.md) | [CUD and SUD](references/gcp/cud_sud_gotchas.md) |
+| Which assumptions belong in the report? | [Reporting](references/aws/reporting.md) | [Reporting](references/gcp/reporting.md) |
 
-各資料と[クラウド共通の記録](references/best_practices_2026.md)は過去の調査メモ。
-単価、対象サービス、制約は現在の公式資料と実際の契約・利用状況に照らす。
+These references and the [shared 2026 notes](references/best_practices_2026.md)
+record past investigations. Verify prices, product coverage, and restrictions
+against current official documentation, the actual contract, and workload.
 
-## 削減額に含める前に
+## Before counting savings
 
-対象、期間、通貨、費用の定義、割引の扱いをそろえる。停止中のリソースや推奨候補は
-請求明細、利用実績、管理者の用途で裏付ける。同じ利用分に縮小と割引の提案が重なるなら、
-縮小後に残る利用分で割引効果を計算する。重複を除けない額は合算しない。
+Match the scope, period, currency, cost definition, and discount treatment.
+Check billing records, utilization, and owner intent for stopped resources
+and recommendations. If rightsizing and a discount cover the same usage,
+compute the discount on the usage remaining after rightsizing. Exclude
+overlapping amounts from combined totals until you can separate them.
 
-確認した権限、集計の前提、取得できなかった範囲を示し、請求に現れた金額と削減の見込みを分ける。
+State permissions, aggregation assumptions, and coverage gaps. Distinguish
+actual bill reductions from projected savings.

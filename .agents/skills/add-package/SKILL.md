@@ -1,24 +1,26 @@
 ---
 name: add-package
-description: macOS に CLI やアプリを導入して Brewfile に記録する。単体の追加と環境全体のセットアップで適用範囲を分ける。
+description: Install a macOS CLI or app and track it in the Brewfile. Distinguish a single package request from full environment setup.
 ---
 
-# 指定されたパッケージを使える状態にする
+# Make the requested package usable
 
-`rtk proxy brew search` と `rtk proxy brew info` で配布元、formula と cask、提供する実行ファイルを確認する。
-Brewfile の既存項目と導入済みの実体を照合する。直接使うものは、別の依存として入っていても
-該当するグループに一度だけ記録する。
+Use `rtk proxy brew search` and `rtk proxy brew info` to identify the source,
+formula or cask, and executables. Compare the Brewfile with the installation.
+List each directly required tool once in the appropriate group, even if another
+package already installs it as a dependency.
 
-| 現状と依頼 | 行うこと |
+| Request or state | Action |
 |---|---|
-| 導入済みで記録だけ足りない | 記録を追加し、使われている実体を確認する |
-| 単体の導入 | 指定された formula または cask とその依存だけを導入する |
-| 環境全体のセットアップ | [セットアップ手順](../../../README.md#setup)に従い一式を適用する |
-| Homebrew にない | 依頼の範囲で配布元がサポートする方法を使い、管理方法を伝える |
+| Already installed but missing from the Brewfile | Record the package and check which installation is in use |
+| Single package | Install only the requested formula or cask and its dependencies |
+| Full environment setup | Follow the [setup procedure](../../../README.md#setup) |
+| Unavailable through Homebrew | Use a supported installation method within scope and explain how the package is tracked |
 
-シェル連携も必要なら[設定の反映](../add-config/SKILL.md)へ進む。
-無関係なパッケージの削除やクリーンアップは行わない。
+For shell integration follow [configuration changes](../add-config/SKILL.md).
+Leave unrelated packages and cleanup alone.
 
-導入後は PATH で選ばれた実行ファイルとバージョン、または導入された cask を確認する。
-`rtk proxy brew bundle check --file Brewfile` の結果から、今回の導入の成否と
-他の不足を分けて伝える。入力が同じなら取得済みの確認結果を使う。
+Check the executable resolved on PATH and its version, or the installed cask.
+Run `rtk proxy brew bundle check --file Brewfile` and distinguish any unrelated
+missing packages from failure of the requested install. Reuse a passing check
+while its inputs are unchanged.

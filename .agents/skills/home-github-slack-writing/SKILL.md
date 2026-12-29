@@ -1,28 +1,35 @@
 ---
 name: home-github-slack-writing
-description: GitHub の PR 本文、Issue・PR のコメントやレビュー、Slack メッセージを起草・推敲する。PR 作成やスレッドへの返信の一部として書くときも使う。
+description: Draft or edit GitHub PR bodies, Issue and PR comments including reviews, and Slack messages. Use whenever composing this text as part of a larger task.
 ---
 
-# 相手が次の行動を決められる文面にする
+# Help the recipient decide what to do next
 
-宛先、直前のやり取り、相手に頼みたいことを確認する。
-投稿先に合わせて材料を選び、[共通の下書きと推敲](../write-rationale/SKILL.md#下書きと推敲)を行う。
+Identify the audience, latest exchange, and any action needed. Select the
+relevant facts for the destination and use the shared
+[drafting and editing process](../write-rationale/SKILL.md#draft-and-edit).
 
-## 投稿先で内容を選ぶ
+## Choose the content
 
-- **PR 本文**　対象の差分と検証結果を読み、変更の理由、利用者にとって変わる動作、
-  どこまで確かめたかをまとめる。レビューで判断してほしい条件があれば該当箇所に添える。
-- **Issue・PR のコメント**　最新の返信まで読み、観察した動作とその影響を示してから提案する。
-  レビューでは修正が必要な点と任意の提案を区別する。判断が残る点だけを一問ずつ尋ねる。
-  自分の未回答の質問を補足する場合は、元のコメントにまとめる。
-- **Slack**　相手の仕事への影響と必要な対応を先に書く。返信では共有済みの事情を繰り返さない。
-  短い返事なら一文でよい。
+- **PR body.** Read the actual diff and verification results. Explain why the
+  change is needed, what users will notice, and what was checked. Place any
+  decision for reviewers beside the relevant change.
+- **Issue or PR comment.** Read through the latest replies. Describe observed
+  behavior and its impact before proposing a change. Separate required fixes
+  from optional suggestions in reviews. Ask one unresolved question at a time.
+  When clarifying your own unanswered question, consolidate it in the original
+  comment within the authorized editing scope.
+- **Slack.** Start with the effect on the recipient's work and the action
+  needed. Avoid repeating shared context in a thread. A short reply may need
+  just one sentence.
 
-たとえば集計のタイムアウトを延ばす PR なら「月末の集計が従来の上限 30 秒を超えたため、
-上限を 60 秒に変更します。先月分のデータでは 42 秒で完了しました」と書ける。
-実際の数値や条件は対象の記録と照合する。
+For a timeout change, a PR could say “Month-end aggregation exceeded the
+30-second timeout. This raises the limit to 60 seconds. The job finished in
+42 seconds with last month's data.” Verify actual numbers and conditions
+against the records for the change.
 
-## 下書きと送信
+## Draft or send
 
-下書きの依頼には、そのまま使える文面を返す。投稿や既存コメントの編集は明示された範囲で行う。
-送信前に宛先とスレッドの更新を確認する。送信結果が不明なら、投稿先を読み直して重複を避ける。
+Return ready-to-use text for a draft request. Post or edit only within explicit
+authorization. Recheck the destination and latest thread before sending.
+If delivery is uncertain, read the destination before retrying to avoid duplicates.

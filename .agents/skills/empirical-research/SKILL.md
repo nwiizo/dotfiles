@@ -1,41 +1,51 @@
 ---
 name: empirical-research
-description: 提案の採否を決めるため、現状と候補を実測や再現実験で比較する。プロンプトやスキルの変更が同じ依頼への応答にどう効くかの検証にも使う。
+description: Test a proposal against current practice with measurements or reproducible experiments. Use also to compare prompt or skill changes on identical requests.
 ---
 
-# どの結果なら判断を変えるかを先に決める
+# Decide what evidence would change the recommendation
 
-依頼と会話から、誰のどの問題について何を決めたいかを特定する。
-提案が決まっているなら成立に必要な前提と期待する効果を調べる。
-対象自体が分からないときだけ尋ねる。
+Identify the decision, affected users, and problem from the request and
+conversation. For an existing proposal, test its assumptions and intended
+effects. Ask only if the subject of the comparison remains unclear.
 
-## 比較の準備
+## Set up the comparison
 
-- 依頼者の方針と設計記録を確認する。優先順位で迷えば[設計原則](../design-principles/SKILL.md)、
-  成功条件が曖昧なら[全体と各部分の目標](../project-goals/SKILL.md)を使う。
-  関連スキルから導いた予想も検証の対象にする。
-- 最近の成功例と困った例を依頼から結果まで追い、違いを探す。発言、行動、推測を分ける。
-  新しい用途なら今の代替手段を調べる。外部事例は対象バージョンの一次資料と反例を調べ、
-  適用条件と判断に使った箇所を示す。
-- 何を変えると、どんな理由で利用者の行動や結果がどう変わるかを予測する。
-  別の説明と予測が分かれる観測、採用を見送る結果、守る条件、検証を終える条件を決める。
+- Check the user's priorities and project decisions. Use [design principles](../design-principles/SKILL.md)
+  for conflicting priorities and [project goals](../project-goals/SKILL.md)
+  for unclear success criteria. Test predictions derived from skills too.
+- Trace a recent success and a difficult case from request to result.
+  Separate statements, observed behavior, and inference. For new use cases,
+  examine today's workaround. Check external examples against primary sources
+  for the relevant version and look for counterexamples. Cite the parts that apply.
+- Predict what will change for users, under which conditions, and why. Pick an
+  observation that distinguishes competing explanations. Set rejection criteria,
+  constraints to preserve, and a stopping condition.
 
-プロンプトやスキルを比べる場合は、実行前に[評価手順](references/prompt-evaluation/evaluation.md)で
-依頼、実行条件、採点方法を固定する。費用や待ち時間を調べる場合は[トレースの読み方](references/prompt-evaluation/trace-efficiency.md)を使う。
+For prompt or skill comparisons, use the [evaluation procedure](references/prompt-evaluation/evaluation.md)
+to fix requests, execution conditions, and scoring before running. Use the
+[trace guide](references/prompt-evaluation/trace-efficiency.md) for cost and wait time.
 
-## 同じ入力で比較する
+## Compare on equivalent inputs
 
-1. 現状を基準に、既存機能や手順変更も候補に入れる。戻しにくい選択は有力な案を同じ基準で比べる。
-   容易に戻せる案は小さく試す。
-2. 許可範囲で既存データの集計、再現テスト、隔離した試作を行う。入力や負荷をそろえ、
-   実際に処理した件数、失敗、差を残す。観察だけなら結果に影響する条件の違いを示す。
-3. 差がばらつきに埋もれる場合は、条件をそろえ直せるか調べて再測定する。
-   区別がつかない場合は保留する。仮説を変えるときは元の結果も残す。
-4. 前後の工程で待ち、やり直し、誤り、運用負担を調べる。AI を使う場合は確認や修正も含める。
-   制約が解けたら次にどこで止まるかを見る。判断が変わる例は [CI の並列化](references/ci-parallelism.md)を参照する。
+1. Establish current practice as the baseline. Include built-in features or
+   workflow changes. Compare strong alternatives on equal terms for hard-to-reverse
+   decisions. Start small for reversible ones.
+2. Analyze existing data, reproduce behavior, or run an isolated prototype
+   within scope. Match inputs and load. Count completed work and failures.
+   For observational studies, identify differences that could explain the result.
+3. When variation obscures the effect, improve the controls and repeat if useful.
+   Leave the decision open if the difference remains unresolved. Preserve the
+   original results when revising a hypothesis.
+4. Check upstream and downstream waits, rework, errors, and operational burden.
+   Include review and correction time for AI-assisted work. Locate the next
+   constraint. See [CI parallelism](references/ci-parallelism.md) for a worked example.
 
-## 採否を返す
+## Report the decision
 
-結論と決め手を原則・目標に結びつける。どの手順を使い、どの条件で何を観測したか、
-再現方法、限界と見直す条件を示す。実行できない場合は代替の観測で言える範囲を示し、推計を分ける。
-効果が遅れて表れるなら次の測定時期を添える。調査だけの依頼では導入や原則・スキルの改訂は提案にとどめる。
+Connect the recommendation to principles and goals. Explain which procedures
+informed it, what was measured, how to reproduce it, its limits, and when to
+revisit it. Label estimates and state what alternative evidence can establish
+when execution is unavailable. Schedule no work implicitly. Give a measurement
+date for delayed effects. For research-only requests, propose adoption or
+changes to principles and skills without applying them.

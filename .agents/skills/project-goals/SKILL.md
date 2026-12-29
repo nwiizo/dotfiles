@@ -1,43 +1,50 @@
 ---
 name: project-goals
-description: プロジェクト全体と各サブシステムの成功条件や測り方を決める。達成度の評価や、部分の改善が利用者の成果につながったかの判定にも使う。
+description: Define success criteria and measurements for a project and its subsystems. Assess progress and whether local improvements reached users.
 ---
 
-# 利用者が結果を確かめるところまでを目標にする
+# Define success at the point where users can observe it
 
-依頼、README、利用例、受け入れ条件から「誰が、どんな状況で、何を達成できれば成功か」を書く。
-対象の指定がなければ現在のプロジェクトの主要な利用経路を選び、扱った範囲を示す。
-合意済みの目標、現状の実測値、今回の提案は分ける。
+Use the request, README, examples, and acceptance criteria to identify who
+must achieve what, under which conditions. Without a specified target, trace
+the main user journey in the current project and name the scope. Distinguish
+agreed goals, measured baselines, and proposed targets.
 
-## 一件の仕事を追う
+## Follow one case through the system
 
-1. 利用者が必要を感じた時点と、期待した結果を確認できる時点を特定する。
-   提供後に効果が出るなら判定時期を分ける。事業上・運用上守る条件も拾う。
-2. 各部分について、直接の利用者、担当者、次に渡す結果、結びつく全体目標を示す。
-   共通基盤なら、利用チームが担当者を呼ばずに復旧できることも成果になり得る。
-3. 受け渡しでの待ち、差し戻し、重複、取りこぼしを探す。各部分が成功しても全体が
-   失敗する例を挙げ、利用者の側でその失敗を検出する確認を加える。
+1. Identify when the need arose and when the user could confirm the result.
+   Separate delivery from later impact. Include business and operational
+   constraints on sustaining the outcome.
+2. For each subsystem, name its direct users, owner, responsibility, output,
+   and contribution to the overall goal. For a shared platform, consider
+   whether teams can recover without help from the platform owner.
+3. Trace waits, returns, duplication, and lost work across handoffs. Find a
+   case where every component succeeds but the user fails. Add a check that
+   detects that failure from the user's side.
 
-## 数値だけがよくなる場合を試す
+## Challenge the metric
 
-たとえば変更を細分化すると、配布回数が増えても修正を待つ時間は変わらないことがある。
-その指標を見て誰が何を変えるかを決め、判断を誤る反例があれば対になる指標を選ぶ。
+Splitting changes can raise deployment frequency while users wait just as
+long for fixes. Decide who acts on each metric and how. Pair it with another
+measure when a misleading improvement could change that decision.
 
-| 決めること | 確認する内容 |
+| Decision | Specify |
 |---|---|
-| 測り方 | データ源か再現手順、対象、期間、単位、集計方法。割合なら分子・分母、除外と再試行の扱い |
-| 合否 | 入力と期待結果、または現状値、目標値と根拠、判定時点。現状値がなければ初回の測定方法 |
-| 守る条件 | 速さと変更失敗率など、悪化を許さない結果と検出方法 |
+| Measurement | Data source or reproduction, population, period, unit, aggregation, numerator, denominator, exclusions, and retries as applicable |
+| Success | Input and expected result, or baseline, justified target, and decision time. If the baseline is missing, specify how to collect it |
+| Constraints | Outcomes that must hold during improvement, such as change failure rate alongside speed, and how to detect regressions |
 
-時間は開始と終了を定め、実作業と待ち、並行区間の重複、未完了の滞留を分ける。
-比較では集計方法をそろえ、ばらつきが大きければ件数と分布を示す。
-通常の変動幅と許容範囲を区別する。根拠のない目標値は置かず、必要な利用条件を示す。
+For durations, define start and end events. Separate work, waiting, overlapping
+intervals, and unfinished backlog. Use comparable aggregation methods and give
+counts and distributions when variation matters. Separate typical variation
+from acceptable limits. Identify missing user requirements before setting targets.
 
-## 達成度を返す
+## Assess progress
 
-全体の判定を先に示し、各部分の実測と根拠を添える。欠測、対象ゼロ、目標未達を区別する。
-部分だけ改善したら、どこに待ちや負担が移ったかを調べる。
-時間の比較には [CI の並列化の例](../empirical-research/references/ci-parallelism.md)を使う。
+Lead with the overall judgment and give the supporting measurements for each
+part. Distinguish missing data, an empty population, and a missed target.
+If only one stage improved, locate any displaced waits or costs. For timing
+comparisons see [CI parallelism](../empirical-research/references/ci-parallelism.md).
 
-たとえば共有スキルの目標が「両クライアントで呼び出せる」なら双方で読み込みを確かめる。
-「判断の質が上がる」なら、[同じ依頼に対する出力の比較](../empirical-research/references/prompt-evaluation/evaluation.md)まで必要になる。
+For a shared skill, check discovery in both clients to assess availability.
+To assess decision quality, [compare outputs for the same requests](../empirical-research/references/prompt-evaluation/evaluation.md).

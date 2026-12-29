@@ -1,47 +1,59 @@
 ---
 name: home-observability-design
-description: 運用中に判断したいことからメトリクス、ログ、トレース、SLI・SLO を設計・レビューし、欠測や誤判定を確かめる。
+description: Design or review metrics, logs, traces, SLIs, and SLOs for an operational decision. Check missing data and misleading signals.
 ---
 
-# 計測結果を見て誰がどう動くか決める
+# Identify who will act on the observation
 
-既存の計測と運用を読み、区別したい二つの状態と、それぞれで取る行動を決める。
-成功条件が曖昧なら[全体の目標](../project-goals/SKILL.md)から利用者の結果までたどる。
+Read current instrumentation and operating procedures. Name two states worth
+distinguishing and the action each should trigger. If success is unclear,
+trace [project goals](../project-goals/SKILL.md) to the user outcome.
 
-## 観測する出来事を定める
+## Define the events
 
-受付、試行、処理完了、利用者が結果を受け取る時点を分ける。GraphQL なら HTTP ステータスと
-アプリケーション上の成否を照合し、data と errors が同時に返る場合も扱う。
+Separate acceptance, attempts, processing completion, and receipt by the user.
+For GraphQL, compare HTTP status with application outcomes, including responses
+that contain both data and errors.
 
-| 知りたいこと | 設計と落とし穴 |
+| Question | Design and verification |
 |---|---|
-| どの程度起きたか | メトリクスの分子と分母で対象、期間、除外をそろえる。対象ゼロ、欠測、失敗を分ける |
-| 個々の処理に何が起きたか | 状態遷移をログで追う。応答時間と拒否数など、片方だけ改善して見える場合を照合する |
-| どこで待ったか | 再試行やバッチの因果関係に応じて親スパンとリンクを使う。Rust では await をまたぐスパンの対応を確認する |
+| How often does this happen? | Match population, window, and exclusions in the numerator and denominator. Distinguish zero traffic, missing data, and failure |
+| What happened to one operation? | Log transitions. Cross-check metrics that can improve in isolation, such as latency alongside rejected requests |
+| Where did it wait? | Use parent spans and links according to causality for retries and batches. Check Rust span attachment across await points |
 
-ラベルは値の候補を制限し、組み合わせ、ヒストグラムのバケット、インスタンス数まで数える。
-リクエスト ID、利用者 ID、生の URL、メールアドレスをラベルにしない。ログとスパンでも用途、機密性、
-長さ、文字種、値の種類を確認する。認証済みのリクエストでも自己申告のヘッダーは信頼できず、
-長さ制限だけでは種類数を抑えられない。
+Restrict label values and count combinations, histogram buckets, and instances.
+Keep request IDs, user IDs, raw URLs, and email addresses out of metric labels.
+For logs and spans, check purpose, confidentiality, length, allowed characters,
+and cardinality. Authenticated requests can still carry untrusted headers.
+Length limits alone cannot bound the number of distinct values.
 
-## 遅延やキャンセルを扱う場合
+## For latency and cancellation
 
-- 認証、入力の取り出し、資源待ちなど、計測開始前の失敗を探す。区間名は実際の開始・終了に合わせ、
-  到達しなかった工程はゼロ秒と区別する。テストは計測対象の開始と資源の解放に同期させる。
-- 応答の生成、配信、future の drop、SQL の終了、資源の返却を別々に観測する。
-  future を破棄するテストで、実際の切断や SQL の中断まで確認したとは言えない。
-- 開始数と終了数の差には集計期間のずれ、処理中、転送損失、プロセス終了も含まれる。
-  キャンセルと判断する前に対応する記録を ID で照合する。
+- Find failures before observation starts, such as authentication, extraction,
+  or resource waits. Name durations for their actual boundaries. Distinguish an
+  unreached stage from a zero duration. Synchronize tests with stage entry and
+  resource release.
+- Observe response creation, delivery, future drop, SQL completion, and resource
+  return separately. Dropping a future in a test cannot establish that a real
+  disconnect occurred or a database query stopped.
+- The difference between starts and finishes includes window edges, in-flight
+  work, export loss, and process exits. Correlate records by ID before counting
+  cancellations.
 
-## 判断が変わるところまで確かめる
+## Verify the decision
 
-検証データと通知先を隔離し、正常、失敗、遅延、再試行、対象ゼロ、欠測から必要な例を試す。
-生成元、共有環境での受信、ダッシュボードの集計、通知と対応を順に照合する。
-未着の属性を集計可能とせず、バージョンの混在期間とサンプリング範囲を記録する。
-偏った標本から全体の失敗率は求められない。上流で捨てたトレースは後段でも復元できない。
+Isolate test data and notification destinations. Exercise relevant normal,
+failed, slow, retry, empty, and telemetry-loss cases. Check generation, receipt
+in the shared environment, dashboard aggregation, notification, and response.
+Verify attributes arrive before relying on them for aggregation. Record mixed
+versions and sampling scope. Biased samples cannot establish the overall
+failure rate. Downstream sampling cannot recover traces discarded upstream.
 
-利用者の期待、実績、担当者から SLO と通知時の行動を決める。保持期間、サンプリング、
-アプリの負荷、収集・保存・検索費用と失う調査能力を比べ、判別できた状態と死角を伝える。
-仕様が関わる場合は [tracing の非同期処理](https://docs.rs/tracing/latest/tracing/span/struct.Span.html#in-asynchronous-code)、
-[OpenTelemetry のサンプリング](https://opentelemetry.io/docs/concepts/sampling/)、
-[SLO の決め方](https://sre.google/workbook/implementing-slos/)を確認する。
+Set SLOs and alert actions from user expectations, operational history, and
+ownership. Weigh retention, sampling, application overhead, collection, storage,
+and query costs against lost diagnostic ability. Report what operators can
+distinguish and remaining blind spots.
+
+When implementation details matter, consult [async tracing](https://docs.rs/tracing/latest/tracing/span/struct.Span.html#in-asynchronous-code),
+[OpenTelemetry sampling](https://opentelemetry.io/docs/concepts/sampling/),
+or [SLO guidance](https://sre.google/workbook/implementing-slos/).

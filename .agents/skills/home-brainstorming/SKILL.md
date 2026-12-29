@@ -1,27 +1,33 @@
 ---
 name: home-brainstorming
-description: 仕様が決まっていないときに、具体的な利用場面から選択肢を比べて案を絞る。設計インタビューや、操作・画面の比較にも使う。
+description: Narrow an open design question by comparing options in a concrete user scenario. Use for design interviews and comparisons of interactions or layouts.
 ---
 
-# どの条件で案を選ぶか決める
+# Find the condition that decides the design
 
-最近の一件で、利用者がしたかったこと、実際に起きたこと、変えたい結果を押さえる。
-依頼と既存の決定を読み、実装や資料で分かる疑問を先に解く。
-インタビューを求められたら、後の選択を左右する問いから一つずつ聞く。
+Start with a recent case. Establish what the user wanted, what happened, and
+which outcome should change. Read the request and settled decisions. Answer
+factual questions from the code and documentation first. In a requested
+interview, ask one material question at a time, starting with the one that
+constrains later choices.
 
-## 選択肢の違いが表れる場面を試す
+## Try the case where the options diverge
 
-- 同じ利用者、入力、制約で各案を比べる。現行の手順で足りる場合も候補に含める。
-  たとえば自動保存と明示的な保存は、編集途中で画面を閉じる場面で比べる。
-- 操作感が決め手なら、差が出る部分だけ試作する。視覚的な比較に合意した場合は
-  [比較画面の手順](visual-companion.md)を使う。
-- 同じ選択を繰り返すなら[設計原則](../design-principles/SKILL.md)、
-  実験による判断を頼まれたら[効果の検証](../empirical-research/SKILL.md)へ進む。
+- Compare the same user, input, and constraints across options. Include the
+  current workflow if it might suffice. For example, compare autosave and
+  explicit save by closing the page halfway through an edit.
+- If interaction matters, prototype only the part that distinguishes the
+  options. Use the [visual companion](visual-companion.md) for an accepted
+  visual comparison.
+- For repeated tradeoffs, use [design principles](../design-principles/SKILL.md).
+  For requested experiments, use [empirical research](../empirical-research/SKILL.md).
 
-推奨案、決め手、選択が逆転する条件、実装後に確認する操作を示す。
-設計だけの依頼はここで終える。文書の保存は依頼かリポジトリの規約に従う。
-実装も依頼され、重要な選択が解決したら、個別に動作を確かめられる単位で全範囲を進める。
+Give the recommendation, deciding tradeoff, condition that would reverse it,
+and operation to verify. Stop there for design-only work. Save a document when
+requested or required by the repository. If implementation was requested and
+the material decisions are settled, deliver the full scope in verifiable steps.
 
-独立した設計レビューの委任を明示された場合だけ、`home-design-reviewer` に案、制約、
-決定事項と次に行いたいことを渡し、重大な不足と影響を読み取り専用で調べてもらう。
-着手可能という評価だけでは実装に進まない。
+Only when independent design review is explicitly requested, give
+`home-design-reviewer` the proposal, constraints, decisions, and intended next
+step. Request read-only findings on material gaps and their consequences.
+A readiness judgment grants no authority to implement.

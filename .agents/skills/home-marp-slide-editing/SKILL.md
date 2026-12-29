@@ -1,21 +1,23 @@
 ---
 name: home-marp-slide-editing
-description: Marp の Markdown スライドを作成・編集し、指定された HTML や PDF で文字の収まりと読みやすさを確認する。
+description: Create or edit Marp Markdown slides and inspect layout and readability in the requested HTML or PDF output.
 ---
 
-# 投影する形式でスライドを確かめる
+# Check the slides in the presentation format
 
-`marp: true`、テーマ、サイズ、既存のビルド手順、提出形式を確認する。
-対象がレイアウトだけなら、主張や話の順序を保つ。技術的な区別や結論が成り立つ条件は
-その結論と同じスライドで読めるようにする。
+Confirm `marp: true`, the theme, slide size, build procedure, and requested
+output. Preserve the argument and order for layout-only work. Keep technical
+distinctions and qualifying conditions visible alongside the claim.
 
-## 表示の崩れに合わせて直す
+## Match the fix to the rendered problem
 
-- 内容が収まらない場合は、伝えることのまとまりで分ける。分割した各ページに見出しと必要な前提を残す。
-- HTML 内で Markdown 記法がそのまま出る場合は、該当箇所に限って HTML で表す。
-- 絶対配置や共通テーマの調整は、見出し、画像、コード、フッターなど重なる要素を調べ、
-  同じ指定が及ぶほかのページも確認する。
+- When a slide overflows, split it at a meaningful boundary. Give each slide
+  a title and enough context to stand on its own.
+- If Markdown appears literally inside HTML, use suitable HTML locally.
+- For absolute positioning or shared theme changes, check for collisions
+  between titles, images, code, and footers. Inspect other affected slides too.
 
-既存の手順で出力し、変更したページと前後を実際に開く。端の欠け、重なり、改行、
-投影時の文字の大きさを確認する。HTML と PDF の両方が必要なら、それぞれで見る。
-成果物の場所、目視した形式と範囲、未確認の箇所を伝える。
+Render with the established procedure. Open changed slides and their neighbors.
+Check clipping, overlap, wrapping, and projected text size. When both HTML and
+PDF are required, inspect each output. Report artifact locations, formats
+and slides visually inspected, and anything still unverified.

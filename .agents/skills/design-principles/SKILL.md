@@ -1,36 +1,42 @@
 ---
 name: design-principles
-description: 設計で繰り返しぶつかる要求の優先順位を原則にまとめる。既存の原則を具体案に当てはめ、衝突する原則や例外をどう扱うか決めるときにも使う。
+description: Turn recurring design tradeoffs into reusable principles, apply existing principles to a proposal, and resolve conflicts or exceptions.
 ---
 
-# 次の設計でも使える判断基準を作る
+# Define a principle that guides the next design
 
-具体案があれば、採る案と選択を分けた条件を先に示す。指定がなければ、
-現在のプロジェクトで繰り返す判断を一つずつ取り上げる。
+For a concrete proposal, lead with the recommendation and the condition that
+decided it. Without a specified target, examine recurring decisions in the
+current project.
 
-## 判断の分かれ目を探す
+## Locate the tradeoff
 
-最近の一件を、利用者が困った時点から結果を確認するまで追う。製品名や機能名を外しても
-目的を説明できるか確かめる。依頼者の方針、ガイド、設計記録から、守る約束と制約を拾う。
-実装から推測した意図は仮説として扱う。
+Trace a recent case from the user's need to the result they could verify.
+Describe the goal without naming a product or feature. Find commitments and
+constraints in the user's direction, project guidance, and design records.
+Treat intent inferred from implementation as a hypothesis.
 
-成果から依存先をさかのぼり、誰の作業や知識が要るか、どこで待ちや手戻りが生じたか、
-うまくいったときに何が効いたかを調べる。次の問いから今回の選択に関わるものを使う。
+Work backward from the outcome. Identify whose work or expertise was needed,
+where waits and rework arose, and what helped when things went well. Select
+the relevant questions below and check them against project agreements.
 
-| 競合する要求 | 選択が変わる条件 |
+| Tradeoff | What could change the choice? |
 |---|---|
-| 工程の速さと全体の速さ | 後工程に待ちが移るなら、着手数を減らす案も比べる |
-| 独自実装と再利用 | 成果を左右する違い、既存手段の成熟度、保守する人の負担から、足さずに済む部分と小さく試す部分を分ける |
-| 共通化と独立性 | 同じ理由で変わるものをまとめる。意味や担当が違うなら、受け渡す値と責任を決め、同時に変える箇所を減らす |
-| 手順の短さと復旧のしやすさ | 成功を伝える時点で保証すること、省く確認が防ぐ損失、失敗に気づいて戻せる人を確かめる |
-| 今決めることと選択肢を残すこと | 戻せる変更は小さく試す。待つほど移行が広がる場合は、いつ選択肢を失うかを先に調べる |
+| Faster stage vs. earlier delivery | If waiting moves downstream, compare limiting work in progress |
+| Custom work vs. reuse | Consider what differentiates the outcome, the maturity of existing options, and who maintains them. Identify what to omit or trial on a small scale |
+| Shared behavior vs. independence | Group things that change for the same reason. When meaning or ownership differs, define the handoff and reduce coordinated changes |
+| Fewer steps vs. easier recovery | Establish what success guarantees, which loss a check prevents, and who can detect and undo a failure |
+| Deciding now vs. retaining options | Try reversible changes cheaply. When waiting expands migration costs, determine when options disappear |
 
-## 逆の選択が妥当な例で試す
+## Test the opposite choice
 
-「どんな状況で、何と何が競合したら、何を優先するか」を一文にする。理由と引き受ける不利益を添える。
-別の実装でも使えるか、条件を一つ変えたら判断が逆転するかを確かめる。
-原則同士が衝突したときは、どの条件でどちらを優先したか示す。今回固有の数値や手順は適用例に残す。
+Write one sentence naming the situation, competing requirements, and priority.
+Explain the reason and accepted cost. Try it on another implementation, then
+change a condition so the opposite choice makes sense. When principles clash,
+state which condition gives one precedence. Keep case-specific numbers and
+procedures in examples.
 
-たとえば両クライアントで守る手順は一か所に集め、更新漏れを防ぐ。
-片方だけに必要な権限まで広がるなら、権限設定は分ける。
-部分と全体の速さが競合する例は [CI の並列化](../empirical-research/references/ci-parallelism.md)を参照する。
+For instance, maintain instructions shared by both clients in one place to
+prevent drift. Keep a permission required by only one client local to it if
+sharing would expand access. For local speed versus overall delivery, see the
+[CI parallelism example](../empirical-research/references/ci-parallelism.md).

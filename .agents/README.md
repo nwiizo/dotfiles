@@ -26,7 +26,16 @@ External skills and the private blog bundle remain independently maintained.
 Edit repository sources. Existing linked-file edits apply without relinking;
 changed installation paths use `rtk proxy ./scripts/link.sh`.
 
+For Pomodoro or Flow timers, Rex activity, and session reports, use the
+[Poppo skill](https://github.com/nwiizo/poppo/tree/main/skills/poppo) bundled
+with Poppo.app. Run `rtk proxy ./scripts/link.sh` after installation. It checks
+`~/Applications` and `/Applications` and links the bundle into
+`~/.claude/skills/poppo` and `~/.codex/skills/poppo`, preserving custom installs.
+
 ## Skill Design
+
+Write skill descriptions, instructions, and default prompts in English.
+Follow the user's language preference for replies and deliverables.
 
 Each SKILL.md states its actual job, invocation conditions, result, and the
 boundaries specific to that job. Keep non-obvious commands and domain knowledge.

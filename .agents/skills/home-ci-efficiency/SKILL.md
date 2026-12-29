@@ -1,30 +1,34 @@
 ---
 name: home-ci-efficiency
-description: CI の待ち時間、ランナーの総稼働時間、失敗率を測り、必要な検査を保って改善する。単発の失敗の原因調査は home-systematic-debugging で扱う。
+description: Improve CI wait time, total runner usage, or failure rate while preserving detection. Use home-systematic-debugging for a single failing test or build.
 ---
 
-# CI で短くしたい時間を特定する
+# Identify the time CI should save
 
-失敗を早く知りたいのか、配布を早めたいのか、費用を抑えたいのかを確認する。
-実行履歴から、レビューや配布が実際に待っていたジョブを特定する。
-判断が分かれる場合は [CI の並列化の例](../empirical-research/references/ci-parallelism.md)を参照する。
+Distinguish earlier failure feedback, earlier delivery, and lower cost.
+Use run history to find which jobs actually held up review or deployment.
+See [CI parallelism](../empirical-research/references/ci-parallelism.md)
+when these goals favor different choices.
 
-## 変更前に測る
+## Establish the baseline
 
-ワークフローと呼ばれるスクリプトを読み、依存関係、権限、実行条件を実績と突き合わせる。
-待ち行列、準備、ビルド、テスト、成果物の転送を分け、完了時刻を決める経路と
-ランナーの総稼働時間を求める。初回失敗、再試行、結果の欠落を分ける。
-費用を比較するときは課金条件も確認する。
+Read workflows and called scripts. Compare dependencies, permissions, and
+execution conditions with actual runs. Separate queue time, setup, build,
+tests, and artifact transfer. Measure the critical path and total runner time.
+Distinguish first-attempt failures, retries, and missing results. Check the
+billing terms before estimating cost.
 
-| 候補 | 効果を打ち消す条件 |
+| Candidate | What could offset the benefit? |
 |---|---|
-| 並列化 | 準備の重複、共有データの競合、他の実行のランナー待ち |
-| キャッシュ | 復元と保存の時間、ミス時の挙動、信頼できない書き手からの再利用 |
-| Rust のビルド変更 | profile、features、target の差。既存の `cargo build --timings` の結果を優先し、利用中の成果物を消さない |
-| 検査の移動や統合 | 対象外になるイベントや matrix、スキップ条件、弱まる検査やしきい値、lint の例外、配布処理のキャンセル |
+| Parallel jobs | Repeated setup, fixture contention, longer runner queues for other runs |
+| Caching | Restore and save costs, cache misses, artifacts from untrusted writers |
+| Rust build changes | Different profiles, features, or targets. Prefer existing `cargo build --timings` output and preserve active build artifacts |
+| Moving or combining checks | Lost triggers or matrix entries, new skip paths, weaker assertions or thresholds, lint exceptions, altered release cancellation |
 
-## 同じ失敗を検出できるか
+## Verify detection
 
-必須検査ごとに対象の動作、コマンド、実行条件を対応付け、正常時、既知の失敗時、
-キャッシュがない場合を確かめる。変更前後で同じ入力とキャッシュ条件の実行を複数比べ、
-待ち時間、総稼働時間、失敗への影響を分けて示す。実行できない場合は静的な確認結果と予測を区別する。
+Map each required check to behavior, command, and execution conditions.
+Exercise success, a known failure, and cache misses where relevant. Compare
+multiple runs with equivalent inputs and cache states. Report elapsed time,
+total runner time, and failure behavior separately. If execution is unavailable,
+label static findings and predicted effects.

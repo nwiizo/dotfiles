@@ -1,27 +1,33 @@
 ---
 name: home-release-readiness
-description: リリースやデプロイの準備、公開、段階展開、復旧を扱う。配布物を入手した利用者の操作まで確認する。通常の編集やコミットには使わない。
+description: Verify release artifacts, publication, staged rollout, and recovery from a consumer's perspective. Skip for routine edits and commits.
 ---
 
-# 配布する実物でリリースを判断する
+# Judge readiness using the artifact users will receive
 
-リポジトリ、リビジョン、バージョン、公開先や環境、対応プラットフォームを照合する。
-準備だけの依頼は公開前の判定まで進める。対象の公開をすでに許可されていれば、その範囲を引き継ぐ。
+Confirm repository, revision, version, destination or environment, and supported
+platforms. For preparation alone, stop at the prepublication decision. Carry
+forward existing publication authorization for the specified target.
 
-## 公開前
+## Before publication
 
-1. 配布するアーカイブ、crate、バイナリ、イメージの中身と必須ファイルを確認する。
-   必須チェックがその成果物に対応するか、ビルド後に差し替わっていないかを確かめる。
-2. ホーム、設定、認証を隔離し、その配布物から導入して利用者の操作を試す。
-   開発中のバイナリでの確認は分ける。crate は既存のパッケージ別手順で dry run も行う。
-3. コード、設定、保存データ、外部の副作用ごとに、どこまで戻せるかを確認する。
-   [新旧の読み書き](../home-data-shape-contract/SKILL.md)と再試行を点検し、
-   段階展開では実際の利用者への影響と観測手段から続行・停止の条件を決める。
+1. Inspect the actual archive, crate, binary, or image and its required files.
+   Match required checks to that artifact and confirm it has not been replaced
+   since the build.
+2. Isolate home, settings, and credentials. Install from the artifact and
+   exercise the affected user operation. Report development-binary results
+   separately. For crates, also use the package's existing dry-run procedure.
+3. Map recovery for code, configuration, stored data, and external side effects.
+   Check [mixed-version compatibility](../home-data-shape-contract/SKILL.md)
+   and retries. Base rollout stages and stop conditions on user impact and
+   available telemetry.
 
-## 公開操作の結果を照合する
+## Reconcile publication
 
-応答が途切れたら、対象バージョンを公開先で調べる。登録済みなら取得に進み、処理中なら追跡する。
-未登録を確認できた場合だけ安全な再試行を検討する。状態を観測できない間は再送しない。
+After a lost response, query the target version. Retrieve it if registered,
+monitor if pending, and consider a safe retry only after confirming absence.
+Hold further submissions while the result is unobservable.
 
-公開後は指定バージョンを取得するか、稼働中のバージョンを特定し、変更した操作を利用側から試す。
-準備の判定、公開先の状態、利用側で確認した結果と残るリスクを分けて報告する。
+After publication, retrieve the requested version or identify the running
+version. Repeat the changed operation as a consumer. Report readiness,
+publication status, consumer verification, and remaining risks separately.

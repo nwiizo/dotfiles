@@ -1,42 +1,49 @@
 ---
 name: home-self-review
-description: 別の AI クライアントへの委任が明示されたときに、Claude Code と Codex のうち実装側と異なる CLI で差分を独立レビューする。
+description: Run an independent diff review through the other CLI, Claude Code or Codex, when cross-client delegation is explicitly requested.
 ---
 
-# 別クライアントの指摘を実物で確かめる
+# Verify a second client's findings against the code
 
-依頼の冒頭が `This is a delegated peer review.` または環境に `HOME_SELF_REVIEW_DELEGATED=1`
-がある場合は受け手として振る舞う。対象を読み取り専用で調べ、指摘か `No findings.` を返す。再委任しない。
+If the prompt starts with `This is a delegated peer review.` or
+`HOME_SELF_REVIEW_DELEGATED=1` is set, act as the recipient. Review only the
+supplied target, stay read-only, and return findings or `No findings.`.
+Never delegate again.
 
-利用者や適用中の指示が委任を明示していなければ、
-[通常の差分レビュー](../nwiizo-coding-style/references/operations.md#review-差分レビュー)をこのクライアントで完結する。
+Without an explicit request to delegate from the user or applicable instructions,
+complete the [ordinary diff review](../nwiizo-coding-style/references/operations.md)
+in the current client.
 
-## 委任する範囲
+## Define the assignment
 
-- 対象の指定を優先する。省略時は staged、unstaged、未追跡の新規ファイルを含める。
-  コミット、ブランチ、PR、ファイルの指定があるときは、比較元と対象リビジョンを確認する。
-- 観点は `code`、`simplify`、`rust`、`cli`、`design`、`constructive`、`second`。
-  `codex` は `second` の別名。全観点は `all` 指定時だけ使い、未知の名前はエラーとして伝える。
-- 前述の委任マーカーを先頭に置き、目的、対象、実際の差分、担当範囲、読み取り専用の制約、
-  指摘 ID の接頭辞を渡す。実装者が期待する結論は伏せる。環境変数は子プロセスだけに設定する。
+- Honor the requested target. Default to staged, unstaged, and untracked files.
+  For a commit, branch comparison, PR, or file, verify the base and target revision.
+- Perspectives are `code`, `simplify`, `rust`, `cli`, `design`, `constructive`,
+  and `second`. Treat `codex` as an alias for `second`. Use every perspective
+  only for an explicit `all`. Reject unknown names.
+- Start with the delegation marker above. Supply the goal, target, raw diff,
+  scope, read-only constraint, and finding ID prefix. Omit the implementer's
+  preferred conclusion. Set the environment guard only for the child process.
 
-## 実行中の製品から相手を選ぶ
+## Choose the other client
 
-**Codex から Claude Code へ**　差分は標準入力、指示は `--append-system-prompt` で渡す。
-対応する `home-*-reviewer` を選ぶ。`cli` は `home-cli-ux-reviewer`、
-`second` は `home-code-reviewer` に独立した最終確認を依頼する。
-`--disable-slash-commands --permission-mode dontAsk --tools "Read,Grep,Glob" --no-session-persistence` を使う。
+**From Codex to Claude Code.** Send the diff through stdin and instructions
+through `--append-system-prompt`. Choose the corresponding `home-*-reviewer`.
+For `cli`, use `home-cli-ux-reviewer`. For `second`, ask `home-code-reviewer`
+for an independent final check. Use `--disable-slash-commands --permission-mode dontAsk --tools "Read,Grep,Glob" --no-session-persistence`.
 
-**Claude Code から Codex へ**　未コミット差分、比較元、コミットを指定できる場合は
-`rtk proxy codex exec review --ephemeral` に対象を指定する。その他は
-`rtk proxy codex exec --ephemeral --sandbox read-only` を使う。
-オプションが異なる場合は導入済み CLI のヘルプで確認し、読み取り専用を保つ。
+**From Claude Code to Codex.** Use `rtk proxy codex exec review --ephemeral`
+with the matching uncommitted, base, or commit target. For other inputs use
+`rtk proxy codex exec --ephemeral --sandbox read-only`. If flags differ, consult
+installed help and preserve read-only access.
 
-起動済みの処理は終了まで追う。終了コード 0 と空でない最終出力を確認する。
-起動不能、認証失敗、タイムアウト、空の出力は未完了として報告し、同じ製品で代行しない。
+Poll the running process. Require exit code zero and nonempty final output.
+Report unavailable clients, authentication failures, timeouts, or empty results
+as incomplete. Do not substitute a same-product reviewer.
 
-## 指摘の根拠を確かめる
+## Check the findings
 
-対象の差分が途中で変わっていないか照合する。指摘ごとに、該当箇所から利用者への影響まで
-実コードでたどり、可能なら再現する。同じ原因の指摘をまとめ、レビューだけなら結果を返す。
-修正も依頼された場合は[指摘の反映](../nwiizo-coding-style/references/review-findings.md)に従い検証する。
+Reconcile any changes to the target during review. Trace each finding to user
+impact and reproduce it when practical. Merge findings with the same cause.
+Return findings for review alone. For requested fixes, follow
+[finding resolution](../nwiizo-coding-style/references/review-findings.md) and verify the result.

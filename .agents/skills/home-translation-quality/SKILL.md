@@ -1,26 +1,32 @@
 ---
 name: home-translation-quality
-description: 技術文書の日本語訳を作成・校正し、原文の条件、用語、図表、コード、参照を保ったまま自然な日本語に仕上げる。
+description: Translate or proofread technical documents in natural Japanese while preserving conditions, terminology, figures, code, and cross-references.
 ---
 
-# 条件と意味を変えずに日本語へ移す
+# Preserve meaning in Japanese
 
-対象範囲とプロジェクトの用語集、文体、出力形式を確認する。
-教材で指定がなければ敬体を使い、専門語の初出で英語を併記する。
-異なる概念を同じ訳語にまとめていないか確認する。
+Confirm scope, glossary, voice, and output format. For learning material with
+no established style, use polite Japanese and include the English term at
+first mention. Keep distinct source concepts distinct in translation.
 
-## 読み違えると動作が変わる箇所から確認する
+## Check wording that changes behavior
 
-誰が何をするか、原因、条件、否定の範囲、確実さを読み取ってから日本語の語順に直す。
-たとえば “The client may retry only if the request times out.” は
-「クライアントはリクエストがタイムアウトした場合に限り、再試行できます」と訳す。
-「タイムアウトしたら再試行します」とすると、許可が自動動作に変わってしまう。
+Identify the actor, action, cause, conditions, scope of negation, and degree
+of certainty before choosing natural Japanese word order.
 
-指示語の対象や多義語は前後の文脈や一次資料で確かめる。解釈が分かれる場合は明示する。
-必要な補足だけを訳注として本文と分ける。識別子、API 名、コマンドは実装と照合する。
+For example, “The client may retry only if the request times out” grants
+permission under a necessary condition. Preserve both the permission and
+the restriction. A translation that promises an automatic retry on timeout
+would change the behavior.
 
-## 原文と訳文を対応付ける
+Resolve ambiguous terms and references from context or primary documentation.
+Flag unresolved interpretations. Separate necessary translator notes from
+the author's text. Verify identifiers, API names, and commands against code.
 
-節ごとに省略、追加、用語の揺れを確認する。全文翻訳では例、注意書き、図表の見出し、
-キャプション、代替テキストも対象にする。見出しを訳した後は番号、脚注、相互参照、
-リンク先までたどる。最後に訳文だけを読み、条件と操作の関係が自然に分かるか確かめる。
+## Compare source and translation
+
+Check each section for omissions, additions, and inconsistent terminology.
+For a full translation include examples, warnings, table headings, captions,
+and alternative text. After translating headings, check numbering, footnotes,
+cross-references, and link targets. Finally read the Japanese on its own to
+confirm the relationship between conditions and actions is clear.

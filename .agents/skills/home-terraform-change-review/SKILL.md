@@ -1,31 +1,34 @@
 ---
 name: home-terraform-change-review
-description: Terraform の差分や plan から、リソースの再作成、権限、通信、停止時間、データ移行と復旧が利用側に及ぼす影響をレビューする。
+description: Review Terraform changes and plans for replacements, permissions, connectivity, downtime, data migration, and recovery from the consumer's perspective.
 ---
 
-# plan の一行を利用側の変化まで追う
+# Trace a plan entry to its operational impact
 
-アカウントやプロジェクト、workspace、backend、変数、Terraform と provider のバージョン、
-対象リビジョンを照合する。機密値は伏せる。古い plan、対象限定のフラグ、
-未確定の値があれば判断できる範囲を先に絞る。
+Confirm account or project, workspace, backend, inputs, Terraform and provider
+versions, and source revision. Redact sensitive values. Establish the limits
+of stale plans, targeting flags, and unknown values before drawing conclusions.
 
-## 変更の種類ごとに調べる
+## Inspect each kind of change
 
-| plan の差分 | 確かめること |
+| Plan action | What to inspect |
 |---|---|
-| 削除・再作成 | 名前とエンドポイントの切り替え順、停止区間、データの退避と復旧、接続先の再設定 |
-| その場での更新 | 変更前後で誰がどこへ接続できるか。権限の追加や通信断を利用者ごとに追う |
-| 構成の整理 | `count` や `for_each` の各インスタンスで新旧アドレスを対応付ける。対応する `moved` ブロックを使い、意図しない削除・作成が消えることを確認する |
+| Delete or replace | Name and endpoint cutover order, downtime, data backup and recovery, client reconnection |
+| Update in place | Who can reach what before and after the change. Trace expanded access and lost connectivity for each consumer |
+| Refactor | Map old and new addresses for each `count` or `for_each` instance. Use supported `moved` blocks and verify unintended destroy/create actions disappear |
 
-未移行の利用者がいる間は移行宣言を残す。設定を戻す手順、state の修復、
-実データの復元、利用側の再接続を分ける。Git や state を戻しても削除済みのデータは復元できない。
+Keep migration declarations while consumers still need them. Separate config
+rollback, state repair, restoration of real data, and consumer reconnection.
+Reverting Git or restoring state cannot recover deleted data.
 
-## レビューの根拠
+## Support the review
 
-構造は `terraform fmt -check` と `terraform validate`、リソースへの影響は最新の plan で調べる。
-`plan -detailed-exitcode` は 0 が差分なし、1 がエラー、2 が差分あり。
-`terraform test` は実行前に run、setup、provider と実リソースへの適用有無を読む。
-レビューやローカル編集の依頼で apply、import、state 変更は行わない。
+Use `terraform fmt -check` and `terraform validate` for structure and a current
+plan for resource effects. With `plan -detailed-exitcode`, 0 means no changes,
+1 an error, and 2 changes. Inspect run, setup, and provider behavior before
+`terraform test`, which may apply real changes. Review or local editing grants
+no authority to apply, import, or mutate state.
 
-指摘ごとにリソースのアドレス、根拠となる変更、発生条件、影響、必要な修正か追加確認を示す。
-plan を確認できなければ構成からの推測を明示する。
+For each finding, identify the resource address, relevant change, triggering
+condition, impact, and correction or missing check. Label inferences from
+configuration when no plan is available.
