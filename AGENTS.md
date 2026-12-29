@@ -1,79 +1,74 @@
 # Dotfiles Repository
 
-Manage this macOS environment through repository sources and direct symlinks.
-Homebrew owns binaries in `Brewfile`; `scripts/` applies and validates config.
-Read the affected area's README for its current behavior and maintenance notes.
-Use Rex for terminal workspaces. See [the Rex guide](rex/README.md) for its managed configuration and verification.
-For Fish changes, also follow [fish/AGENTS.md](fish/AGENTS.md).
-For Neovim changes, also follow [nvim/AGENTS.md](nvim/AGENTS.md).
+Manage this Mac through repository sources and direct symlinks. Use the
+[directory index](README.md#documentation-map) to find the affected tool and
+read its README before editing.
+Edit the source here, never the installed copy under a client home or `~/.config`.
+Edit `archive/` only on explicit request.
 
 ## Where to Edit
 
-Edit repository sources, not linked targets under `~/.config` or agent homes.
-Edit shared project guidance in `AGENTS.md`; `CLAUDE.md` is a relative symlink
-to it. Keep shared instructions usable by both clients: use ordinary Markdown
-links with a condition for reading them, and keep Claude-specific imports in
-Claude-only files.
+- For shell changes, follow the [Fish instructions](fish/AGENTS.md).
+  Preserve standard command behavior and use visible abbreviations for
+  incompatible replacements. Prefer maintained Rust tools for interactive use.
+- For editor changes, follow the [Neovim instructions](nvim/AGENTS.md).
+  Review tracked `lazy-lock.json` changes with the related configuration.
+- Use Rex for terminal workspaces. Follow the [Rex guide](rex/README.md)
+  when changing or verifying its configuration.
+- Manage Homebrew packages in `Brewfile`. Keep Copilot CLI settings and
+  approvals local to the machine.
 
-Client-wide preferences live in [`.agents/CLAUDE.md`](.agents/CLAUDE.md) and
-[`.agents/codex/AGENTS.md`](.agents/codex/AGENTS.md). When changing shared behavior,
-update both and check the relevant skills and paired personas for conflicting rules.
-For model changes, follow the [model guidance](.agents/README.md#model-guidance)
-to identify the affected CLI, editor integration, or persona before revising its instructions.
+## Agent Instructions
 
-Use the [directory index](README.md#documentation-map) to find each tool's
-sources and maintenance guide. Fish vendor overrides in `fish/conf.d/` use
-the upstream basename. Keep skills in `.agents/skills/<name>/SKILL.md` and
-pair same-named Claude Markdown and Codex TOML personas in `.agents/agents/`
-and `.agents/codex/agents/`. Copilot CLI settings and approvals stay machine-local.
+Edit project rules in the nearest `AGENTS.md`. Each project `CLAUDE.md` links
+to it. Use ordinary Markdown links and say when to follow them. Keep Claude
+imports in Claude-only files.
 
-Keep `nvim/lazy-lock.json` tracked: `:Lazy update` advances revisions and
-`:Lazy restore` reproduces them. Review lock changes with their related config.
-`archive/` is reference-only; edit it only when explicitly requested.
+For client-wide preferences, keep [Codex](.agents/codex/AGENTS.md) and
+[Claude Code](.agents/CLAUDE.md) aligned.
+Put task procedures in
+`.agents/skills/<name>/SKILL.md`. Check shared behavior against same-named
+Claude Markdown and Codex TOML personas in `.agents/agents/` and
+`.agents/codex/agents/`.
+
+For model changes, identify the [active entrypoint](.agents/README.md#model-guidance).
+For prompt changes, follow the [Astra guidance](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md#prompting-best-practices).
+Keep local constraints and success criteria explicit. When comparing prompt
+quality, hold the cases, model, reasoning effort and tools constant.
 
 ## Apply Changes
 
-- Use `rtk proxy ./scripts/bootstrap.sh` for requested environment setup.
-  It installs packages, links configs, and installs Fish plugins.
-- Run `rtk proxy ./scripts/link.sh` when adding, removing, or changing an
-  installation path. Existing linked-file edits need no relinking; reload
-  the owning app as needed and verify the effective setting. Report changes
-  that only take effect in new sessions, tabs, or windows.
-- `rtk proxy fish scripts/install-fish-plugins.fish` applies `fish/fish_plugins`.
+| Change | Action from the repository root |
+|---|---|
+| Existing linked file | Reload the owning app as needed. Relinking is unnecessary. |
+| Added, removed or moved installation path | Run `rtk proxy ./scripts/link.sh` and check the destination. |
+| Fish plugin manifest | Run `rtk proxy fish scripts/install-fish-plugins.fish`. |
+| Requested environment setup | Run `rtk proxy ./scripts/bootstrap.sh` to install packages, link configs and install Fish plugins. |
 
 ## Verify the Result
 
-Select checks for the affected area and complete its required validation:
+Run the applicable checks from the repository root. For configuration changes,
+use native validation and exercise the changed behavior, including lazy-loaded
+integrations. Report any need for a new session, tab or window.
 
-| Changed area | Checks |
+| Changed area | Required checks |
 |---|---|
-| Fish | Run `rtk proxy fish -n` on each affected `.fish` file. |
-| Neovim | `rtk proxy stylua --check nvim/lua`; `rtk proxy jq empty nvim/lazy-lock.json`; `rtk proxy nvim --headless '+lua print("nvim-config-ok")' +qa` |
+| Fish | `rtk proxy fish -n` on each changed `.fish` file and the [affected tests](fish/AGENTS.md#verify) |
+| Neovim | `rtk proxy stylua --check nvim/lua`, `rtk proxy jq empty nvim/lazy-lock.json` and `rtk proxy nvim --headless '+lua print("nvim-config-ok")' +qa` |
 | Neovim external-change merging | Also run `rtk proxy nvim --headless -u NONE -l nvim/tests/external_changes.lua` |
 | Homebrew packages | `rtk proxy brew bundle check --file Brewfile` |
-| Agent instructions, skills, or personas | `rtk proxy ./scripts/audit-agent-config.sh` |
+| Agent instructions, skills or personas | `rtk proxy ./scripts/audit-agent-config.sh` and the [client checks](.agents/README.md#validation) |
 | Agent audit implementation | Also run `rtk proxy bash scripts/tests/audit-agent-config.sh` |
-| Other app config | Use the app's native validation and the relevant checks in its README. |
+| Other apps | Follow the affected tool's README. |
 
-The agent audit checks links, metadata, persona pairs, invocation and read-only
-policy parity, stale references, and generated state. It needs Ruby/Psych, yq,
-and jq, and runs git-secrets when installed.
+## Protect Existing Work
 
-For config edits, use native validation and exercise changed lazy-loaded
-integrations; startup alone does not establish their behavior. Repeat or broaden
-passing checks only for new changes, failures, or unresolved concerns.
-
-## Repository Preferences
-
-- Use Git only; do not install, invoke, or recommend Jujutsu. Inspect
-  `git status` and `git diff`, preserve existing user changes, and stage only
-  intended paths. Commit or push only when requested; use concise conventional commits.
-- Do not track sessions, logs, caches, credentials, local settings, or generated
-  state. Run `git secrets --scan` before publishing agent or history-derived assets.
-- Short/default aliases stay guarded unless the source records a user-approved
-  exception. The `c`, `cx`, and `co` abbreviations in `fish/config.fish` must
-  retain their permission-bypass expansions. Other bypasses and destructive operations
-  need explicit names and verified targets.
-- Do not replace standard commands with Fish functions that implement a different
-  CLI. Prefer maintained Rust tools for interactive ergonomics and expose
-  incompatible replacements as visible abbreviations.
+- Use Git only. Do not install, invoke or recommend Jujutsu. Inspect `git status`
+  and `git diff`, preserve user changes and stage only intended changes. Commit
+  or push only on request and use concise conventional commits.
+- Keep credentials, sessions, logs, caches, local settings and generated state
+  out of Git. Run `rtk proxy git secrets --scan` before publishing agent or
+  history-derived assets.
+- Guard short aliases and defaults. Preserve the approved permission-bypass
+  expansions for `c`, `cx` and `co` in `fish/config.fish`. Give other
+  bypasses and destructive operations explicit names and verify their targets.

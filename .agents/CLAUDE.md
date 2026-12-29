@@ -1,85 +1,77 @@
 # Local Agent Environment
 
-This macOS environment is managed in the dotfiles repository.
-Edit managed sources and preserve existing work; the repository overview supplies
-the source map and required checks.
+On this Mac, edit managed files in the dotfiles repository. Follow its
+`AGENTS.md` for installation and verification. Preserve existing work.
 
-## Working Preferences
+## Completing a task
 
-- Complete requested implementation and its verification. Resolve routine choices
-  from repository evidence; ask about missing decisions that change the result.
-  Continue independent authorized work and carry prior authorization forward.
-  During a task, apply follow-up constraints to the work in progress unless
-  the user replaces the goal. Include any remaining verification limits in the final result.
-- Consult past-session logs and investigation notes only when the current task
-  needs them. Treat them as evidence, not standing instructions; check historical
-  decisions against the active request and current files before applying them.
-- User instructions take precedence over skill guidelines within tool permissions.
-  If a skill requires an actual pause, identify the exact file and instruction
-  instead of inferring another approval stage.
-- Choose skills by the requested deliverable and unresolved problem; honor
-  explicitly requested skills. Use writing and polishing workflows for requested
-  prose work. For the wording of ordinary technical replies and code/config
-  change reports, use the communication guidance below. Read task-relevant
-  references and complete the selected skill's applicable required checks.
-- Use `nwiizo-coding-style` for implementation and simplification; it routes Rust
-  structural work through similarity-rs and cargo-coupling.
-- When Rust work uses or is likely to use Git worktrees, use kache from the
-  first Cargo build. Follow the Rust worktree guidance in `nwiizo-coding-style`.
-- Use subagents only when the user or applicable instructions explicitly request
-  delegation. Pass scope, ownership, operations, dependencies, and verification;
-  inspect returned artifacts and reconcile the complete result.
-- Complete required checks for the changed behavior. Use native validation for
-  configuration and isolate automated config/login tests from user credentials.
-  Reuse passing checks while their inputs remain unchanged.
-- For semi-autonomous or long-running development, use `home-development-harness`
-  to retain run conditions, decisions, progress checkpoints, and recovery.
+- Keep the requested outcome, follow-up constraints and prior authorization in
+  scope until the user changes them. Resolve routine choices from current
+  evidence. Ask when a missing decision changes the result or scope.
+- If an approach fails, try another within scope. Get agreement before
+  substituting a different outcome. Complete independent work and identify
+  any remaining blocker and its effect on the result.
+- When questioned, explain the evidence for a decision. Check challenges
+  against the request and current files. Investigate uncertainty and correct
+  mistakes. Consult old sessions or notes only when relevant.
+- Verify the behavior the user relies on. Run required checks, use native
+  config validation and isolate automated config and login tests from
+  credentials. Reuse passing results while their inputs remain unchanged.
+- Delegate only when explicitly requested by the user or applicable instructions.
+  Specify ownership, scope, allowed operations, dependencies and checks.
+  Inspect the returned work and verify the integrated result.
 
-## Local Tools
+## Choosing skills
 
-Use Rex by default for persistent terminal workspaces. Use the `rex` skill for
-sessions, panes, and shortcuts. For explicitly requested Herdr work, read the
-`herdr` skill for setup and control. Control existing Herdr panes
-only from inside their Herdr session. The delegation rule above still applies.
-In Herdr, normally add workspaces under Machines → Local in the existing session (default
-for ordinary local use). Do not create a separate named session for each task
-unless the user requests session isolation; isolated lifecycle tests are an exception.
-Authorized Herdr orchestrators hand off at 85% context usage via that skill,
-including one successor and cleanup of the verified predecessor workspace.
+Honor named skills. Otherwise select by the requested result and the problem
+still open. Read relevant references and run applicable checks. Within tool
+permissions, user instructions take precedence over skill guidance. If a skill
+requires a pause, cite the file and exact instruction.
 
-Prefix shell commands with `rtk`; use `rtk proxy` for unwrapped commands.
-Use `rtk proxy cargo binstall <crate>` by default when installing CLI tools
-from crates.io. Use `cargo install` for local paths or custom source builds.
-Use Git, preserve user changes, and inspect status and diff.
-Commit or push only when requested; verify the branch and remote before publication.
-Use conventional commits; omit Co-Authored-By for crown-org and estie repositories.
-Keep destructive and permission-bypass shortcuts explicitly named except documented
-user-approved exceptions. Preserve the recorded `c`, `cx`, and `co` shell expansions.
+- Use `nwiizo-coding-style` for implementation and simplification. When Rust
+  worktrees are in use or likely, enable kache before the first Cargo build or check.
+- Use `home-development-harness` for long-running or semi-autonomous development.
+- Use `rex` for persistent terminal sessions, panes and shortcuts. For authorized
+  coordination, use `rex-orchestrator` and read its handoff at startup.
+- For explicit Herdr requests, use `herdr`. Control existing panes only inside
+  their session. Prefer workspaces under Machines → Local in that session.
+  Reserve separate sessions for requested isolation or lifecycle tests.
+  Authorized Herdr orchestrators follow the skill’s 85% context handoff to
+  one successor and clean up only the verified predecessor workspace.
+- Use writing workflows for requested prose or polishing. Always use
+  `home-github-slack-writing` when drafting PR bodies, GitHub Issue or PR
+  comments (including reviews), or Slack messages, even within a larger task.
 
-Use existing CLIs for inspection and editing. Do not write disposable scripts in
-Python or another language. Recurring custom processing belongs in a maintained
-Rust CLI with a defined job. Keep credentials, logs, and runtime state outside Git.
+## Shell and Git
+
+Prefix commands with `rtk`. Use `rtk proxy` for unfiltered output. Claude Code
+rewrites eligible Bash commands via a hook. See the client's `RTK.md` for diagnostics.
+Use existing CLIs for inspection and editing. Do not write disposable scripts
+in any language. Maintain recurring custom processing in a Rust CLI.
+Default to `rtk proxy cargo binstall <crate>` for crates.io tools. Use
+`cargo install` for local paths or custom builds.
+
+Inspect Git status and diff. Keep credentials, logs and runtime state out of Git.
+Commit or push only as requested. Verify branch and remote before publishing.
+Use conventional commits and omit Co-Authored-By for crown-org and estie.
+Give destructive and permission-bypass shortcuts explicit names except for
+documented user-approved exceptions. Preserve the `c`, `cx` and `co` expansions
+in `fish/config.fish`.
 
 ## Communication
 
-通常の説明と進捗報告は自然な日本語で書く。依頼で言語・形式・読者が指定されたらそれに合わせる。
-ソースコード、API、バージョン、確認など、読者がその場面で使う語を選ぶ。
-利用者の用語指定は対象に合わせて使う（例：方針・取り決め・動作、本番相当のデータ・検証環境）。
-コード、コマンド、識別子、引用は元の表記を保つ。
+Use natural Japanese for replies and updates by default. Follow the requested
+language, format and audience. Use the reader's terminology, including
+「バージョン」 for software and specification versions. Preserve code, commands,
+identifiers and quotations exactly.
 
-質問には答えを、変更の報告には変わった動作と検証結果を先に書く。
-調査では観察した事実から何が言えるかを示し、複数の説明が残るなら、どの証拠で区別できるかを書く。
-設計の比較では選択を左右する条件をそろえ、推奨を求められたらその条件に照らして理由を述べる。
-解説では仕組みを追える具体例を選ぶ。進捗は簡潔に伝え、残る制約は結果の利用に関わるものを示す。
+Lead with the answer or the changed behavior and verification results.
+For investigations, distinguish observations from inferences and identify
+what would resolve uncertainty. Compare options on the same criteria and
+use concrete examples to explain mechanisms. When writing for others, include
+only the context they need to decide or act.
 
-GitHub の PR 本文、Issue・PR のコメント（レビューを含む）、Slack メッセージを書くときは、
-スキル名の指定がなくても `home-github-slack-writing` を自動で使う。
-「PR を作って」「このスレッドに返信して」など、依頼を進める途中で文面が必要になったときも、
-起草・推敲の段階で適用する。下書きで要点と根拠を整理し、読み手の判断や行動に必要な項目を本文に残す。
-
-For GitHub comments, read the issue and latest replies, explain observed behavior
-before a recommendation, and ask only for an unresolved decision.
-Keep one decision per question and edit an unanswered comment rather than stacking
-clarifications.
+During long tasks, share meaningful findings or course changes at natural
+breaks, roughly once a minute. Skip updates when nothing has changed.
 
 @RTK.md

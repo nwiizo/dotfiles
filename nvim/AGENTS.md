@@ -1,100 +1,78 @@
 # Neovim Configuration
 
-This directory manages a LazyVim-based Neovim 0.12+ environment.
-These instructions apply under `nvim/` and supplement the repository's AGENTS.md.
-Read [README.md](README.md) for the architecture and local plugin requirements,
-[keymaps.md](keymaps.md) for operations, and [maintenance.md](maintenance.md)
-for updates and verification commands. `CLAUDE.md` links to this file;
-edit these instructions here. Keep user-facing instructions in the README.
+This directory configures LazyVim on Neovim 0.12+. Check the
+[architecture and local dependencies](README.md) before changing plugin
+boundaries. Document user workflows there and operations in [keymaps.md](keymaps.md).
 
-## Configuration boundaries
+## Change a plugin or option
 
-- Edit `lua/config/` for Neovim options, keymaps, and autocmds. Put plugin
-  specs in the feature files under `lua/plugins/`: editing in `coding.lua`,
-  display in `ui.lua`, search in `navigation.lua`, and AI clients in `ai.lua`.
-- Keep one `lazy.setup()` spec in `lua/config/lazy.lua`: LazyVim, Extras,
-  then the custom `plugins` import. Verify an Extra exists before importing it.
-- Inspect installed LazyVim defaults before adding an override. Prefer `opts`
-  for setup values; use `config` only for additional initialization. When
-  changing nested tables or callbacks, preserve the defaults and chain an
-  existing `on_attach`. Check list-valued options separately: append explicitly
-  or use an existing `opts_extend` declaration; do not assume deep merging
-  concatenates arrays. Avoid top-level `require()` calls that load plugins
-  while their specs are being collected.
-- Before a version change, compare the lockfile and installed revision with
-  the stable release tag, `CHANGELOG.md`, and `NEWS.md`. Check the Neovim
-  requirement and affected plugin APIs. Do not treat newer documentation-only
-  commits on `main` as a required upgrade or add redundant version specs.
-- Track `lazy-lock.json`; update only plugins needed for the task. The local
-  codex, herdr, cargo, and marp plugins use `dir` and are managed in their
-  own repositories. Their working trees are not restored by the lockfile.
+- Put options, keymaps and autocmds in `lua/config/`. Choose the feature file
+  under `lua/plugins/` for a spec, such as `coding.lua` for editing, `ui.lua`
+  for display, `navigation.lua` for search or `ai.lua` for AI clients.
+- Keep a single `lazy.setup()` in `lua/config/lazy.lua`. Import LazyVim,
+  verified Extras, then `plugins`. Avoid top-level `require()` calls that
+  load plugins during spec collection.
+- Inspect installed defaults and [LazyVim's override rules](https://www.lazyvim.org/configuration/plugins).
+  Prefer [`opts`](https://lazy.folke.io/spec) for setup values. Reserve `config`
+  for additional initialization. Preserve nested defaults and chain existing
+  `on_attach` callbacks. Append list entries explicitly unless `opts_extend`
+  already covers the list.
+- Before upgrading, compare the lockfile and installed revision with the
+  stable tag, changelog and release notes. Check Neovim requirements and
+  plugin APIs. Avoid extra version pins and upgrades for documentation alone.
+  Track `lazy-lock.json` and limit `:Lazy update` to the requested plugins.
+  `:Lazy restore` reproduces locked revisions. Check each local `dir` plugin
+  in its own repository because the lockfile cannot restore it.
 
-## Behavior to preserve
+## Preserve the affected workflow
 
-- Keep the minimal UI: no lualine or bufferline; Incline, modes, and Noice
-  provide file, mode, and command information. Oil must load at startup so
-  opening a directory works. better-escape loads after `User LazyVimKeymaps`
-  so the first Visual selection can use `jk`.
-- Telescope owns daily file/text search and `<leader>sR` resume. Snacks handles
-  structured pickers, including the agent action menu and unsaved files; fff
-  remains the typo-tolerant alternative. Television handles quickfix filtering
-  and the explicit `<leader>gT` view, and remains Fish's picker.
-  Importing the Telescope Extra would also change structured picker and LSP keys;
-  keep the targeted mappings unless that wider migration is requested.
-- Keep CopilotChat available on demand. Blink handles completion and snippets.
-  Language servers run for one hour after `:LspHour`. Leave format-on-save to LazyVim so
-  `<leader>uf` keeps working; do not add Conform's own `format_on_save` callback.
-- Keep Japanese prose free of automatic spell checking and markdownlint.
-  Preserve Quicker's `edit.autosave = false`. External-change merging must
-  retain unsaved edits, conflict contents, final-newline handling, and Undo.
-- Use Neovim 0.12 APIs, including `vim.uv` and `buf` in keymap options.
-  Refactoring uses the v2 operation APIs and `refactoring.debug`; retain
-  `lewis6991/async.nvim` and the operator motions used by expression mappings.
+| Area | Expected behavior |
+|---|---|
+| Startup | Oil opens directories immediately. Load better-escape after `User LazyVimKeymaps` so `jk` works on the first Visual selection. |
+| Display | Incline, modes and Noice provide file, mode and command information. Keep lualine and bufferline disabled. |
+| Search | Telescope handles file and text search and `<leader>sR` resume. Keep targeted mappings. The Telescope Extra also remaps structured pickers and LSP keys. |
+| Pickers | Snacks handles structured lists, agent actions and unsaved files. Use fff for typo tolerance and Television for quickfix filtering and `<leader>gT`. |
+| Language tools | Blink provides completion and snippets. CopilotChat loads on demand. `:LspHour` enables language servers for one hour. |
+| Writing and saving | Keep automatic spelling checks and markdownlint off for Japanese prose. LazyVim owns format-on-save so `<leader>uf` works. Leave Conform's `format_on_save` unset and Quicker's `edit.autosave = false`. |
+| External edits | Preserve unsaved edits, both sides of conflicts, final-newline state and Undo. |
 
-## Keymap ownership
+Use Neovim 0.12 APIs such as `vim.uv` and `buf` in keymap options. Keep the
+refactoring v2 operations, `refactoring.debug`, `lewis6991/async.nvim` and
+operator motions. Cleanup uses mini.ai's `ag` text object, so its expression
+mapping needs `remap = true`.
 
-Keep custom leader sequences to two keys after `<leader>`. Existing LazyVim
-sequences remain available. Use `<leader>a*` for the shared AI clients,
-`<leader>o*` for Codex, `<leader>R*` for refactoring, and `<leader>h*` for hunks.
-Rust and Cargo.toml may share `<leader>r*` through buffer-local mappings.
+## Change a keymap
 
-Declare shared AI shortcuts in the plugin's lazy.nvim `keys` spec so they do
-not depend on plugin load order. `<leader>an` rejects a Claude diff. Keep
-selection hints aligned with the actual keys.
+Check the sequence, mode and buffer scope in [keymaps.md](keymaps.md) and
+the effective mappings. Keep custom leader sequences to two keys after
+`<leader>` and preserve existing LazyVim sequences.
 
-Check mode and buffer scope as well as the key sequence. Disabling a LazyVim
-mapping must cover its original modes; for example, Yanky's old `<leader>p`
-binding must be disabled in both `n` and `x`. Use `x` for Visual-only bindings.
-Verify shared keys after the relevant plugins load, including a different
-load order when it could change the result. Expression mappings that return
-another plugin's text object need remapping; refactoring cleanup uses `ag`
-from mini.ai and requires `remap = true`.
+- Reserve `<leader>a*` for shared AI actions, `<leader>o*` for Codex,
+  `<leader>R*` for refactoring and `<leader>h*` for hunks. Rust and Cargo.toml
+  can share `<leader>r*` through buffer-local mappings.
+- Declare shared AI mappings in lazy.nvim's `keys` spec and match selection
+  hints to the keys. `<leader>an` rejects a Claude diff.
+- Disable an inherited mapping in every original mode. Yanky's old `<leader>p`
+  needs both `n` and `x`. Use `x` for Visual-only mappings.
 
 ## Verification
 
-Run maintenance.md's required StyLua, lockfile JSON, and headless startup checks
-from the repository root. Check modified test files with StyLua as well.
-Startup alone does not exercise deferred plugins: load each affected integration
-and execute its changed command, module, or mapping. For API changes, also run
-`:checkhealth vim.deprecated`; for Treesitter updates, run its health check.
+Run the root StyLua, lockfile JSON and headless startup checks. Run StyLua
+on changed tests too. Follow the [isolated test setup and test list](maintenance.md#検証)
+before loading AI integrations. Use a temporary HOME and XDG directories,
+copy the configuration and reference installed plugins, parsers, Mason and
+local repositories. Keep authenticated AI calls out of regression tests.
 
-Before tests that load AI integrations, isolate the child process's HOME and
-XDG config/data/state/cache directories. Copy the config and reference installed
-plugins, parsers, Mason, and the four local repositories as described in
-maintenance.md. Keep authenticated AI requests out of ordinary regression tests.
+Exercise the changed command, module or mapping after its lazy load. For
+shared keys, vary plugin load order when it can affect the binding.
 
-Use `tests/search_workflow.lua` for Telescope mappings, search roots, hidden and
-ignored files, selection, and resume. Use `tests/keymap_conflicts.lua` for shared
-AI and Yanky key changes; it dispatches real keys while replacing only the external AI action. Use the
-`tests/refactoring.lua` test for debug print operators and whole-buffer cleanup.
-Use the other existing tests for the affected behavior, especially
-`tests/external_changes.lua` for external-edit merging. Report which operations
-were exercised and which still require a live service or interactive UI.
+| Change | Regression check in `tests/` |
+|---|---|
+| Search roots, hidden and ignored files, selection or resume | `search_workflow.lua` |
+| Shared AI or Yanky keys | `keymap_conflicts.lua` dispatches real keys with the external AI action replaced |
+| Debug operators or whole-buffer cleanup | `refactoring.lua` |
+| External edits and Undo | `external_changes.lua` |
 
-## References
-
-For spec changes, consult [lazy.nvim's spec](https://lazy.folke.io/spec) and
-[LazyVim's customization rules](https://www.lazyvim.org/configuration/plugins).
-For dependency updates, use the [lockfile guide](https://lazy.folke.io/usage/lockfile)
-and the release notes for the target version. The behavior and key assignments
-above are this repository's choices, not universal plugin defaults.
+After API changes, run `:checkhealth vim.deprecated`. For Treesitter updates,
+run `:checkhealth nvim-treesitter`. Report which operations ran and what
+still needs an interactive UI or live service.
