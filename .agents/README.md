@@ -58,6 +58,11 @@ reasoning, examples, and tradeoffs in substantive answers, with detail proportio
 to the question. Review templates organize supported findings. Use scores when
 requested and positive observations when they explain a useful implementation choice.
 
+Use [design-principles](skills/design-principles/SKILL.md) for recurring tradeoffs,
+[project-goals](skills/project-goals/SKILL.md) for project and subsystem success
+criteria, and [empirical-research](skills/empirical-research/SKILL.md) to test
+a proposal against those criteria.
+
 The implementation skill includes conditional preflight, completion-evidence,
 and review-finding guidance. They share the implementation result rather than
 requiring separate skill selection.
@@ -72,6 +77,8 @@ leaves the old workspace intact.
 The [development harness](skills/home-development-harness/SKILL.md) retains
 per-run conditions, evidence and rejected approaches, stagnation reviews, and
 recovery for long tasks. Its records stay outside Git and travel with handoffs.
+For multiple issues, see [queue management](skills/home-development-harness/references/work-queue.md)
+for ownership, capacity and review.
 `home-herdr-operator` is the paired Claude Code/Codex operations role for scoped
 Herdr setup, diagnosis, and explicitly authorized coordination. It inherits the
 caller's execution policy and does not automatically start other agents.
@@ -98,7 +105,7 @@ examples in the relevant skill. See the [GPT-6.2 prompting guide](https://develo
 and [Claude Code guidance on project instructions](https://code.claude.com/docs/en/best-practices#keep-claudemd-short).
 
 When comparing a revised skill with its previous version, run both against
-the same cases on the model being evaluated. The [prompt evaluation skill](skills/home-empirical-prompt-tuning/SKILL.md)
+the same cases on the model being evaluated. The [prompt evaluation guide](skills/empirical-research/references/prompt-evaluation/evaluation.md)
 describes how to record the model, effort, tools and observed results.
 
 ## Validation

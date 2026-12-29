@@ -5,7 +5,9 @@ description: CIの待ち時間・総実行量・失敗率を分けて測り、�
 
 # Improve CI from Comparable Measurements
 
-Read workflows, called scripts, lockfiles, dependencies, permissions, and actual
+Identify the outcome first. Earlier feedback, earlier delivery and lower
+cost can favor different changes. Check when review and deployment actually
+wait on CI. Read the workflow, called scripts, dependencies, permissions and
 run evidence. Fix the comparison conditions before changing the workflow.
 
 Separate elapsed feedback time, total runner work, queueing, setup, compilation,
@@ -13,8 +15,8 @@ tests, artifact transfer, first-attempt failures, retries, and missing results.
 Runner minutes alone do not establish billed savings.
 
 Locate the critical dependency path. Compare equivalent inputs and cold/warm
-cache conditions, including restore/save cost. Check repeated setup and shared
-fixture contention before adding parallelism.
+cache conditions, including restore/save cost. When adding parallelism, check
+repeated setup, shared fixtures and time other runs spend waiting for runners.
 For Rust compilation, use matching profiles/features/targets and existing
 `cargo build --timings` output when appropriate; preserve user build artifacts.
 

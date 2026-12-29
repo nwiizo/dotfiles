@@ -1,12 +1,22 @@
-# Evaluation Evidence
+# Compare Prompts and Skills
 
-Judge the result against observable criteria fixed before execution.
+For static cleanup, check metadata, references and representative routing in
+the affected clients. Report what loaded. Assess output quality only from
+executed cases.
 
-Before dispatch, check that the skill description's triggers are covered by
-the body. Freeze the criteria and mark at least one essential requirement as
-critical. A missing or partly met critical requirement means failure even if
-the other criteria pass. Report checklist coverage as coverage of these cases,
-not as general model accuracy.
+## Fix the comparison before execution
+
+- Choose an ordinary request and a boundary where the intended behavior changes.
+  Include a neighboring request that should use another skill when testing routing.
+  Freeze the raw inputs, observable criteria and critical requirements. A failed
+  critical requirement outweighs the score on other criteria.
+- Record the client, model or unresolved alias, effort, tools, inherited guidance
+  and which instructions actually loaded. If the model also changed, run the
+  old instructions on the new model before comparing the revised instructions.
+  An inherited skill shared by both runs cannot serve as a no-skill baseline.
+- For explicitly authorized independent evaluation, use the
+  [isolated setup](dispatch.md). Otherwise stay within the current task's
+  permissions. Keep unavailable execution separate from observed failures.
 
 ## Validate the Acceptance Check
 
@@ -64,10 +74,12 @@ For repeated rounds, keep a small per-target ledger of observed failures:
 pattern, representative evidence, general fix rule, and rounds seen. Before
 editing, identify the affected fixed criterion or observed execution problem.
 If a pattern returns, inspect why the existing correction did not address it
-before adding another rule. Change one causal theme at a time and use a fresh
-executor for each round. Add an unused case when checking generalization.
+before adding another rule. Change one causal theme at a time and reset the
+test inputs between rounds. Add an unused case when checking generalization.
 
 Stop when the required behaviors are supported, a material blocker prevents
 further evidence, or additional evaluation no longer justifies its cost.
-Report coverage and remaining uncertainty. A successful example or stable
-tool count does not establish convergence or broad reliability.
+Report the change, tested cases, outcomes by version, supporting artifacts and
+limits. Distinguish regressions from missing data, timeouts and grader errors.
+Include grader calibration and rescoring when used. Limit conclusions to the
+tested cases and say if only the revised version ran.

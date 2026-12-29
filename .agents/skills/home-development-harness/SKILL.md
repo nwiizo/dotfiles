@@ -1,13 +1,17 @@
 ---
 name: home-development-harness
-description: Run semi-autonomous or long-running development with per-run conditions, an evidence ledger, progress checkpoints, and recovery across context handoffs. Use for unattended work or investigations spanning multiple checkpoints, not routine edits or advice.
+description: 長時間・半自律の開発で進捗と再開条件を管理する。複数のIssueや作業を継続処理する場合は、担当、着手上限、検証とレビュー待ちも扱う。単発の編集には使わない。
 ---
 
 # Keep Long Development Runs Directed and Recoverable
 
-Use this for a bounded development run. It does not start agents, schedule work,
-publish changes, or widen permissions by itself. Complete routine implementation
-through `nwiizo-coding-style`; use this record to carry the goal between turns.
+For planning or processing multiple issues, read [work queue](references/work-queue.md).
+For a queue design request, return the proposed operating rules without
+claiming items or creating run records.
+
+For an active run, carry the goal and verified state between turns. Reuse the
+queue's existing record if it covers the same information. Starting agents,
+scheduling work and publishing changes require their own authorization.
 
 ## Capture This Run's Conditions
 
@@ -67,11 +71,8 @@ load generator is limiting the observation. Pick a different discriminating
 check before further patches. Record the result of this review; request another
 only after new evidence or a materially different hypothesis.
 
-If independent review is already authorized, `home-self-review` can inspect the
-raw target and evidence with the appropriate existing reviewer. Otherwise do
-the assumption review in the current agent. Neither this trigger nor a review
-recommendation authorizes delegation or makes a proposed change correct;
-verify supported findings before applying them.
+Review assumptions in the current agent. Use `home-self-review` for explicitly
+requested cross-client review and verify findings before applying them.
 
 ## Finish, Recover, or Hand Off
 

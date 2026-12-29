@@ -9,8 +9,9 @@ Resolve representative URLs, users, login states, devices, and key operations.
 Review requests return findings; improvement requests include edits and checks.
 Use authorized test data and avoid losing live form input.
 
-For browser work use `aside-browser` and its current guide.
-Read [Aside checks](references/aside-checks.md) for DOM, focus, and screenshots.
+For browser work follow [browser selection](../aside-browser/SKILL.md).
+When using Aside, read [Aside checks](references/aside-checks.md) for DOM,
+focus and screenshots.
 For performance use [measurement evidence](../home-systematic-debugging/web-performance-evidence.md);
 for search visibility use [SEO checks](references/search-visibility.md);
 for browser/network issues use [delivery checks](references/browser-delivery.md).

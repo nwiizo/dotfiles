@@ -1,6 +1,7 @@
 # Independent Evaluator Setup
 
-Use a fresh evaluator for each compared instruction version. Give it the
+Only for explicitly authorized delegation, use a fresh evaluator for each
+compared instruction version. Give it the
 instruction path, realistic user request, raw artifacts, permitted workspace,
 and actual task constraints. Do not provide the expected conclusion, previous
 findings, or a suggested fix.

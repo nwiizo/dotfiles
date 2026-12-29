@@ -6,7 +6,7 @@
 
 ## 比較の準備
 
-評価を行う場合は [home-empirical-prompt-tuning](../../home-empirical-prompt-tuning/SKILL.md)
+評価を行う場合は [empirical-research の指示の比較手順](../../empirical-research/references/prompt-evaluation/evaluation.md)
 に従い、次の順で比較を成立させる。
 
 1. 対象言語の既存テスト基盤で、下の開始状態を再現する最小のfixtureを用意する。

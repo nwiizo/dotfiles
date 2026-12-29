@@ -1,7 +1,6 @@
 # Asideで画面と操作を確認する
 
-`aside-browser` と `rtk proxy aside guide` を先に読む。以下は品質確認への適用方法であり、
-CLI全体の説明の複製ではない。バージョンが変わったら導入済みのguideとhelpを確認する。
+[Aside のガイド](../../aside-browser/SKILL.md)で導入済みのバージョンの操作を確認したうえで、対象の画面で必要な項目を選ぶ。
 
 ## 操作経路を選ぶ
 

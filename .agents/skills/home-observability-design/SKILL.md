@@ -5,8 +5,9 @@ description: 利用者の結果と調査したい問いから、メトリクス�
 
 # Measure What Changes a Decision
 
-Read existing instrumentation and operations.
-State what observation would let whom make which decision.
+Read existing instrumentation and operations. If the success criterion is
+unclear, use [project goals](../project-goals/SKILL.md) to connect a local
+signal to the user outcome. State who would act on the observation and how.
 Define success, events, exclusions, period, and observation boundaries.
 Separate acceptance, attempts, processing completion, and user-visible results.
 For GraphQL, inspect HTTP status and application outcomes, including combined
@@ -16,6 +17,8 @@ Use metrics for bounded aggregates, logs for individual state changes, and
 traces for causal paths and latency.
 Align numerator and denominator; zero traffic, missing data, and failures differ.
 Choose SLOs and alert actions from actual expectations, ownership, and evidence.
+When a metric can improve while the outcome worsens, pair it with a check
+that catches that failure, such as rejected requests alongside latency.
 
 Bound metric labels by permitted values; avoid request IDs, user IDs, raw URLs,
 and email addresses. Check label combinations, histogram buckets, and instances.

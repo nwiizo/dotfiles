@@ -1,23 +1,22 @@
 ---
 name: add-config
-description: Add or update shell, app, or agent configuration managed by this macOS dotfiles repository.
+description: この dotfiles で管理するシェル、アプリ、エージェントの設定を変更し、インストール先で反映を確認する。
 ---
 
 # Apply Managed Configuration
 
-Find the repository source and its installation path in the root guide and
-the area's README. Edit that source; home paths are symlinked installations.
+Find the maintained source and installation path in the
+[directory index](../../../README.md#documentation-map). Edit the source.
 
-Read only the reference for the changed area:
-[Fish](references/fish.md), [Neovim](references/neovim.md), or
-[Claude account switching](references/claude-accounts.md).
-For agent assets, use [.agents/README.md](../../README.md).
+Read the affected area's README. For [Fish](../../../fish/AGENTS.md) or
+[Neovim](../../../nvim/AGENTS.md), follow its editing and verification rules.
+For [agents and skills](../../README.md), check both clients. Read
+[Claude account switching](references/claude-accounts.md) only for that feature.
 
 Keep application settings, installation, and runtime state distinct.
-Existing linked-file edits need no relinking. For added or removed installation
-paths, inspect and update `scripts/link.sh`, then apply it.
-Use `add-package` if a required binary also needs installation or Brewfile tracking.
+Run `rtk proxy ./scripts/link.sh` when an installed path changes. Edit the
+script only for paths it does not already manage. For a required binary use
+[add-package](../add-package/SKILL.md).
 
-Run the area's native validation and exercise the changed behavior.
-Agent changes require `rtk proxy ./scripts/audit-agent-config.sh`.
+Run the [required checks](../../../AGENTS.md#verify-the-result) and exercise the changed behavior.
 Report reload requirements and behavior that was saved but not observed.
