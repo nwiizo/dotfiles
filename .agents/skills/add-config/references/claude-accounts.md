@@ -7,7 +7,7 @@ installed command's `--help` and version before applying these observations.
 
 ## Intended behavior
 
-- Fish setup is maintained in dotfiles `fish/config.fish`. It loads
+- Fish setup is maintained in dotfiles `config/fish/config.fish`. It loads
   `cctx --shell-init fish | source` for interactive shells. New shells load the
   integration; an existing shell needs that command once. Selection changes the
   current shell's environment, not a globally saved account preference.

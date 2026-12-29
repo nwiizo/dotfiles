@@ -9,7 +9,9 @@ Edit the managed source rather than a copy under the home directory.
 | `skills/` | `../.agents/skills/` |
 | `plugins/` | Local integrations and marketplace manifest in this directory |
 
-The root `CLAUDE.md` links to `AGENTS.md`. `scripts/link.sh` installs the shared
+The root `CLAUDE.md` links to `AGENTS.md`. For personal defaults edit
+[`.agents/instructions.md`](../.agents/instructions.md), shared with Codex.
+`scripts/link.sh` installs the shared
 assets under the home directory; see the [shared configuration guide](../.agents/README.md)
 for the full layout. Keep corresponding Claude and Codex roles aligned in
 responsibility and read-only boundaries.
@@ -23,7 +25,7 @@ MCP status only when needed for the task, and do not publish its output.
 
 Edit shared guidance in `.agents/`; manage third-party plugins through the CLI.
 See the [Ghostty guide](../archive/ghostty/README.md#ai-notifications) for notification
-hooks and `fish/config.fish` for the actual launch shortcuts. Changes to process
+hooks and `config/fish/config.fish` for the actual launch shortcuts. Changes to process
 environment or startup instructions need a new session for verification.
 
 Use `/model` to check the session's model selection. For a custom agent,

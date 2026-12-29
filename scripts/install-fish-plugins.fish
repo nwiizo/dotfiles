@@ -1,6 +1,6 @@
 #!/usr/bin/env fish
 set -l repo (dirname (status --current-filename))/..
-set -l plugin_file "$repo/fish/fish_plugins"
+set -l plugin_file "$repo/config/fish/fish_plugins"
 set -l live_plugin_file "$__fish_config_dir/fish_plugins"
 
 if not test -f "$plugin_file"

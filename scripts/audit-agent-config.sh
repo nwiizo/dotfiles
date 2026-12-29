@@ -57,7 +57,9 @@ check_installed_children() {
 }
 
 check_link "CLAUDE.md" "AGENTS.md"
-check_link "fish/CLAUDE.md" "AGENTS.md"
+check_link "config/fish/CLAUDE.md" "AGENTS.md"
+check_link ".agents/CLAUDE.md" "instructions.md"
+check_link ".agents/codex/AGENTS.md" "../instructions.md"
 check_link ".claude/agents" "../.agents/agents"
 check_absent ".agents/rules"
 check_absent ".claude/rules"
@@ -205,26 +207,32 @@ check_absent "$HOME/.agents/agents"
 check_absent "$HOME/.agents/docs"
 check_absent "$HOME/.agents/rules"
 
-if find .agents .claude .codex -name __pycache__ -o -name '*.pyc' -o -name '.DS_Store' | grep -q .; then
+generated="$(find .agents .claude .codex -name __pycache__ -o -name '*.pyc' -o -name '.DS_Store')"
+if [[ -n "$generated" ]]; then
   echo "generated files found under agent config" >&2
+  printf '%s\n' "$generated" >&2
   fail=1
 fi
 
-if rg -n -i '(^|[^a-z])nix([^a-z]|$)|home manager|home-manager|nix-darwin|/nix/store|flake\.nix|\.nix|add-nix-config' \
-  README.md AGENTS.md CLAUDE.md .agents .claude .codex scripts fish/config.fish archive \
-  --glob '!scripts/audit-agent-config.sh' >/tmp/dotfiles-agent-audit-nix.txt; then
-  echo "removed package-manager references found:" >&2
-  cat /tmp/dotfiles-agent-audit-nix.txt >&2
-  fail=1
-fi
+check_retired_references() {
+  local label="$1" matches
+  shift
+  if matches="$(rg -ni "$@")"; then
+    echo "removed $label references found:" >&2
+    printf '%s\n' "$matches" >&2
+    fail=1
+  elif [[ $? -ne 1 ]]; then
+    echo "could not check $label references" >&2
+    fail=1
+  fi
+}
 
-if rg -n -i '\bjj\b|jujutsu' \
-  Brewfile fish .agents/CLAUDE.md .agents/agents .agents/skills .agents/codex/agents \
-  >/tmp/dotfiles-agent-audit-jj.txt; then
-  echo "removed version-control tool references found in active config:" >&2
-  cat /tmp/dotfiles-agent-audit-jj.txt >&2
-  fail=1
-fi
+check_retired_references package-manager \
+  '(^|[^a-z])nix([^a-z]|$)|home manager|home-manager|nix-darwin|/nix/store|flake\.nix|\.nix|add-nix-config' \
+  README.md AGENTS.md CLAUDE.md .agents .claude .codex scripts config/fish/config.fish archive \
+  --glob '!scripts/audit-agent-config.sh'
+check_retired_references version-control '\bjj\b|jujutsu' \
+  Brewfile config/fish .agents/instructions.md .agents/agents .agents/skills .agents/codex/agents
 
 if command -v git-secrets >/dev/null 2>&1; then
   git-secrets --scan

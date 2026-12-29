@@ -6,29 +6,13 @@ audit_test_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-agent-audit-test.XXXXXX")"
 trap 'rm -rf -- "$audit_test_dir"' EXIT
 audit_test_home="$audit_test_dir/home"
 
-mkdir -p "$audit_test_home/.claude/skills" "$audit_test_home/.agents/skills" \
-  "$audit_test_home/.codex/agents"
-ln -s "$repo/.agents/agents" "$audit_test_home/.claude/agents"
-ln -s "$repo/.agents/CLAUDE.md" "$audit_test_home/.claude/CLAUDE.md"
-ln -s "$repo/.agents/RTK.md" "$audit_test_home/.claude/RTK.md"
-ln -s "$repo/.agents/claudeignore" "$audit_test_home/.claude/.claudeignore"
-ln -s "$repo/.agents/RTK.md" "$audit_test_home/.codex/RTK.md"
-ln -s "$repo/.agents/codex/AGENTS.md" "$audit_test_home/.codex/AGENTS.md"
-for source in "$repo"/.agents/skills/*; do
-  ln -s "$source" "$audit_test_home/.claude/skills/$(basename "$source")"
-  ln -s "$source" "$audit_test_home/.agents/skills/$(basename "$source")"
-done
-for source in "$repo"/.agents/codex/agents/*.toml; do
-  ln -s "$source" "$audit_test_home/.codex/agents/$(basename "$source")"
-done
+export HOME="$audit_test_home"
+export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
+export XDG_STATE_HOME="$HOME/.local/state" XDG_CACHE_HOME="$HOME/.cache"
+"$repo/scripts/link.sh"
 
 run_audit() {
-  env HOME="$audit_test_home" \
-    XDG_CONFIG_HOME="$audit_test_home/.config" \
-    XDG_DATA_HOME="$audit_test_home/.local/share" \
-    XDG_STATE_HOME="$audit_test_home/.local/state" \
-    XDG_CACHE_HOME="$audit_test_home/.cache" \
-    "$repo/scripts/audit-agent-config.sh" >"$audit_test_dir/output" 2>&1
+  "$repo/scripts/audit-agent-config.sh" >"$audit_test_dir/output" 2>&1
 }
 
 if ! run_audit; then

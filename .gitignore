@@ -19,11 +19,11 @@ result-*
 # Fish runtime state (not config)
 fish_variables
 fishd.*
-fish/local.fish
+config/fish/local.fish
 
 # Nvim local overrides
-nvim/lua/custom/
-nvim/local.lua
+config/nvim/lua/custom/
+config/nvim/local.lua
 
 # Private editorial material is maintained outside this repository.
 /blog-agents/

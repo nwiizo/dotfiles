@@ -10,8 +10,8 @@ README to find the source, installed link, and process that reads the setting.
 Check where the link resolves. Edit the repository source and keep personal
 overrides and runtime state outside Git.
 
-- For Fish or Neovim, follow the [Fish](../../../fish/AGENTS.md) or
-  [Neovim](../../../nvim/AGENTS.md) instructions.
+- For Fish or Neovim, follow the [Fish](../../../config/fish/AGENTS.md) or
+  [Neovim](../../../config/nvim/AGENTS.md) instructions.
 - For [agents and skills](../../README.md), verify both clients. Read the
   [cctx notes](references/claude-accounts.md) for Claude account switching.
 - For a missing binary, follow [package installation](../add-package/SKILL.md).

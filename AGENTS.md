@@ -2,18 +2,19 @@
 
 Manage this Mac through repository sources and direct symlinks. Use the
 [directory index](README.md#documentation-map) to find the affected tool and
-read its README before editing.
+read its README before editing. Keep settings, tests and guides together in
+`config/<tool>/` and standalone notes and release history in `docs/`.
 Edit the source here, never the installed copy under a client home or `~/.config`.
 Edit `archive/` only on explicit request.
 
 ## Where to Edit
 
-- For shell changes, follow the [Fish instructions](fish/AGENTS.md).
+- For shell changes, follow the [Fish instructions](config/fish/AGENTS.md).
   Preserve standard command behavior and use visible abbreviations for
   incompatible replacements. Prefer maintained Rust tools for interactive use.
-- For editor changes, follow the [Neovim instructions](nvim/AGENTS.md).
+- For editor changes, follow the [Neovim instructions](config/nvim/AGENTS.md).
   Review tracked `lazy-lock.json` changes with the related configuration.
-- Use Rex for terminal workspaces. Follow the [Rex guide](rex/README.md)
+- Use Rex for terminal workspaces. Follow the [Rex guide](config/rex/README.md)
   when changing or verifying its configuration.
 - Manage Homebrew packages in `Brewfile`. Keep Copilot CLI settings and
   approvals local to the machine.
@@ -24,9 +25,8 @@ Edit project rules in the nearest `AGENTS.md`. Each project `CLAUDE.md` links
 to it. Use ordinary Markdown links and say when to follow them. Keep Claude
 imports in Claude-only files.
 
-For client-wide preferences, keep [Codex](.agents/codex/AGENTS.md) and
-[Claude Code](.agents/CLAUDE.md) aligned.
-Put task procedures in
+For client-wide preferences, edit [the shared instructions](.agents/instructions.md).
+Both client entrypoints link there. Put task procedures in
 `.agents/skills/<name>/SKILL.md`. Check shared behavior against same-named
 Claude Markdown and Codex TOML personas in `.agents/agents/` and
 `.agents/codex/agents/`.
@@ -53,10 +53,11 @@ integrations. Report any need for a new session, tab or window.
 
 | Changed area | Required checks |
 |---|---|
-| Fish | `rtk proxy fish -n` on each changed `.fish` file and the [affected tests](fish/AGENTS.md#verify) |
-| Neovim | `rtk proxy stylua --check nvim/lua`, `rtk proxy jq empty nvim/lazy-lock.json` and `rtk proxy nvim --headless '+lua print("nvim-config-ok")' +qa` |
-| Neovim external-change merging | Also run `rtk proxy nvim --headless -u NONE -l nvim/tests/external_changes.lua` |
+| Fish | `rtk proxy fish -n` on each changed `.fish` file and the [affected tests](config/fish/AGENTS.md#verify) |
+| Neovim | `rtk proxy stylua --check config/nvim/lua`, `rtk proxy jq empty config/nvim/lazy-lock.json` and `rtk proxy nvim --headless '+lua print("nvim-config-ok")' +qa` |
+| Neovim external-change merging | Also run `rtk proxy nvim --headless -u NONE -l config/nvim/tests/external_changes.lua` |
 | Homebrew packages | `rtk proxy brew bundle check --file Brewfile` |
+| Installation paths or link handling | `rtk proxy bash scripts/tests/link.sh` |
 | Agent instructions, skills or personas | `rtk proxy ./scripts/audit-agent-config.sh` and the [client checks](.agents/README.md#validation) |
 | Agent audit implementation | Also run `rtk proxy bash scripts/tests/audit-agent-config.sh` |
 | Other apps | Follow the affected tool's README. |
@@ -70,5 +71,5 @@ integrations. Report any need for a new session, tab or window.
   out of Git. Run `rtk proxy git secrets --scan` before publishing agent or
   history-derived assets.
 - Guard short aliases and defaults. Preserve the approved permission-bypass
-  expansions for `c`, `cx` and `co` in `fish/config.fish`. Give other
+  expansions for `c`, `cx` and `co` in `config/fish/config.fish`. Give other
   bypasses and destructive operations explicit names and verify their targets.

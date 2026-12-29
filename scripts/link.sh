@@ -2,28 +2,28 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-backup_suffix="pre-dotfiles-link-$(date +%Y%m%d%H%M%S)"
-backup_root="$HOME/.dotfiles-link-backups/$backup_suffix"
-backup_created=false
+config="$repo/config"
+backup_root=
 
-report_link_error() {
-  local status="$?"
-  if [[ "$backup_created" == true ]]; then
-    echo "Linking failed; conflicting paths were moved to $backup_root" >&2
+report_backups() {
+  if [[ -n "$backup_root" ]]; then
+    echo "Backed up conflicting paths under $backup_root" >&2
   fi
-  exit "$status"
 }
-trap report_link_error ERR
+trap report_backups EXIT
 
 backup_if_needed() {
   local target="$1"
 
   [[ -e "$target" || -L "$target" ]] || return 0
 
+  if [[ -z "$backup_root" ]]; then
+    mkdir -p "$HOME/.dotfiles-link-backups"
+    backup_root="$(mktemp -d "$HOME/.dotfiles-link-backups/pre-dotfiles-link-$(date +%Y%m%d%H%M%S).XXXXXX")"
+  fi
   local backup="$backup_root$target"
   mkdir -p "$(dirname "$backup")"
   mv "$target" "$backup"
-  backup_created=true
 }
 
 ensure_dir() {
@@ -41,32 +41,43 @@ link_path() {
   local source="$1"
   local target="$2"
 
+  if [[ ! -e "$source" ]]; then
+    echo "Missing link source: $source" >&2
+    return 1
+  fi
   if [[ -L "$target" && "$(readlink "$target")" == "$source" ]]; then
     return 0
   fi
 
   mkdir -p "$(dirname "$target")"
+  # A link to the former top-level source belongs to this installation.
+  if [[ "$source" == "$config/"* ]]; then
+    remove_managed_link "$target" "$repo/${source#"$config/"}"
+  fi
   backup_if_needed "$target"
   ln -s "$source" "$target"
 }
 
 link_dir_children() {
-  local source_dir="$1"
-  local target_dir="$2"
+  local source_dir="$1" target_dir="$2" source target
 
+  if [[ ! -d "$source_dir" ]]; then
+    echo "Missing link source: $source_dir" >&2
+    return 1
+  fi
   ensure_dir "$target_dir"
   for target in "$target_dir"/*; do
-    [[ -L "$target" ]] || continue
-    local dest
-    dest="$(readlink "$target" || true)"
-    if [[ "$dest" == "$source_dir"/* && ! -e "$dest" ]]; then
-      rm -f "$target"
+    [[ -L "$target" && ! -e "$target" ]] || continue
+    # Only the matching basename could have been installed by the loop below.
+    remove_managed_link "$target" "$source_dir/${target##*/}"
+    if [[ "$source_dir" == "$config/"* ]]; then
+      remove_managed_link "$target" "$repo/${source_dir#"$config/"}/${target##*/}"
     fi
   done
 
   for source in "$source_dir"/*; do
     [[ -e "$source" ]] || continue
-    link_path "$source" "$target_dir/$(basename "$source")"
+    link_path "$source" "$target_dir/${source##*/}"
   done
 }
 
@@ -80,10 +91,10 @@ remove_managed_link() {
 }
 
 link_rex() {
-  link_path "$repo/rex/prefix.lua" "$HOME/.config/rex/prefix.lua"
-  link_path "$repo/rex/init.lua" "$HOME/.config/rex/init.lua"
-  link_path "$repo/rex/navigation.lua" "$HOME/.config/rex/navigation.lua"
-  link_path "$repo/rex/rexdiff.lua" "$HOME/.config/rex/rexdiff.lua"
+  local file
+  for file in prefix.lua init.lua navigation.lua rexdiff.lua; do
+    link_path "$config/rex/$file" "$HOME/.config/rex/$file"
+  done
 }
 
 # Existing installations keep their last settings after the source moves to archive/.
@@ -100,38 +111,34 @@ detach_archived_link() {
 if [[ $# -gt 0 ]]; then
   if [[ $# -eq 1 && "$1" == --rex-only ]]; then
     link_rex
-    echo "Linked Rex settings from $repo/rex"
-    if [[ "$backup_created" == true ]]; then
-      echo "Backed up conflicting paths under $backup_root"
-    fi
+    echo "Linked Rex settings from $config/rex"
     exit 0
   fi
   echo "Usage: $0 [--rex-only]" >&2
   exit 2
 fi
 
-link_path "$repo/fish/config.fish" "$HOME/.config/fish/config.fish"
-link_dir_children "$repo/fish/conf.d" "$HOME/.config/fish/conf.d"
-link_dir_children "$repo/fish/functions" "$HOME/.config/fish/functions"
+link_path "$config/fish/config.fish" "$HOME/.config/fish/config.fish"
+link_dir_children "$config/fish/conf.d" "$HOME/.config/fish/conf.d"
+link_dir_children "$config/fish/functions" "$HOME/.config/fish/functions"
 
-link_path "$repo/nvim" "$HOME/.config/nvim"
+link_path "$config/nvim" "$HOME/.config/nvim"
 detach_archived_link ghostty/config "$HOME/.config/ghostty/config"
 link_rex
 detach_archived_link herdr/config.toml "$HOME/.config/herdr/config.toml"
 detach_archived_link herdr/app-keys.json "$HOME/.config/herdr-app/keys.json"
 detach_archived_link herdr/plugins/reviewr.toml "$HOME/.config/herdr/plugins/config/persiyanov.reviewr/config.toml"
-link_path "$repo/gpane/config.yaml" "$HOME/.config/gpane/config.yaml"
-link_path "$repo/bat/config" "$HOME/.config/bat/config"
-link_path "$repo/uv/.python-version" "$HOME/.config/uv/.python-version"
+link_path "$config/gpane/config.yaml" "$HOME/.config/gpane/config.yaml"
+link_path "$config/bat/config" "$HOME/.config/bat/config"
+link_path "$config/uv/.python-version" "$HOME/.config/uv/.python-version"
 # Atuin is retired. Leave any local configuration and history data alone.
 remove_managed_link "$HOME/.config/atuin/config.toml" "$repo/atuin/config.toml"
-link_path "$repo/television/config.toml" "$HOME/.config/television/config.toml"
-link_dir_children "$repo/television/cable" "$HOME/.config/television/cable"
-link_path "$repo/tealdeer/config.toml" "$HOME/.config/tealdeer/config.toml"
-link_path "$repo/git/config" "$HOME/.config/git/config"
-link_path "$repo/gh/config.yml" "$HOME/.config/gh/config.yml"
-link_path "$repo/git/power_pull.sh" "$HOME/.local/bin/power_pull"
-chmod +x "$HOME/.local/bin/power_pull"
+link_path "$config/television/config.toml" "$HOME/.config/television/config.toml"
+link_dir_children "$config/television/cable" "$HOME/.config/television/cable"
+link_path "$config/tealdeer/config.toml" "$HOME/.config/tealdeer/config.toml"
+link_path "$config/git/config" "$HOME/.config/git/config"
+link_path "$config/gh/config.yml" "$HOME/.config/gh/config.yml"
+link_path "$config/git/power_pull.sh" "$HOME/.local/bin/power_pull"
 
 if command -v brew >/dev/null 2>&1; then
   brew_prefix="$(brew --prefix)"
@@ -201,6 +208,3 @@ link_path "$repo/.agents/codex/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link_dir_children "$repo/.agents/codex/agents" "$HOME/.codex/agents"
 
 echo "Linked dotfiles from $repo"
-if [[ "$backup_created" == true ]]; then
-  echo "Backed up conflicting paths under $backup_root"
-fi

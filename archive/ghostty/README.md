@@ -1,6 +1,6 @@
 # Ghostty Terminal Configuration (Archived)
 
-以下は移行前の設定記録です。現在の端末設定は [Rex](../../rex/README.md) で管理します。
+以下は移行前の設定記録です。現在の端末設定は [Rex](../../config/rex/README.md) で管理します。
 
 高速でGPUアクセラレーションされたターミナルエミュレータ
 [Ghostty](https://ghostty.org/) の設定。Homebrew の `ghostty@tip` を使い、

@@ -13,11 +13,12 @@ if [[ -e "$app" ]]; then
   esac
 fi
 
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+# shellcheck source=scripts/lib/releases.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/releases.sh"
+tmp="$(mktemp -d)"
+trap 'rm -rf -- "$tmp"' EXIT
 cd "$tmp"
 package="Mozkey_v${version}_macos_universal.pkg"
-curl -fLsS --retry 2 -o "$package" "https://github.com/koyasi777/mozkey/releases/download/v$version/$package"
-printf '%s  %s\n' "$sha256" "$package" | shasum -a 256 -c -
+download_verified_release koyasi777/mozkey "v$version" "$package" "$sha256"
 sudo /usr/sbin/installer -pkg "$package" -target /
 echo 'Log out and back in, then select ひらがな（Mozkey） in the input menu.'

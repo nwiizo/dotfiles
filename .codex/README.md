@@ -6,7 +6,7 @@ This directory exposes the managed Codex agents. Edit their source files in
 | Managed source | Installed location |
 |---|---|
 | `.agents/codex/agents/` | `.codex/agents/` and individual links under `~/.codex/agents/` |
-| `.agents/codex/AGENTS.md` | `~/.codex/AGENTS.md` |
+| [`.agents/instructions.md`](../.agents/instructions.md) | `~/.codex/AGENTS.md` via `.agents/codex/AGENTS.md` |
 | `.agents/skills/` | Shared skills installed by `scripts/link.sh` |
 
 Keep repository guidance in the root `AGENTS.md`. See the
@@ -20,8 +20,8 @@ should preserve the same responsibilities and read-only boundaries.
 `~/.codex/config.toml` and named profile files stay local. Model, effort,
 permissions, trust, plugins, and account-specific settings should be inspected
 when that setting is part of the task; this README does not duplicate their
-current values. Edit shared instructions in `.agents/codex/AGENTS.md` and shell
-abbreviations in `fish/config.fish`.
+current values. Edit shared instructions in `.agents/instructions.md` and shell
+abbreviations in `config/fish/config.fish`.
 
 When a model changes, check the selected CLI profile, custom role and editor
 launcher separately. See [the model guidance](../.agents/README.md#model-guidance).

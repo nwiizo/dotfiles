@@ -1,30 +1,31 @@
 # Agent Configuration
 
-This directory holds dotfiles-managed agent assets.
-The root AGENTS.md remains the repository overview and lists apply/check commands.
+Edit [personal instructions](instructions.md) for defaults across repositories,
+[project instructions](../AGENTS.md) for dotfiles conventions and required checks,
+and a [skill](#skill-design) for a repeatable task. A persona defines an assigned
+role. It inherits the caller's permissions and does not authorize delegation.
 
 ## Installation
 
-| Source | Installed path |
+| Source in this directory | Installed path |
 |---|---|
-| CLAUDE.md | ~/.claude/CLAUDE.md |
-| RTK.md | ~/.claude/RTK.md and ~/.codex/RTK.md |
-| claudeignore | ~/.claude/.claudeignore |
-| agents/ | ~/.claude/agents/ |
-| skills/NAME | ~/.claude/skills/NAME and ~/.agents/skills/NAME |
-| codex/AGENTS.md | ~/.codex/AGENTS.md |
-| codex/agents/*.toml | ~/.codex/agents/*.toml |
+| [instructions.md](instructions.md) via the relative links `CLAUDE.md` and `codex/AGENTS.md` | `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` |
+| [RTK.md](RTK.md) for diagnostics | `~/.claude/RTK.md` and `~/.codex/RTK.md` |
+| `claudeignore` | `~/.claude/.claudeignore` |
+| [agents/](agents/) | `~/.claude/agents/` |
+| `skills/NAME` | `~/.claude/skills/NAME` and `~/.agents/skills/NAME` |
+| [codex/agents/](codex/agents/) | `~/.codex/agents/*.toml` |
 
-Project .claude/agents and .claude/skills, plus .codex/agents, link here.
-The former rules directory is preserved under
-[`archive/agent-config/`](../archive/agent-config/README.md); its managed links
-have been removed.
-Historical investigation notes are not installed into client homes.
-Machine-local tool permissions and client settings stay under client control.
-External skills and the private blog bundle remain independently maintained.
+Project `.claude/agents`, `.claude/skills` and `.codex/agents` also link here.
+Edit the source once. Run `rtk proxy ./scripts/link.sh` only when installed paths
+change. Start a fresh client session to pick up changes.
 
-Edit repository sources. Existing linked-file edits apply without relinking;
-changed installation paths use `rtk proxy ./scripts/link.sh`.
+Client settings and permissions stay local. The external Rex skill, private blog
+bundle and other independently installed skills have their own maintainers.
+[Retired rules](../archive/agent-config/README.md) and
+[historical notes](../archive/agent-history/engineering-sources.md) stay out
+of installed instructions. Check historical decisions against current files
+when the task calls for them.
 
 For Pomodoro or Flow timers, Rex activity, and session reports, use the
 [Poppo skill](https://github.com/nwiizo/poppo/tree/main/skills/poppo) bundled
@@ -37,121 +38,74 @@ with Poppo.app. Run `rtk proxy ./scripts/link.sh` after installation. It checks
 Write skill descriptions, instructions, and default prompts in English.
 Follow the user's language preference for replies and deliverables.
 
-Each SKILL.md states its actual job, invocation conditions, result, and the
-boundaries specific to that job. Keep non-obvious commands and domain knowledge.
-Use supporting references when the task needs them; avoid loading all references
-or prescribing a fixed reviewer roster.
+Choose by the requested outcome. Keep the trigger and essential checks in
+`SKILL.md`. Read longer examples and procedures only for the relevant case.
+Merge repeated instructions at their owner. Keep separate entrypoints when the
+result, required evidence or authorization differs. Preserve names, metadata
+and manual invocation policies across both clients.
 
-Integration is appropriate when another skill can produce the same result from
-the same input without losing an important distinction.
-Different review questions can share general instructions while retaining their
-own domain checks. Preserve names, supported metadata, and manual-only invocation
-unless changing those interfaces is intentional.
+| Work | Where to start |
+|---|---|
+| Mac setup | [add-package](skills/add-package/SKILL.md) for binaries and Brewfile, [add-config](skills/add-config/SKILL.md) for settings and installation paths |
+| Terminals | [Rex](../config/rex/README.md) for sessions and shortcuts, [rex-orchestrator](skills/rex-orchestrator/SKILL.md) for authorized coordination |
+| Planning | [home-brainstorming](skills/home-brainstorming/SKILL.md) for unresolved design choices, [home-data-shape-contract](skills/home-data-shape-contract/SKILL.md) for persisted data and interface compatibility |
+| Design decisions | [design-principles](skills/design-principles/SKILL.md) for recurring tradeoffs, [project-goals](skills/project-goals/SKILL.md) for project and subsystem success criteria, [empirical-research](skills/empirical-research/SKILL.md) for testing a proposal against those criteria |
+| Implementation and review | [nwiizo-coding-style](skills/nwiizo-coding-style/SKILL.md) for changes and ordinary reviews, [home-self-review](skills/home-self-review/SKILL.md) for explicitly delegated cross-client reviews |
+| Diagnosis and tests | [home-systematic-debugging](skills/home-systematic-debugging/SKILL.md) for an unknown failure, [home-test-driven-development](skills/home-test-driven-development/SKILL.md) for a behavioral regression, [home-ci-efficiency](skills/home-ci-efficiency/SKILL.md) for pipeline measurements |
+| Continuing work | [home-development-harness](skills/home-development-harness/SKILL.md) for recovery within a run and [queue management](skills/home-development-harness/references/work-queue.md) across issues |
+| Browser | [aside-browser](skills/aside-browser/SKILL.md) for operations, [home-web-quality-review](skills/home-web-quality-review/SKILL.md) for checking a real user flow |
+| Operations | [home-observability-design](skills/home-observability-design/SKILL.md) for signals, [home-terraform-change-review](skills/home-terraform-change-review/SKILL.md) for plans, [home-release-readiness](skills/home-release-readiness/SKILL.md) for delivery and recovery |
+| Incidents | [home-incident-runbook-templates](skills/home-incident-runbook-templates/SKILL.md) for response procedures, [home-postmortem-writing](skills/home-postmortem-writing/SKILL.md) for an incident account |
+| Cloud costs | [home-finops-notes](skills/home-finops-notes/SKILL.md) for local AWS and Google Cloud references alongside the provider workflow |
+| Communication | [home-github-slack-writing](skills/home-github-slack-writing/SKILL.md) for PR bodies, comments and Slack, [write-rationale](skills/write-rationale/SKILL.md) for design decisions and the shared drafting method |
+| Documents | [home-docs-curator](skills/home-docs-curator/SKILL.md) for maintained guides, [home-translation-quality](skills/home-translation-quality/SKILL.md) for translations, [home-marp-slide-editing](skills/home-marp-slide-editing/SKILL.md) for slides |
+| Agent improvements | [home-history-distill](skills/home-history-distill/SKILL.md) for recurring problems in local history, [empirical-research](skills/empirical-research/references/prompt-evaluation/evaluation.md) for controlled prompt and skill comparisons |
+| Manual invocation only | [home-validate-on-oss](skills/home-validate-on-oss/SKILL.md) for real-project checks |
 
-General preferences belong to the client entrypoint; repository facts belong
-to its overview. Actual permissions are controlled by client configuration,
-not by prose. Do not turn a skill's recommendation into another approval round.
-
-Write language and style guidance as the desired behavior, with its context and
-a short positive example when needed. Specify Japanese prose separately from
-technical terminology: ソースコード, テスト, バージョン, and API remain ordinary
-choices in Japanese explanations. Scope wording preferences to the expression
-and context the user identified. Keep explicit safety, permission, and
-data-integrity boundaries intact when revising prohibitions.
-
-Choose a skill by the requested result and the problem it resolves. Writing in
-Japanese alone uses the client communication guidance; requested prose writing
-or polishing uses the relevant writing workflow. Honor explicit skill requests.
-When a workflow applies, complete its applicable required checks. Keep useful
-reasoning, examples, and tradeoffs in substantive answers, with detail proportional
-to the question. Review templates organize supported findings. Use scores when
-requested and positive observations when they explain a useful implementation choice.
-
-Use [design-principles](skills/design-principles/SKILL.md) for recurring tradeoffs,
-[project-goals](skills/project-goals/SKILL.md) for project and subsystem success
-criteria, and [empirical-research](skills/empirical-research/SKILL.md) to test
-a proposal against those criteria.
-
-The implementation skill includes conditional preflight, completion-evidence,
-and review-finding guidance. They share the implementation result rather than
-requiring separate skill selection.
-Local AWS and Google Cloud investigation notes use one provider-routed entrypoint.
-[Rex](../rex/README.md) is the default terminal. For Herdr tasks, the [Herdr skill](skills/herdr/SKILL.md) uses the installed CLI guide. The [archived setup](../archive/herdr/README.md) records its integrations and plugins.
-Authorized Herdr orchestrators use its
-[85% context handoff](skills/herdr/references/orchestrator-handoff.md): save a
-private handoff, confirm a fresh successor's receipt, release ownership, and let
-the successor close only the verified predecessor workspace or pane. This is a
-checkpoint rule, not an installed watcher; unknown telemetry or unsafe cleanup
-leaves the old workspace intact.
-The [development harness](skills/home-development-harness/SKILL.md) retains
-per-run conditions, evidence and rejected approaches, stagnation reviews, and
-recovery for long tasks. Its records stay outside Git and travel with handoffs.
-For multiple issues, see [queue management](skills/home-development-harness/references/work-queue.md)
-for ownership, capacity and review.
-`home-herdr-operator` is the paired Claude Code/Codex operations role for scoped
-Herdr setup, diagnosis, and explicitly authorized coordination. It inherits the
-caller's execution policy and does not automatically start other agents.
-Design, diagnosis, tests, CI measurement, releases, translation, and incident
-documents retain distinct task entrypoints.
+The [Rex handoff](skills/rex-orchestrator/references/orchestrator-handoff.md)
+defines when to transfer work and how to identify panes. The development
+harness covers [ownership transfer](skills/home-development-harness/references/orchestrator-handoff.md).
 
 ## Model Guidance
 
-On 2026-11-26, the local Codex CLI (0.172.0) was configured for
-`gpt-6.2-astra` with high reasoning effort. Claude Code (2.1.332) was
-configured with the `opus` alias. These are dated settings observations.
-To check a later change, start with the entrypoint the user actually runs.
+Start with the entrypoint the user runs. Model selection belongs in settings.
+Keep the model and effort attached to past evaluations.
 
 | Entrypoint | Where to check |
 |---|---|
-| Codex CLI | Check the selected profile and session overrides against `~/.codex/config.toml`. For a custom role, also inspect its TOML under [codex/agents](codex/agents/). Roles here can set their own reasoning effort. |
-| Claude Code | Check the session model and local settings. For a custom role, inspect its frontmatter under [agents](agents/). A role can request a family alias such as `sonnet` even when the main session uses `opus`. See [Claude's model selection order](https://code.claude.com/docs/en/sub-agents#choose-a-model). |
-| Neovim | The Codex launcher passes an explicit model, and CopilotChat sets its own. Check [the AI plugin configuration](../nvim/lua/plugins/ai.lua) for both. |
+| Codex CLI | Session overrides, selected profile, `~/.codex/config.toml` and any role-specific effort under [codex/agents](codex/agents/) |
+| Claude Code | Session model, local settings and [agent frontmatter](agents/). See [model selection order](https://code.claude.com/docs/en/sub-agents#choose-a-model). |
+| Neovim | [AI plugin settings](../config/nvim/lua/plugins/ai.lua) for terminal and app-server commands, Claude Code and CopilotChat |
 
-For instruction changes, keep the task outcome and its verification explicit.
-If a user refines a task in progress, carry the earlier requirements into the
-final result and state any limits the reader needs. Put workflow-specific
-examples in the relevant skill. See the [GPT-6.2 prompting guide](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#prompting-best-practices)
-and [Claude Code guidance on project instructions](https://code.claude.com/docs/en/best-practices#keep-claudemd-short).
-
-When comparing a revised skill with its previous version, run both against
-the same cases on the model being evaluated. The [prompt evaluation guide](skills/empirical-research/references/prompt-evaluation/evaluation.md)
-describes how to record the model, effort, tools and observed results.
+Follow the [GPT-6.3 Astra prompting guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md#prompting-best-practices)
+and [Claude Code project guidance](https://code.claude.com/docs/en/best-practices#keep-claudemd-short).
+Keep the requested outcome, local constraints and verification clear. Try removing
+one broad instruction at a time. For a quality comparison, use the same cases,
+model, reasoning effort and tools before and after the change.
 
 ## Validation
 
-Run `rtk proxy ./scripts/audit-agent-config.sh`.
-It checks installation links, metadata, paired personas, invocation-policy parity,
-read-only role settings, generated state, and retired paths. It also rejects stale
-managed skill/agent links and links into `archive/` in installed asset directories.
-Keep client-specific metadata and reference assets needed by actual tasks.
-Check affected local Markdown links and inspect the diff.
+Run `rtk proxy ./scripts/audit-agent-config.sh` and `rtk git diff --check`.
+The audit checks shared instruction links, installed assets, metadata, paired
+roles, read-only settings, invocation policies, generated state and retired
+paths. Check affected Markdown links and inspect the diff. After changing the
+audit, also run `rtk proxy bash scripts/tests/audit-agent-config.sh`.
 
-When changing the audit, run
-`rtk proxy bash scripts/tests/audit-agent-config.sh` from the repository root.
-The regression check uses an isolated home to exercise valid links, stale managed
-links, archived assets, and independently maintained external links.
+Check startup in fresh, isolated clients. See the [Codex checks](../.codex/README.md#apply-and-verify)
+and [Claude Code checks](../.claude/README.md#verify-changes).
+For routing changes, inspect both clients against representative requests.
 
-Static checks establish file structure and references.
-Verify instruction discovery in a fresh client session after startup changes.
-When changing skill selection or output guidance, inspect both clients against
-representative requests such as these:
-
-| Request | Expected scope and output |
+| Request | Expected behavior |
 |---|---|
-| Fix a config value and report in Japanese | Implementation and native checks; ordinary Japanese reporting |
-| Explain a design choice and its alternatives | A supported recommendation, relevant tradeoffs and concrete examples |
-| Polish a Japanese article, or use a named writing skill | The requested writing workflow and its applicable checks |
-| Review a diff with no actionable findings | The result and material verification limits; no automatic score or praise section |
-| Review an English CLI in Japanese | Japanese review prose, exact CLI messages, assessment against the product's language policy |
-| Record progress during a long implementation | Private task records; temporary coding-style mode remains in the conversation |
+| Fix a config value and report in Japanese | Native validation and an ordinary technical reply |
+| Explain a design choice | Evidence, relevant tradeoffs and concrete examples |
+| Polish an article or use a named skill | Requested writing workflow and its checks |
+| Review a clean diff | Supported findings or no findings, material limits and no implicit delegation |
+| Review an English CLI in Japanese | Japanese explanation, exact CLI messages and the product's language policy |
+| Draft a PR without posting | GitHub drafting guidance and no external write |
+| Change Rust code in a worktree | kache before Cargo, both structural checks for structural changes |
+| Record a long task | Private progress records, conversation-local coding mode |
 
-These cases guide static inspection and any separately authorized behavioral
-evaluation. Record actual model, inputs, outputs, and limits when running such an
-evaluation; a wording change or passing audit alone establishes no quality gain.
-
-Keep current instructions and task references here. Store historical investigation
-and adoption records under
-[`archive/agent-history/`](../archive/agent-history/engineering-sources.md);
-do not link them from task instructions. Consult them when the requested work
-concerns that history, and check old decisions against the current request and
-files.
+Startup checks establish what loads. For separately authorized behavior tests,
+record actual inputs, outputs, model, effort, tools and limits before claiming
+a quality improvement.

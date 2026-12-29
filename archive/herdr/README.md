@@ -1,6 +1,10 @@
 # Herdr (archived)
 
-The following guide records the former installation. Current terminal settings are in [Rex](../../rex/README.md). To reuse Herdr, install it separately and copy the archived configuration files to the destinations below.
+This guide records the former installation. [Rex](../../config/rex/README.md) is the
+active terminal. Bootstrap leaves Herdr out of new installations. Relinking
+converts the former managed settings to local copies and leaves sessions,
+plugin data and generated client hooks under their existing owners.
+The archived skill, personas and tests below are for reference only.
 
 Herdr was the default persistent terminal workspace manager. Ghostty provides
 the terminal window; Herdr runs inside it and starts managed Fish login shells
@@ -14,7 +18,7 @@ in its panes. Claude Code, Codex, and Copilot CLI run as coding agents.
 | `config.toml` | Linked to `~/.config/herdr/config.toml` |
 | `app-keys.json` | macOS Herdr.app shortcuts, linked to `~/.config/herdr-app/keys.json` |
 | `plugins/reviewr.toml` | Linked to Herdr's `persiyanov.reviewr` plugin config |
-| `../../.agents/skills/herdr/` | Shared setup/control skill for Claude Code and Codex |
+| [skills/herdr/](skills/herdr/SKILL.md) | Former setup and control skill for Claude Code and Codex |
 | `install-herdr.sh` | Native client integrations and selected plugins |
 | `../ghostty/config` | Outer terminal display, clipboard, and shell integration |
 
@@ -24,7 +28,7 @@ From the repository root:
 rtk proxy bash archive/herdr/install-herdr.sh
 ```
 
-Bootstrap runs the same setup after installing packages and linking config.
+Run the archived installer separately only when restoring this setup.
 The installer refreshes integrations for installed Claude Code/Codex clients
 and Copilot CLI when its config directory has been initialized. Copilot uses
 `COPILOT_HOME` or `~/.copilot`; when it is absent, setup skips that integration
@@ -33,14 +37,11 @@ until Copilot has been started once. The native installer owns the hook version.
 The native installer merges its hooks into client settings, preserving unrelated
 hooks and Ghostty notification settings. Restart clients to load the changes.
 
-On this Mac, run `update_all` in Fish to upgrade the Herdr CLI to Homebrew's
-current stable release. It runs `brew update` followed by the formula upgrades.
-`--no-brew` skips the binary upgrade. Check the installed binary with
-`herdr --version`.
-
-To update all GitHub-installed Herdr plugins from the CLI, run
-`herdr plugin update --yes`. Fish's `update_all` runs this command after the
-other updaters finish. Use `--no-herdr-plugins` to skip it.
+The old Fish updater offered `--with-herdr-plugins` and `--no-herdr-plugins`.
+For a separately maintained installation, check `herdr --version` and use
+`herdr plugin update --yes` for its GitHub plugins. Copilot's former
+`SessionStart` hook at `~/.copilot/hooks/herdr-agent-state.sh` belongs to
+that installation.
 
 Keep session data, logs, generated hooks, plugin
 checkouts, and plugin configuration under their normal home-directory locations.
@@ -98,10 +99,9 @@ Inside Herdr, use its panes and tabs for additional tasks. Ghostty's `Cmd`
 shortcuts still operate on the outer window, tab, or split.
 
 After `cd` or `wt switch`, press `Ctrl+Q`, then `c` to start another login
-Fish in that directory. From any subdirectory of the repository, type
-`hwt feature` to focus the Herdr workspace for the checked-out branch
-`feature`. The Fish abbreviation runs `herdr worktree open` and reuses an
-already open workspace. See [Herdr's worktree commands](https://herdr.dev/tui/docs/cli-reference/).
+Fish in that directory. Inside a Herdr pane, the former `hwt feature`
+abbreviation ran `herdr worktree open --cwd "$PWD" --focus --branch feature`
+to focus the checked-out branch. See [Herdr's worktree commands](https://herdr.dev/tui/docs/cli-reference/).
 
 To see which checkout a pane is using, run `git status --short --branch`
 in that pane. It shows the current branch, its upstream when configured, and
@@ -150,8 +150,8 @@ This setting applies to the Herdr TUI. Herdr 0.9.5's direct `agent attach` and
 Fish's Tab completes commands and arguments in Herdr panes. For example,
 `herdr --ma` completes to `herdr --machine`, and
 `herdr agent start --kind cod` completes to `codex`. Homebrew installs Herdr's
-version-matched Fish completion; `fish/config.fish` excludes Herdr from Carapace
-so its older definitions cannot replace that completion. No extra Fish plugin
+version-matched Fish completion. The former `CARAPACE_EXCLUDES=git,herdr,wt`
+setting kept Carapace from replacing that completion. No extra Fish plugin
 is needed. See [Fish completion](https://fishshell.com/docs/current/interactive.html#tab-completion).
 On an empty command line, Tab keeps the existing Television history picker;
 `Ctrl+T` opens Television's context picker. After changing Fish config, use a
@@ -194,20 +194,18 @@ Defaults kept on purpose:
 
 ### Neovim: herdr.nvim
 
-[nwiizo/herdr.nvim](https://github.com/nwiizo/herdr.nvim) is already
-configured in [`nvim/lua/plugins/ai.lua`](../../nvim/lua/plugins/ai.lua), using the
-local checkout under `~/ghq/github.com/nwiizo/herdr.nvim`. It provides another
-entrypoint alongside the Herdr CLI and existing Codex/Claude integrations.
+[nwiizo/herdr.nvim](https://github.com/nwiizo/herdr.nvim) previously used the
+local checkout under `~/ghq/github.com/nwiizo/herdr.nvim`. The following
+shortcuts and [workflow test](herdr_workflow.lua) require that former setup.
 
 Press `<C-g>` or run `:Herdr` to open the attention board. Inspect the
 read-only preview, attach explicitly with Enter, and use `<C-g>` to return to
 the board. Starting an agent, resuming a conversation, and sending a prompt
 are explicit actions. `:HerdrHealth` checks its backend and integrations.
 
-The existing `VeryLazy` setup starts state monitoring after Neovim launches and
-may start Herdr's detached server. Ghostty still opens Fish; attaching the Herdr
-TUI and starting agents remain manual actions. See the
-[Neovim guide](../../nvim/README.md) for its other AI entrypoints.
+The former `VeryLazy` setup started state monitoring after Neovim launched and
+could start Herdr's detached server. See the
+[Neovim guide](../../config/nvim/README.md) for its other AI entrypoints.
 
 ### Herdr Plugins
 
@@ -273,11 +271,11 @@ close the review. reviewr asks for confirmation when comments are unsent.
 
 ## Local Skill and Agent
 
-The [Herdr skill](../../.agents/skills/herdr/SKILL.md) is shared through the normal
-dotfiles skill links. Its [operation contracts](../../.agents/skills/herdr/references/operations.md)
+The [Herdr skill](skills/herdr/SKILL.md) was shared between clients.
+Its [operation contracts](skills/herdr/references/operations.md)
 cover targeting, delegated ownership, delivery uncertainty, task verification,
 and persistence, based on current Herdr documentation and installed help.
-For authorized teams, [task coordination](../../.agents/skills/herdr/references/task-coordination.md)
+For authorized teams, [task coordination](skills/herdr/references/task-coordination.md)
 binds task/attempt IDs to results, separates overlapping writes with worktrees
 or serial ownership, and verifies the integrated tree. Condition-based waits
 avoid repeatedly reading every pane; plugin UI calls use explicit targets
@@ -287,7 +285,7 @@ instead of another client's focus.
 
 Authorized orchestrators check their own context usage at assignment/monitoring
 checkpoints. At 85% used (15% remaining), the
-[handoff contract](../../.agents/skills/herdr/references/orchestrator-handoff.md)
+[handoff contract](skills/herdr/references/orchestrator-handoff.md)
 has them save a private handoff, start one fresh orchestrator in a workspace in
 the same session, verify its receipt, and release ownership. After the old turn
 ends, the successor closes only the verified old orchestrator workspace; shared
@@ -320,9 +318,9 @@ the successor. New client sessions discover the updated guidance.
 
 ### Operations persona
 
-The `home-herdr-operator` persona is available as a
-[Claude Code agent](../../.agents/agents/home-herdr-operator.md) and a
-[Codex subagent](../../.agents/codex/agents/home-herdr-operator.toml).
+The `home-herdr-operator` persona is archived as a
+[Claude Code agent](agents/home-herdr-operator.md) and a
+[Codex subagent](codex/agents/home-herdr-operator.toml).
 Use it for a defined setup, diagnosis, or authorized coordination assignment;
 it keeps the caller's execution policy and does not create workers on invocation.
 For example, ask it to diagnose an integration or coordinate a named, authorized
@@ -347,7 +345,7 @@ rtk proxy herdr config check
 rtk proxy herdr integration status
 rtk proxy herdr plugin list
 rtk proxy bash archive/herdr/herdr-integrations.sh
-rtk proxy fish --no-config fish/tests/herdr_completion.fish
+rtk proxy fish --no-config archive/herdr/herdr_completion.fish
 rtk proxy ./scripts/audit-agent-config.sh
 rtk proxy ghostty +validate-config --config-file=archive/ghostty/config
 ```

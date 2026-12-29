@@ -3,8 +3,10 @@ set -euo pipefail
 
 config="$HOME/.config/rex"
 plugins="$config/plugins"
-if [[ ! -L "$config/init.lua" || ! -L "$config/rexdiff.lua" || ! -f "$config/prefix.lua" ]]; then
-  echo "Link the managed settings first with scripts/link.sh --rex-only." >&2
+if [[ ! -L "$config/init.lua" || ! -f "$config/init.lua" ||
+      ! -L "$config/rexdiff.lua" || ! -f "$config/rexdiff.lua" ||
+      ! -f "$config/prefix.lua" ]]; then
+  echo "Missing or broken Rex settings in $config. Run scripts/link.sh --rex-only." >&2
   exit 1
 fi
 
@@ -22,20 +24,21 @@ case "$(uname -sm)" in
   *) echo "Rex plugins require macOS on Apple Silicon or Intel." >&2; exit 1 ;;
 esac
 
+# shellcheck source=scripts/lib/releases.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/releases.sh"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+trap 'rm -rf -- "$tmp"' EXIT
 cd "$tmp"
 
-fetch_release() {
+extract_plugin() {
   local repo="$1" tag="$2" digest="$3" archive
   archive="${repo##*/}-$tag-darwin-$arch.tar.gz"
-  curl -fLsS --retry 2 -o "$archive" "https://github.com/$repo/releases/download/$tag/$archive"
-  printf '%s  %s\n' "$digest" "$archive" | shasum -a 256 -c -
+  download_verified_release "$repo" "$tag" "$archive" "$digest" || return
   tar -xzf "$archive"
 }
 
-fetch_release rednafi/rexdiff v0.5.3 "$diff_sha"
-fetch_release xeind/rex-fingers v0.7.0 "$fingers_sha"
+extract_plugin rednafi/rexdiff v0.5.3 "$diff_sha"
+extract_plugin xeind/rex-fingers v0.7.0 "$fingers_sha"
 
 mkdir -p "$plugins/rexdiff" "$plugins/rex-fingers/bin" "$plugins/rex-fingers/lua/rex-fingers"
 install -m 755 rexdiff "$plugins/rexdiff/rexdiff"
