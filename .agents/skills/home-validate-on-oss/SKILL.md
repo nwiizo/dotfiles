@@ -1,22 +1,25 @@
 ---
 name: home-validate-on-oss
-description: 開発中ツールを代表的な実プロジェクトで検証し、誤検出・クラッシュ・処理時間を調べる。実プロジェクト検証の明示依頼に使う。
+description: 実プロジェクトでの検証を明示されたとき、開発中のツールを代表的な OSS に適用し、誤検出、見逃し、クラッシュ、処理時間を調べる。
 disable-model-invocation: true
 ---
 
-# Validate Against Real Inputs
+# 実プロジェクトでツールの限界を確かめる
 
-Choose the behavior to measure and a representative set for supported languages
-and structures. Prefer suitable existing checkouts.
-For downloads use an isolated temporary directory and record revisions.
-Determine expected behavior from requirements and inspected cases, rather than
-project reputation or attractive scores.
+## 入力を選ぶ
 
-Record tool revision, command, input size, and results.
-Reproduce concrete failures before fixing them and inspect source behind findings.
-Reduce useful cases to maintainable regressions, respecting source licenses.
+調べる動作と合格条件を決め、対応する言語、規模、構造の違いが出るプロジェクトを選ぶ。
+適切な既存の checkout を優先し、取得する場合は隔離した一時ディレクトリを使う。
+対象のソースとツール双方のリビジョン、未コミットの変更、実行条件を記録する。
 
-Rerun affected cases after a fix. Expand the sample for new evidence or a requested
-generalization claim. Stop at the accepted criteria.
-Report tested revisions, coverage, observed performance, fixes, and limitations;
-one project's success does not establish broad applicability.
+## 実際に何を処理したか確かめる
+
+1. コマンド、入力規模、終了状態、処理件数、除外と失敗、所要時間を記録する。
+   結果がゼロなら、対象が解析されたかを最初に確かめる。
+2. 検出箇所と、検出されるはずの既知の例をソースで照合する。仕様から期待値を決め、
+   誤検出、見逃し、判定不能を区別する。速度を比べる場合は[測定条件](../home-systematic-debugging/performance-experiments.md)をそろえる。
+3. 問題を再現し、ライセンスに配慮して最小の回帰例に絞る。修正も依頼されたら、
+   回帰例と元のプロジェクトの両方で再確認する。
+
+対象ごとの結果と未確認の範囲を返す。別の条件でしか起きない疑いが出た場合や、
+適用範囲の広さを判断する依頼で標本を広げる。合格条件を満たしたら、それ以上の一般化は避ける。

@@ -1,22 +1,26 @@
 ---
 name: add-config
-description: この dotfiles で管理するシェル、アプリ、エージェントの設定を変更し、インストール先で反映を確認する。
+description: この dotfiles でシェル、アプリ、エージェントの設定や配置先を変更し、利用する環境に反映されたかを確かめる。
 ---
 
-# Apply Managed Configuration
+# 設定の管理元から利用箇所まで確認する
 
-Find the maintained source and installation path in the
-[directory index](../../../README.md#documentation-map). Edit the source.
+[ディレクトリ一覧](../../../README.md#documentation-map)と対象の README から、
+編集するソース、リンク先、読み込むプロセスを特定する。リンク先の実体を照合してから
+リポジトリ内の管理元を編集する。個人の設定や実行時の状態は管理対象に取り込まない。
 
-Read the affected area's README. For [Fish](../../../fish/AGENTS.md) or
-[Neovim](../../../nvim/AGENTS.md), follow its editing and verification rules.
-For [agents and skills](../../README.md), check both clients. Read
-[Claude account switching](references/claude-accounts.md) only for that feature.
+- Fish と Neovim はそれぞれ [Fish の手順](../../../fish/AGENTS.md)、
+  [Neovim の手順](../../../nvim/AGENTS.md)を守る。
+- [エージェントとスキル](../../README.md)は両クライアントを確認する。
+  Claude のアカウント切り替えには [cctx の手順](references/claude-accounts.md)を使う。
+- バイナリも必要なら[パッケージの導入](../add-package/SKILL.md)を行う。
 
-Keep application settings, installation, and runtime state distinct.
-Run `rtk proxy ./scripts/link.sh` when an installed path changes. Edit the
-script only for paths it does not already manage. For a required binary use
-[add-package](../add-package/SKILL.md).
+## 変更の種類で反映方法を選ぶ
 
-Run the [required checks](../../../AGENTS.md#verify-the-result) and exercise the changed behavior.
-Report reload requirements and behavior that was saved but not observed.
+既存リンクの内容だけなら、対象の再読み込みや新しいセッションで反映する。
+配置先を追加、削除、変更した場合は、既存の規則で扱えない部分だけスクリプトを直し、
+`rtk proxy ./scripts/link.sh` を実行してリンク先を再確認する。
+
+[必須チェック](../../../AGENTS.md#verify-the-result)を通し、利用者が触る操作を試す。
+遅延読み込みなら該当機能を開く。反映を確認した範囲、必要な再起動、新しいタブや
+セッションでしか有効にならない設定を伝える。

@@ -1,27 +1,27 @@
 ---
 name: home-release-readiness
-description: リリースやデプロイの配布物・利用側の動作・段階展開・復旧を確認する。通常の編集完了やcommitだけには追加しない。
+description: リリースやデプロイの準備、公開、段階展開、復旧を扱う。配布物を入手した利用者の操作まで確認する。通常の編集やコミットには使わない。
 ---
 
-# Verify What Users Will Receive
+# 配布する実物でリリースを判断する
 
-Resolve the repository, exact revision/version, registry or environment, and
-supported platforms. Check that required verification belongs to that artifact.
-Preparation alone does not authorize publication; carry explicit publication
-authorization forward.
+リポジトリ、リビジョン、バージョン、公開先や環境、対応プラットフォームを照合する。
+準備だけの依頼は公開前の判定まで進める。対象の公開をすでに許可されていれば、その範囲を引き継ぐ。
 
-Inspect the actual archive, crate, binary, or image and its required files.
-Verify installation and affected operations from that artifact with isolated
-home/configuration and credentials. A development binary is separate evidence.
-For crates, use the existing package-specific procedure and dry run; a dry run
-does not upload a release.
+## 公開前
 
-Map recovery for code, configuration, stored data, and external side effects.
-Check old/new data compatibility and retry behavior.
-Choose staged rollout and stop conditions from actual user risk and telemetry
-when appropriate, rather than a fixed percentage or waiting period.
+1. 配布するアーカイブ、crate、バイナリ、イメージの中身と必須ファイルを確認する。
+   必須チェックがその成果物に対応するか、ビルド後に差し替わっていないかを確かめる。
+2. ホーム、設定、認証を隔離し、その配布物から導入して利用者の操作を試す。
+   開発中のバイナリでの確認は分ける。crate は既存のパッケージ別手順で dry run も行う。
+3. コード、設定、保存データ、外部の副作用ごとに、どこまで戻せるかを確認する。
+   [新旧の読み書き](../home-data-shape-contract/SKILL.md)と再試行を点検し、
+   段階展開では実際の利用者への影響と観測手段から続行・停止の条件を決める。
 
-After a timed-out publication, inspect target state before retrying.
-Separate registered, in progress, absent, and unobservable outcomes.
-After publication, retrieve the requested version and verify affected consumer
-behavior. Report preparation, publication, and post-release verification separately.
+## 公開操作の結果を照合する
+
+応答が途切れたら、対象バージョンを公開先で調べる。登録済みなら取得に進み、処理中なら追跡する。
+未登録を確認できた場合だけ安全な再試行を検討する。状態を観測できない間は再送しない。
+
+公開後は指定バージョンを取得するか、稼働中のバージョンを特定し、変更した操作を利用側から試す。
+準備の判定、公開先の状態、利用側で確認した結果と残るリスクを分けて報告する。

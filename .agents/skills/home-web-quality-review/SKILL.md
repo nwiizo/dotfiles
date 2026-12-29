@@ -1,31 +1,29 @@
 ---
 name: home-web-quality-review
-description: Web画面の実表示と主要操作から、アクセシビリティ・性能・SEO・配信の問題をレビュー、改善する。
+description: 実際の Web 画面で主要な操作をたどり、アクセシビリティ、表示性能、検索での見え方、配信の問題をレビュー・改善する。
 ---
 
-# Follow the User Operation to Its Source
+# 利用者がどこで操作を続けられなくなるか確かめる
 
-Resolve representative URLs, users, login states, devices, and key operations.
-Review requests return findings; improvement requests include edits and checks.
-Use authorized test data and avoid losing live form input.
+URL、利用者、ログイン状態、端末、入力方法と、操作の成功が分かる画面を決める。
+許可されたテストデータで再現し、利用者の入力中の内容を保つ。
+[ブラウザーの操作手順](../aside-browser/SKILL.md)に従い、Aside では
+[DOM、フォーカス、画面の確認](references/aside-checks.md)を使う。
 
-For browser work follow [browser selection](../aside-browser/SKILL.md).
-When using Aside, read [Aside checks](references/aside-checks.md) for DOM,
-focus and screenshots.
-For performance use [measurement evidence](../home-systematic-debugging/web-performance-evidence.md);
-for search visibility use [SEO checks](references/search-visibility.md);
-for browser/network issues use [delivery checks](references/browser-delivery.md).
-Select the relevant path rather than running every audit.
+## 問題に合う証拠を集める
 
-Check keyboard reachability, semantic names and states, dialog focus and return,
-form errors and retained input, zoom/narrow screens, and reduced-motion behavior
-where they affect the requested operation.
-Prefer native elements and add ARIA only where needed.
+- **キーボード操作**　実際の開始位置から移動し、名前、役割、状態、フォーカスの表示を照合する。
+  ダイアログを閉じた後の戻り先や、入力エラーを直して再送できるかまで試す。
+- **見え方**　幅を狭めた状態や拡大時に操作が隠れないか、動きを減らす設定でも結果が分かるかを見る。
+- **性能**　[画面と計測値](../home-systematic-debugging/web-performance-evidence.md)を照合し、待ちが生じた処理を追う。
+- **検索・配信**　[検索での表示](references/search-visibility.md)と[ブラウザーへの配信](references/browser-delivery.md)を切り分ける。
+  非公開画面の意図した noindex は維持する。
 
-Trace a demonstrated problem into the source.
-Scores, screenshots, and accessibility trees provide different evidence;
-automated scores alone do not establish WCAG conformance or actual usability.
-Keep private screens' intentional noindex settings.
+## 結果を返す
 
-After a fix, repeat the affected operation under matching conditions.
-Report location, reproduction, impact, result, and untested input methods or devices.
+再現した問題をソースまで追い、箇所、操作、影響、証拠と未確認の環境を示す。
+自動スコア、画面、アクセシビリティツリーのどれから分かったかを明らかにし、
+単独の結果で WCAG 適合や支援技術での動作を断定しない。
+
+レビューだけなら指摘を返す。改善も依頼されたら標準の HTML 要素を優先し、
+必要な箇所に ARIA を使う。同じ入力方法と画面条件で元の操作を最後までやり直す。

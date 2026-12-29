@@ -1,21 +1,23 @@
 ---
 name: home-incident-runbook-templates
-description: Write service-specific incident procedures for diagnosis, mitigation, recovery, verification, and escalation.
+description: 障害時に当番が使うサービス別のランブックを作成・改訂する。切り分け、緩和、復旧確認、エスカレーションの分岐を具体化する。
 ---
 
-# Write an Executable Service Runbook
+# 当番が次の操作を選べる手順を書く
 
-Derive service, environment, commands, permissions, contacts, and thresholds from
-existing configuration and operations records.
-For each consequential step state its precondition, exact target, action,
-expected observation, and failure path.
+進行中の障害では復旧を優先する。文書化の依頼だけで本番の復旧操作を実行しない。
+構成と運用記録から対象サービス、環境、権限、コマンド、連絡先、しきい値を確認する。
+不明な値は未確認とし、提案とは分ける。
 
-Separate diagnosis from state-changing recovery.
-Before destructive recovery, identify impact, authorization, selected resources,
-and a recovery path. Rollback includes schema and data compatibility.
+## 判断が変わる順に並べる
 
-Verify recovery through affected user operations and relevant health signals.
-Use actual escalation policy; mark proposed decisions and unexecuted commands.
-Document ownership and validation status.
-Writing a runbook does not authorize running recovery against a live service.
-During an active incident, prioritize restoration over producing a complete document.
+1. **発動条件**　利用者の症状、対象環境の識別方法、影響範囲を調べる読み取り操作を書く。
+2. **切り分け**　各操作の前提、正確な対象とコマンド、期待する観測、外れた場合の進み先を示す。
+   取得エラーや権限不足を「異常なし」と扱わない。
+3. **緩和と復旧**　状態を変える操作を分ける。破壊的な操作の前に、必要な許可、対象の識別、
+   影響と中止条件、元に戻す方法を置く。切り戻しにはスキーマと保存データの互換性も含める。
+4. **復旧判定**　影響を受けた利用者の操作とサービスの健全性を確認する。
+   回復しない場合は実際のエスカレーション規定に沿って、連絡先と渡す情報を書く。
+
+正常に戻る例と、途中の確認に失敗する例で手順をたどる。たとえば監視値が正常でも
+利用者が操作できないなら、どこへ戻るか示す。管理者、検証した範囲、未実行のコマンドを残す。

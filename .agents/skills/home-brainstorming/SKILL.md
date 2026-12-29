@@ -1,28 +1,27 @@
 ---
 name: home-brainstorming
-description: 仕様や案を対話で絞る。利用者が望む動作や優先順位が未確定で、選択肢を比較したいときや設計インタビューを依頼されたときに使う。
+description: 仕様が決まっていないときに、具体的な利用場面から選択肢を比べて案を絞る。設計インタビューや、操作・画面の比較にも使う。
 ---
 
-# Turn an Idea into a Decision
+# どの条件で案を選ぶか決める
 
-Start from a recent example and the decisions already made. Identify what the
-user wanted, what happened and which uncertainty changes the design. Check
-facts first. In a requested interview, ask one material question at a time,
-starting with decisions that constrain the others.
+最近の一件で、利用者がしたかったこと、実際に起きたこと、変えたい結果を押さえる。
+依頼と既存の決定を読み、実装や資料で分かる疑問を先に解く。
+インタビューを求められたら、後の選択を左右する問いから一つずつ聞く。
 
-Compare plausible options against the same outcome and constraints. Include
-the existing workflow when it may suffice. Explain the tradeoff that decides
-the recommendation, the behavior to verify and the condition that would
-reverse the choice. For a recurring tradeoff use [design principles](../design-principles/SKILL.md).
-For a requested experiment use [empirical research](../empirical-research/SKILL.md).
+## 選択肢の違いが表れる場面を試す
 
-Break work into independently verifiable slices when useful, preserving the
-whole requested scope. Continue into implementation if it was requested and
-the important choices are resolved. A design-only request ends with the design;
-save a document only when requested or required by the repository.
+- 同じ利用者、入力、制約で各案を比べる。現行の手順で足りる場合も候補に含める。
+  たとえば自動保存と明示的な保存は、編集途中で画面を閉じる場面で比べる。
+- 操作感が決め手なら、差が出る部分だけ試作する。視覚的な比較に合意した場合は
+  [比較画面の手順](visual-companion.md)を使う。
+- 同じ選択を繰り返すなら[設計原則](../design-principles/SKILL.md)、
+  実験による判断を頼まれたら[効果の検証](../empirical-research/SKILL.md)へ進む。
 
-Use the [visual companion](visual-companion.md) only for an accepted visual workflow.
-For explicitly requested independent design review, use `home-design-reviewer`.
-Pass the proposal or document, original constraints, settled decisions and
-requested next step. Ask for read-only findings on material gaps with their
-consequences. A readiness judgment grants no implementation authority.
+推奨案、決め手、選択が逆転する条件、実装後に確認する操作を示す。
+設計だけの依頼はここで終える。文書の保存は依頼かリポジトリの規約に従う。
+実装も依頼され、重要な選択が解決したら、個別に動作を確かめられる単位で全範囲を進める。
+
+独立した設計レビューの委任を明示された場合だけ、`home-design-reviewer` に案、制約、
+決定事項と次に行いたいことを渡し、重大な不足と影響を読み取り専用で調べてもらう。
+着手可能という評価だけでは実装に進まない。

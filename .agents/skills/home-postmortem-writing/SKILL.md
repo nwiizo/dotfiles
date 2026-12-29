@@ -1,25 +1,26 @@
 ---
 name: home-postmortem-writing
-description: 障害の影響、時系列、対応の根拠と改善策をまとめてポストモーテムを書く、またはレビューする。
+description: 障害後のポストモーテムを執筆・レビューし、利用者への影響、対応時の判断、回復の根拠と再発防止策を結びつける。
 ---
 
-# Explain the Incident and the Next Change
+# 障害の経過から次に変えることを決める
 
-Use the team's template and publication process.
-Reconcile time zones and distinguish impact onset, detection, mitigation and
-confirmed recovery. State the start and end events for each reported duration.
-Keep verified facts, estimates, hypotheses, and unknowns distinguishable.
+チームの書式と公開手順を確認する。最初に、誰が何をできなかったか、
+影響した期間と規模、現在も残る影響を示す。確認済みの事実、推計、仮説、未確認を区別する。
 
-Separate trigger, failure mechanism, contributing conditions, and recovery.
-Explain decisions using the information available at the time.
-Avoid attributing motives or forcing a single root cause.
-Identify what limited the impact or helped recovery, and which of those
-conditions a proposed change must preserve.
+## 時系列から判断を再現する
 
-Tie each follow-up action to an observed failure or response gap, with owner,
-completion evidence, and date when known.
-Distinguish restored service from permanent remediation and verified data integrity.
+- タイムゾーンをそろえ、影響開始、検知、緩和、復旧確認を分ける。所要時間には起点と終点を添える。
+  監視が正常に戻った時刻と利用者の回復を確認した時刻が違うなら両方を残す。
+- きっかけ、障害が広がった仕組み、寄与した条件、回復した仕組みを順に追う。
+  その時点で得られた情報で判断を説明する。個人の動機を推測したり、原因を一つに絞り込んだりしない。
+- 影響を抑えた仕組みや復旧を助けた条件を特定し、変更後にも残すものを示す。
 
-Return the requested draft or review with supporting evidence.
-Keep private records in the authorized workspace; writing does not authorize
-posting messages or creating external tickets.
+## 対策の効き方を確かめる
+
+今回の時系列に各対策を当てはめ、何を防げたか、どこで早く検知できたか、どう復旧を早められたかを示す。
+完了を判定する証拠と、判明している担当者・期限を添える。サービス復旧、
+データ整合性の確認、恒久対策の完了を個別に扱う。
+
+執筆では根拠を添えた原稿を、レビューでは記録との食い違いや不足とその影響を返す。
+非公開資料は許可された場所に保ち、投稿や外部チケットの作成は明示された範囲で行う。

@@ -1,26 +1,29 @@
 ---
 name: home-docs-curator
-description: README・AGENTS・CLAUDEと関連文書を、現在の動作・編集先・操作・検証が初見で分かるよう整理する。
+description: README、AGENTS.md、CLAUDE.md や関連ガイドを、初めて読む人が現在の編集先、適用方法、確認手順をたどれるよう整理する。
 ---
 
-# Describe the Maintained System
+# 読み手が作業を終えられる文書にする
 
-Map entrypoints, maintained sources, generated files, private records, and links.
-Keep the commands and environment facts needed to edit, apply, operate, and verify.
+読者が最初に開く文書から、編集するソース、生成物、適用先、確認方法をたどる。
+現状のコマンド、設定、リンクと照合し、非公開の記録は切り離す。
 
-Edit the affected sections so a new reader can act without the conversation.
-Keep consequential decisions and their recorded reasons. Check history when
-a missing reason affects the change. Mark unresolved intent as unknown.
-Link directly to the maintained procedure and remove redundant forwarding pages.
+## その箇所で何を知りたいか
 
-For agent assets, retain useful local facts and task-specific judgment.
-Generic tutorials and superseded procedures do not need a new reference file.
-Before removing a document, check inbound links, commands, installed paths and
-manual invocation policies. Preserve unique instructions at their new owner.
-For a model update, trace the CLI, editor plugin, or persona named in the
-document to its actual settings. Label dated evaluations with the model they
-tested. Keep current model selection in the settings that control that entrypoint.
+| 読者の目的 | 残す内容 |
+|---|---|
+| 初めて動かす | 前提、最短の操作、途中と最後に見える結果 |
+| 特定の設定を変える | 編集先、条件による分岐、反映と確認、失敗した場合の戻し方 |
+| 値を調べる | 実際の名前、既定値、適用範囲、設定の優先順位 |
+| 判断の理由を知る | 当時の制約と根拠、今も守る条件。理由が変更に関わる場合だけ履歴を調べ、不明な点は明示する |
 
-Inspect the diff and follow changed links from a user's entry point. For
-dotfiles agent assets, use the [installation and validation guide](../../README.md).
-Distinguish static checks from actual client behavior.
+手順は更新する場所を一つにし、ほかの入口には読む条件と直接のリンクを置く。
+文書を統合する前に参照元、実行コマンド、配置先、手動呼び出しの条件を調べ、固有の情報を移す。
+エージェント向けには作業の判断を変えるローカルの事情を残す。モデル変更は該当する CLI、
+エディタ連携、ペルソナの実設定を追い、過去の評価には当時のモデルを残す。
+
+## 入口から読み直す
+
+会話を知らない読者として、変更したリンクを開き、例の操作と期待結果を照合する。
+差分と未確認の手順を点検する。dotfiles のエージェント設定なら
+[配置と検証の手順](../../README.md#validation)に従い、静的な確認と各クライアントで試したことを区別する。

@@ -1,20 +1,21 @@
 ---
 name: home-marp-slide-editing
-description: MarpのMarkdownを作成・編集し、HTMLやPDFで収まりと可読性を確認する。marp:trueの資料を扱う。
+description: Marp の Markdown スライドを作成・編集し、指定された HTML や PDF で文字の収まりと読みやすさを確認する。
 ---
 
-# Verify Slides in Their Rendered Form
+# 投影する形式でスライドを確かめる
 
-Read the theme, output format, existing build command, and requested edit scope.
-Keep meaning, technical distinctions, and conditions visible on the relevant slide.
-Layout-only work does not require rewriting the talk.
+`marp: true`、テーマ、サイズ、既存のビルド手順、提出形式を確認する。
+対象がレイアウトだけなら、主張や話の順序を保つ。技術的な区別や結論が成り立つ条件は
+その結論と同じスライドで読めるようにする。
 
-Split overloaded content instead of shrinking it beyond readability.
-Give split slides meaningful titles and enough context.
-For HTML blocks that display Markdown literally, use suitable HTML locally.
-Check absolute positioning, overlap, clipping, and HTML/PDF differences.
+## 表示の崩れに合わせて直す
 
-Render with the existing preview/export procedure and visually inspect changed
-slides and their neighbors.
-A successful build alone does not establish fit or projected readability.
-Report output artifacts and actual visual verification.
+- 内容が収まらない場合は、伝えることのまとまりで分ける。分割した各ページに見出しと必要な前提を残す。
+- HTML 内で Markdown 記法がそのまま出る場合は、該当箇所に限って HTML で表す。
+- 絶対配置や共通テーマの調整は、見出し、画像、コード、フッターなど重なる要素を調べ、
+  同じ指定が及ぶほかのページも確認する。
+
+既存の手順で出力し、変更したページと前後を実際に開く。端の欠け、重なり、改行、
+投影時の文字の大きさを確認する。HTML と PDF の両方が必要なら、それぞれで見る。
+成果物の場所、目視した形式と範囲、未確認の箇所を伝える。

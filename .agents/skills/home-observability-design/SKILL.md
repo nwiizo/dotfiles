@@ -1,64 +1,47 @@
 ---
 name: home-observability-design
-description: 利用者の結果と調査したい問いから、メトリクス・ログ・トレース・SLI/SLOを設計、レビューする。
+description: 運用中に判断したいことからメトリクス、ログ、トレース、SLI・SLO を設計・レビューし、欠測や誤判定を確かめる。
 ---
 
-# Measure What Changes a Decision
+# 計測結果を見て誰がどう動くか決める
 
-Read existing instrumentation and operations. If the success criterion is
-unclear, use [project goals](../project-goals/SKILL.md) to connect a local
-signal to the user outcome. State who would act on the observation and how.
-Define success, events, exclusions, period, and observation boundaries.
-Separate acceptance, attempts, processing completion, and user-visible results.
-For GraphQL, inspect HTTP status and application outcomes, including combined
-data and errors.
+既存の計測と運用を読み、区別したい二つの状態と、それぞれで取る行動を決める。
+成功条件が曖昧なら[全体の目標](../project-goals/SKILL.md)から利用者の結果までたどる。
 
-Use metrics for bounded aggregates, logs for individual state changes, and
-traces for causal paths and latency.
-Align numerator and denominator; zero traffic, missing data, and failures differ.
-Choose SLOs and alert actions from actual expectations, ownership, and evidence.
-When a metric can improve while the outcome worsens, pair it with a check
-that catches that failure, such as rejected requests alongside latency.
+## 観測する出来事を定める
 
-Bound metric labels by permitted values; avoid request IDs, user IDs, raw URLs,
-and email addresses. Check label combinations, histogram buckets, and instances.
-For logs and spans, consider purpose, secrecy, length, allowed characters, and
-cardinality. Authentication does not make self-reported headers trustworthy;
-a length limit does not bound the number of distinct values.
+受付、試行、処理完了、利用者が結果を受け取る時点を分ける。GraphQL なら HTTP ステータスと
+アプリケーション上の成否を照合し、data と errors が同時に返る場合も扱う。
 
-Use parent spans and span links according to actual causality, including retries
-and batches. In Rust, check async span attachment across await boundaries.
-Sampling and exporter loss constrain observations: biased trace samples do not
-directly estimate all-request failure rates, and tail sampling cannot restore
-traces already discarded upstream.
+| 知りたいこと | 設計と落とし穴 |
+|---|---|
+| どの程度起きたか | メトリクスの分子と分母で対象、期間、除外をそろえる。対象ゼロ、欠測、失敗を分ける |
+| 個々の処理に何が起きたか | 状態遷移をログで追う。応答時間と拒否数など、片方だけ改善して見える場合を照合する |
+| どこで待ったか | 再試行やバッチの因果関係に応じて親スパンとリンクを使う。Rust では await をまたぐスパンの対応を確認する |
 
-## Request and Cancellation Boundaries
+ラベルは値の候補を制限し、組み合わせ、ヒストグラムのバケット、インスタンス数まで数える。
+リクエスト ID、利用者 ID、生の URL、メールアドレスをラベルにしない。ログとスパンでも用途、機密性、
+長さ、文字種、値の種類を確認する。認証済みのリクエストでも自己申告のヘッダーは信頼できず、
+長さ制限だけでは種類数を抑えられない。
 
-Inspect failures before observation starts, including authentication, extraction,
-and resource waits. Name durations for what they actually include and preserve
-unreached stages rather than substituting zero.
-Synchronize timing tests with the stage and resource release being measured;
-sleep from request start is insufficient.
+## 遅延やキャンセルを扱う場合
 
-Distinguish response creation, delivery, future drop, SQL completion, and resource
-return. A dropped-future test alone does not prove real disconnection or SQL
-cancellation. Started-minus-finished includes window edges, in-flight work,
-export loss, and process exit; correlate IDs before counting cancellations.
+- 認証、入力の取り出し、資源待ちなど、計測開始前の失敗を探す。区間名は実際の開始・終了に合わせ、
+  到達しなかった工程はゼロ秒と区別する。テストは計測対象の開始と資源の解放に同期させる。
+- 応答の生成、配信、future の drop、SQL の終了、資源の返却を別々に観測する。
+  future を破棄するテストで、実際の切断や SQL の中断まで確認したとは言えない。
+- 開始数と終了数の差には集計期間のずれ、処理中、転送損失、プロセス終了も含まれる。
+  キャンセルと判断する前に対応する記録を ID で照合する。
 
-Verify local record generation, shared-environment receipt, and dashboard
-aggregation and operations separately.
-Record sampling scope and mixed-version deployment periods.
-Do not claim useful aggregation over an attribute not yet received.
+## 判断が変わるところまで確かめる
 
-## Verify the Decision Path
+検証データと通知先を隔離し、正常、失敗、遅延、再試行、対象ゼロ、欠測から必要な例を試す。
+生成元、共有環境での受信、ダッシュボードの集計、通知と対応を順に照合する。
+未着の属性を集計可能とせず、バージョンの混在期間とサンプリング範囲を記録する。
+偏った標本から全体の失敗率は求められない。上流で捨てたトレースは後段でも復元できない。
 
-Exercise relevant normal, failure, slow, retry, empty, and telemetry-loss cases
-with isolated test data and notification targets.
-Confirm data arrives and supports the intended distinction.
-Compare retention, sampling, application overhead, collection, storage, and query
-cost against the lost diagnostic ability.
-
-Report observed capability and remaining blind spots.
-Read current [tracing async guidance](https://docs.rs/tracing/latest/tracing/span/struct.Span.html#in-asynchronous-code),
-[OpenTelemetry sampling](https://opentelemetry.io/docs/concepts/sampling/),
-or [SLO guidance](https://sre.google/workbook/implementing-slos/) when needed.
+利用者の期待、実績、担当者から SLO と通知時の行動を決める。保持期間、サンプリング、
+アプリの負荷、収集・保存・検索費用と失う調査能力を比べ、判別できた状態と死角を伝える。
+仕様が関わる場合は [tracing の非同期処理](https://docs.rs/tracing/latest/tracing/span/struct.Span.html#in-asynchronous-code)、
+[OpenTelemetry のサンプリング](https://opentelemetry.io/docs/concepts/sampling/)、
+[SLO の決め方](https://sre.google/workbook/implementing-slos/)を確認する。

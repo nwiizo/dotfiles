@@ -1,24 +1,26 @@
 ---
 name: home-translation-quality
-description: 技術文書の日本語翻訳を、原文の意味・用語・文体・図表・参照に照らして仕上げる。
+description: 技術文書の日本語訳を作成・校正し、原文の条件、用語、図表、コード、参照を保ったまま自然な日本語に仕上げる。
 ---
 
-# Preserve Meaning in Natural Japanese
+# 条件と意味を変えずに日本語へ移す
 
-Use the target project's glossary, voice, format, and agreed scope.
-Without an established style for learning material, prefer polite Japanese and
-English terms at first use. Preserve distinctions between different source concepts.
+対象範囲とプロジェクトの用語集、文体、出力形式を確認する。
+教材で指定がなければ敬体を使い、専門語の初出で英語を併記する。
+異なる概念を同じ訳語にまとめていないか確認する。
 
-Read the action, cause, conditions, negation, and certainty before rephrasing.
-Reorder sentences for Japanese while retaining the full requested content.
-Clarify ambiguous references from source context or primary documentation;
-identify unresolved interpretations.
+## 読み違えると動作が変わる箇所から確認する
 
-Keep identifiers, API names, and commands aligned with code.
-Translate captions and alternative text, and check headings, numbering, notes,
-cross-references, and links.
-Use translator notes only for necessary context, clearly separate from the author.
+誰が何をするか、原因、条件、否定の範囲、確実さを読み取ってから日本語の語順に直す。
+たとえば “The client may retry only if the request times out.” は
+「クライアントはリクエストがタイムアウトした場合に限り、再試行できます」と訳す。
+「タイムアウトしたら再試行します」とすると、許可が自動動作に変わってしまう。
 
-Compare the completed text with the source for omissions and terminology.
-A full translation needs full coverage; natural phrasing does not authorize
-summarizing or inventing facts.
+指示語の対象や多義語は前後の文脈や一次資料で確かめる。解釈が分かれる場合は明示する。
+必要な補足だけを訳注として本文と分ける。識別子、API 名、コマンドは実装と照合する。
+
+## 原文と訳文を対応付ける
+
+節ごとに省略、追加、用語の揺れを確認する。全文翻訳では例、注意書き、図表の見出し、
+キャプション、代替テキストも対象にする。見出しを訳した後は番号、脚注、相互参照、
+リンク先までたどる。最後に訳文だけを読み、条件と操作の関係が自然に分かるか確かめる。

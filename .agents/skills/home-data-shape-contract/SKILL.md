@@ -1,30 +1,29 @@
 ---
 name: home-data-shape-contract
-description: DB・保存ファイル・API・イベント・CLI・MCPツールの入出力を設計するとき、具体例と読み書きの互換性を確認する。
+description: DB、保存ファイル、API、イベント、CLI、MCP ツールの入出力を決めるときや、形式の変更を旧バージョンの利用者と両立させるときに使う。
 ---
 
-# Persisted Data and Public Interfaces
+# 値を一つ選び、書き手から読み手まで追う
 
-Read existing readers, writers, stored data, and agreed requirements.
-For an unresolved structural choice, show concrete values before and after the
-change and explain which consumers remain compatible.
-Already specified shapes need implementation, not another approval.
+実際の入力、保存済みの値、読み書きするコードと合意済みの要件を確認する。
+形式が未定なら[変更前後の具体例](references/samples.md)で候補を比べる。
+決まっていればその形式で先へ進む。
 
-Choose named fields when their meaning and evolution matter. Store derived
-values only with a reason and an update/recovery strategy.
-Check unknown fields and enum values, null versus absent values, and preservation
-of meaning across versions.
+## 同じ値が同じ意味で届くか
 
-For migrations, map old/new readers and writers at each stage, including delayed
-workers and event replay. Handle partial dual writes, concurrent backfills,
-interruption and reruns. Inspect database-version-specific locks and rewrites.
-Remove old formats only after accounting for consumers and rollback compatibility.
+- 意味や変更理由が異なる値には名前を付ける。外部表現をどこで検証し、内部の型や状態へ
+  変換するか決める。派生値を保存する場合は更新元と再計算の方法も決める。
+- 省略、null、空、未知のフィールドや列挙値を読み、書き戻したときの扱いを確かめる。
+  たとえば古いクライアントが設定を一つ変えたとき、新しい設定が消えないかを試す。
+  時刻や数値も含む[境界例](references/pitfalls.md)から該当するものを選ぶ。
+- エージェント向けなら[ツールの入出力](references/agent-tools.md)で権限、部分取得、
+  副作用、結果不明時の再試行を確認する。
 
-Verify representative old/new data, mixed versions, and failed migrations.
-Distinguish code rollback from recovery of removed data.
-Production data mutation needs authorization for that target.
+## バージョンが混在する場合
 
-Read [examples](references/samples.md) for design comparisons,
-[boundaries](references/pitfalls.md) for null/time/number cases, and
-[agent tools](references/agent-tools.md) for authorization, partial results,
-side effects, and retries.
+1. 移行の各段階で、新旧どの書き手の値をどの読み手が受け取るかを示す。
+   遅延ジョブ、イベント再生、切り戻し後の読み手も含める。
+2. 対象 DB のバージョンでロックと書き換え範囲を確認する。二重書き込みの片側の失敗、
+   移行中の更新との競合、中断後の再実行を検証環境で試す。本番データの変更は個別の許可を要する。
+3. 新旧の実例で、値と意味が保たれた組み合わせ、壊れる組み合わせ、未確認の範囲を報告する。
+   旧形式を外す条件と、コードを戻しても失われるデータの復旧方法を示す。

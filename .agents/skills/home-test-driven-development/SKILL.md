@@ -1,33 +1,37 @@
 ---
 name: home-test-driven-development
-description: Use a meaningful failing test for a reproducible bug or non-trivial behavior change with a practical test seam. Validate configuration natively.
+description: TDD や回帰テストの依頼、再現できる不具合や重要な動作変更で、修正前に失敗し修正後に通る確認を作る。設定は専用の検証手段を使う。
 ---
 
-# Demonstrate the Behavior Before Fixing It
+# 不具合を検出できるテストを残す
 
-Choose an observable result and a realistic defect that should fail the test.
-Run the focused test before the fix and confirm the failure concerns that result.
-Implement the correction, rerun it, then run required neighboring checks.
+## 何を壊せば失敗するか
 
-Derive expected results independently. Keep real components where practical,
-mock external boundaries without removing the behavior being checked, and
-avoid production APIs introduced solely for tests.
+利用者が観測できる戻り値、エラー、保存内容、外部への作用から一つ選ぶ。
+期待値は仕様や既知の例から独立に決める。誤った結果を返す変更で落ち、
+内部の関数を並べ替えただけなら通るかを考える。
 
-For generated cases, justify the property and input domain, pair them with known
-examples, and retain a minimized deterministic regression. Round trips prove
-identity only for lossless formats; a seed alone may not remain reproducible.
+たとえば再送時の重複を防ぐなら、空の保存先に同じ ID で二度送って一件だけ残ることを確かめる。
+続いて別の ID で送り、二件になることも試す。二回目以降の入力をすべて捨てる実装なら、ここで検出できる。
 
-If detection remains uncertain, reintroduce one relevant defect in an isolated
-copy and run the same test. Compile errors, timeouts, and broken fixtures do not
-establish that the behavioral assertion caught it. A demonstrated RED/GREEN
-already supplies that evidence without another mutation run.
+## 失敗から修正まで
 
-Before testing a CLI that writes configuration or logs in, isolate the child
-process's platform home and configuration paths and remove inherited auth
-overrides. Keep concurrent tests' environments separate. A temporary home does
-not isolate OS credential stores; use a controlled executable for login tests.
-Real-account checks stay opt-in and separate.
+1. 既存のテスト環境で、その操作を通せる最小の範囲を選ぶ。外部の境界を代替しても、
+   検査する処理は実際に通す。テスト専用の公開 API は増やさない。
+2. 修正前に実行し、想定した動作の違いで失敗したことを確認する。最初から通る、
+   コンパイルで止まる、準備に失敗する場合は、再現条件と検査方法を見直す。
+3. 必要な修正を行い、同じテストと周辺の必須チェックを通す。整理後も動作を保つ。
+   実装に合わせて既存の期待値を緩めない。
 
-For an existing implementation, use a safe pre-change reproduction if available;
-otherwise state that the prior failure was not observed.
-Use native parsers for configuration and skip artificial tests for prose.
+修正済みなら安全に再現できる変更前の状態を使う。検出力に疑問が残るときだけ、
+隔離したコピーで該当の欠陥を戻して試す。新しいテストの準備が過大なら、
+実際のコマンドや画面で再現する。設定はネイティブの検証、文章は内容の確認を行う。
+修正前の失敗、修正後の結果、観測できなかった部分を伝える。
+
+## テスト条件の選び方
+
+- 生成テストでは性質と入力範囲を決め、既知の例を併用する。失敗した最小の入力を固定して残す。
+  往復での一致を求めるのは情報を失わない形式に限る。
+- 設定やログインを扱う CLI は、子プロセスごとに OS のホームと設定先を隔離し、認証の上書きを外す。
+  一時ホームでも OS の資格情報ストアは共有され得る。ログイン試験は制御した実行ファイルで行い、
+  本人のアカウントでの確認は明示された場合だけ別に行う。

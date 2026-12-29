@@ -1,31 +1,36 @@
 ---
 name: home-systematic-debugging
-description: Diagnose unknown bugs, failing tests or builds, and performance regressions from observations; trace confirmed defects into other affected paths.
+description: 原因不明の不具合、ビルドやテストの失敗、性能の悪化を再現し、どこで期待とずれたかを特定する。修正時は同じ原因が及ぶ経路まで確認する。
 ---
 
-# Find the Failing Mechanism
+# 期待と最初にずれた箇所を探す
 
-Capture expected and actual behavior at the affected boundary.
-Reproduce it when practical, then trace the wrong value or state to its source.
-Reuse current evidence and compare a working path or relevant recent change.
+1. 失敗した操作、入力、環境、期待値と実際の結果をそろえる。既存の再現例や記録を使い、
+   同じ経路が成功する条件や直近の変更と比べる。
+2. 異常な値や状態を、作った箇所までさかのぼる。原因の候補ごとに結果が分かれる観測を選ぶ。
+   たとえば「値が保存されない」なら、書き込み先と読み出し先をそれぞれ特定し、
+   保存直後の実データを確認する。
+3. 同じ前提で直しても同じ確認に失敗するなら、次の修正前にその前提を直接試す。
+   失敗が特定の入力、実行順、環境に偏る理由を説明できるか確かめる。
 
-Choose a hypothesis and the smallest observation that can disprove it.
-Update the explanation when evidence disagrees. Repeated failed guesses call
-for a different assumption or boundary, rather than more speculative patches.
+| 手がかり | 読む手順 |
+|---|---|
+| 深い呼び出しやテスト間の状態漏れ | [原因の追跡](root-cause-tracing.md) |
+| 待機や実行順で成否が変わる | [条件を観測して待つ](condition-based-waiting.md) |
+| 別の入口からも不正な値が届く | [検証を置く境界](defense-in-depth.md) |
+| 遅延、負荷、測定値のばらつき | [性能実験](performance-experiments.md)。ブラウザーでは[画面と計測値の対応](web-performance-evidence.md)も確認する |
 
-For a fix, correct the cause through affected callers and verify the original
-reproduction. Search variants using the known instance first; distinguish real
-defects from look-alikes protected elsewhere. State the searched scope.
+遅延は完了時刻を決める待ちと処理に分ける。並行化するなら、順序、キャンセル、
+資源の上限を守れる処理を選び、総仕事量と依存先の負荷も測る。
 
-For latency, identify sequential waits and the path determining completion.
-Overlap independent work only with preserved ordering, cancellation, and resource
-limits. Compare equivalent inputs and cache conditions; distinguish queueing,
-build, tests, elapsed time, total work, throughput, and backend load.
+## どこを直すか決める
 
-Read [root tracing](root-cause-tracing.md) for deep call chains,
-[condition-based waiting](condition-based-waiting.md) for timing failures,
-[validation boundaries](defense-in-depth.md) for justified additional checks, or
-[Web performance evidence](web-performance-evidence.md) for browser latency.
-For performance tuning and noisy benchmark results, read
-[performance experiments](performance-experiments.md).
-Diagnosis-only requests end with findings; fix requests continue through verification.
+現れた状態が仕様上あり得るなら、受け手がその状態を扱えるか調べる。
+作られてはいけない状態なら、最初にその値を作った処理を探す。
+たとえば空の検索結果は表示側で扱えるが、取得エラーを空の結果に変えていたら、
+両者を区別できなくした箇所まで戻る。
+
+調査だけなら、原因を裏付ける観測と、残る仮説を区別できる確認を返す。
+修正も頼まれたら、既知の失敗例が見つかる検索方法で同種の経路を探し、別の場所で保護される経路を除く。
+[修正前の失敗を確認](../home-test-driven-development/SKILL.md)してから原因を直す。
+元の失敗と正常例を再検証し、調べた範囲を明示する。

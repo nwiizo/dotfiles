@@ -1,24 +1,24 @@
 ---
 name: add-package
-description: macOS に CLI やアプリを導入し、この dotfiles の Brewfile に記録する。単体の導入と環境全体のセットアップを区別する。
+description: macOS に CLI やアプリを導入して Brewfile に記録する。単体の追加と環境全体のセットアップで適用範囲を分ける。
 ---
 
-# Install and Track a Package
+# 指定されたパッケージを使える状態にする
 
-Check the requested formula or cask with `rtk proxy brew search` and
-`rtk proxy brew info`; inspect the existing Brewfile for duplicates.
-Keep its grouping and record directly required binaries explicitly, even when
-currently installed as a transitive dependency.
+`rtk proxy brew search` と `rtk proxy brew info` で配布元、formula と cask、提供する実行ファイルを確認する。
+Brewfile の既存項目と導入済みの実体を照合する。直接使うものは、別の依存として入っていても
+該当するグループに一度だけ記録する。
 
-Use `rtk proxy brew bundle check --file Brewfile` to identify missing packages.
-For a single request, install only the requested formula or cask and its
-dependencies. Reserve applying the full bundle for requested environment setup.
-Separate unrelated missing packages from a failed installation.
+| 現状と依頼 | 行うこと |
+|---|---|
+| 導入済みで記録だけ足りない | 記録を追加し、使われている実体を確認する |
+| 単体の導入 | 指定された formula または cask とその依存だけを導入する |
+| 環境全体のセットアップ | [セットアップ手順](../../../README.md#setup)に従い一式を適用する |
+| Homebrew にない | 依頼の範囲で配布元がサポートする方法を使い、管理方法を伝える |
 
-Verify the binary resolved on PATH and its version, or the installed cask,
-then confirm the bundle check. Reuse that result if nothing changed.
-For shell integration use [add-config](../add-config/SKILL.md).
+シェル連携も必要なら[設定の反映](../add-config/SKILL.md)へ進む。
+無関係なパッケージの削除やクリーンアップは行わない。
 
-If Homebrew cannot supply the requested package, use its supported installation
-method within the request and state how it is tracked.
-Uninstalling unrelated packages or running cleanup is outside an installation request.
+導入後は PATH で選ばれた実行ファイルとバージョン、または導入された cask を確認する。
+`rtk proxy brew bundle check --file Brewfile` の結果から、今回の導入の成否と
+他の不足を分けて伝える。入力が同じなら取得済みの確認結果を使う。

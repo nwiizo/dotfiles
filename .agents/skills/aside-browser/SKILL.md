@@ -1,21 +1,20 @@
 ---
 name: aside-browser
-description: ブラウザーでの調査、サイトの操作、画面確認、スクリーンショット、ダウンロードに使う。利用者の指定がなければ Aside を優先する。
+description: ブラウザーのタブを開いてサイトを調査・操作し、表示確認、スクリーンショット、ダウンロードを行う。ツールの指定がなければ Aside を優先する。
 metadata:
   version: "5"
 ---
 
-# Aside
+# 対象のタブで結果を確認する
 
-Use Aside first for browser work unless the user selects another tool.
-Read `rtk proxy aside guide` before operating the browser. Follow the installed
-guide for the task. If Aside cannot complete it, explain the limitation and
-use an available fallback.
+利用者のツール指定を優先する。Aside では操作前に `rtk proxy aside guide` を読み、
+導入済みのバージョンの手順を使う。導入や更新を依頼された場合は
+[セットアップ手順](../../../README.md#aside-cli)に従い、失敗は報告し、更新後にガイドを読み直す。
 
-Use the requested tab and account. Limit access to the pages, history or
-downloads relevant to the request. Keep credentials and browser state private.
-Posting, purchases and account changes require authorization for that action.
+1. 指定のタブ、URL、アカウントを照合する。ページ、履歴、ダウンロードの参照は依頼に必要な範囲に絞る。
+2. 投稿、購入、アカウント変更は対象と操作の許可を確認してから行う。応答が途切れたら、
+   送信済みの記録や画面の状態を調べ、結果が分からない操作を重ねない。
+3. 操作後の表示や保存済みのファイルで結果を確かめる。画面や URL の共有前に、
+   認証情報と無関係なタブや個人情報が含まれていないか確認する。
 
-For authorized installation or updates, follow the repository's
-[Aside setup](../../../README.md#aside-cli) and reread the guide. Report any
-installation or update failure. Do not infer commands from another version.
+Aside で完了できない場合は、制約と済んだ操作を明らかにして、利用可能な別の方法で続ける。

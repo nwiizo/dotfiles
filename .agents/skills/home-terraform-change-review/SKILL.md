@@ -1,27 +1,31 @@
 ---
 name: home-terraform-change-review
-description: Terraformの差分とplanを利用側の動作へ対応させ、再作成・権限・停止・データ移行・復旧への影響をレビューする。
+description: Terraform の差分や plan から、リソースの再作成、権限、通信、停止時間、データ移行と復旧が利用側に及ぼす影響をレビューする。
 ---
 
-# Read the Plan as an Operational Change
+# plan の一行を利用側の変化まで追う
 
-Resolve account/project, workspace, backend, input variables, provider/tool
-versions, and the revision that produced the plan. Preserve sensitive values.
-Check stale or partial plans and flags that limit observation.
+アカウントやプロジェクト、workspace、backend、変数、Terraform と provider のバージョン、
+対象リビジョンを照合する。機密値は伏せる。古い plan、対象限定のフラグ、
+未確定の値があれば判断できる範囲を先に絞る。
 
-For deletion or replacement, trace stored data, names, endpoints, downtime, and
-recovery. In-place updates can still change access or connectivity.
-Unknown values remain uncertain until resolved; no replacement is not a safety proof.
+## 変更の種類ごとに調べる
 
-For refactoring, map old and new resource addresses, including each count/for_each
-instance. Use supported moved blocks and verify unintended destroy/create is absent.
-Keep migration declarations while unupgraded consumers still need them.
+| plan の差分 | 確かめること |
+|---|---|
+| 削除・再作成 | 名前とエンドポイントの切り替え順、停止区間、データの退避と復旧、接続先の再設定 |
+| その場での更新 | 変更前後で誰がどこへ接続できるか。権限の追加や通信断を利用者ごとに追う |
+| 構成の整理 | `count` や `for_each` の各インスタンスで新旧アドレスを対応付ける。対応する `moved` ブロックを使い、意図しない削除・作成が消えることを確認する |
 
-Distinguish configuration rollback, state repair, data restoration, and consumer
-reconnection. A Git revert or state backup does not restore deleted real data.
+未移行の利用者がいる間は移行宣言を残す。設定を戻す手順、state の修復、
+実データの復元、利用側の再接続を分ける。Git や state を戻しても削除済みのデータは復元できない。
 
-Use fmt/validate for structure and a current plan for resource effects.
-Inspect terraform test run/setup/provider behavior before execution; it can apply.
-Detailed plan exit codes mean 0 no diff, 1 error, 2 diff.
-Review or local edits do not authorize apply, import, or state mutation.
-Report the resource change, user-visible impact, evidence, and remaining checks.
+## レビューの根拠
+
+構造は `terraform fmt -check` と `terraform validate`、リソースへの影響は最新の plan で調べる。
+`plan -detailed-exitcode` は 0 が差分なし、1 がエラー、2 が差分あり。
+`terraform test` は実行前に run、setup、provider と実リソースへの適用有無を読む。
+レビューやローカル編集の依頼で apply、import、state 変更は行わない。
+
+指摘ごとにリソースのアドレス、根拠となる変更、発生条件、影響、必要な修正か追加確認を示す。
+plan を確認できなければ構成からの推測を明示する。
